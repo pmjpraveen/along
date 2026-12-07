@@ -80,7 +80,7 @@ export const GuestMock = () => (
 export const MemoryMock = () => (
   <div className="flex w-full max-w-sm flex-col gap-3">
     <div className="rounded-3xl bg-white/80 p-2">
-      <div className="h-36 rounded-2xl bg-gradient-to-br from-[#ffb36b] via-[#ff7e7e] to-[#7a5cff]" />
+      <img src="/footer/goa.jpg" alt="" loading="lazy" className="h-36 w-full rounded-2xl object-cover" />
       <div className="px-2 pb-1 pt-3"><span className="block text-[15px]">Sunset at Baga was unreal. Best first evening.</span><span className="mt-1 block text-xs text-body">Asha · 3 Oct</span></div>
     </div>
     <div className="rounded-3xl bg-white/80 px-4 py-3.5 text-[15px]">Mist over the coffee estates at 7am. Worth the early start.</div>

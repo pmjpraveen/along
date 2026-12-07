@@ -1,74 +1,65 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { EASE, gsap, reduced } from "./gsap";
 import { Faq } from "./components/Faq";
 import { FooterLogo } from "./components/FooterLogo";
 import { Logo } from "./components/Logo";
 import { GuestMock, MemoryMock } from "./components/Mocks";
-import { ShotPhone, Showcase } from "./components/Showcase";
-import { ProgressiveBlur, ScrollHeadline, StickyStack } from "./components/Skiper";
+import { ShotPhone } from "./components/ShotPhone";
 
 const APP_STORE = "https://apps.apple.com/app/id6817977368";
 const PLAY_STORE = "https://play.google.com/store/apps/details?id=xyz.getalong.app";
 
-// Fades and lifts its content in once, as it scrolls into view. With Reduce Motion on it just shows.
-const Reveal = ({ children, delay = 0, className = "", style }: { children: ReactNode; delay?: number; className?: string; style?: CSSProperties }) => {
+// Fades and lifts its content in once, as it scrolls into view: the browser watches for it and CSS does the moving.
+// With Reduce Motion on it just shows.
+const Reveal = ({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (reduced()) return;
-    const tween = gsap.from(ref.current, { opacity: 0, y: 28, duration: 0.7, delay, ease: EASE, scrollTrigger: { trigger: ref.current, start: "top bottom-=80", once: true } });
-    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
+    const el = ref.current;
+    if (!el || reduced()) return;
+    el.style.transitionDelay = `${delay}s`;
+    el.classList.add("reveal");
+    const io = new IntersectionObserver(([e]) => {
+      // also show what was jumped past, so nothing is left blank above the reader
+      if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+      el.classList.add("in");
+      io.disconnect();
+    }, { rootMargin: "0px 0px -6% 0px" });
+    io.observe(el);
+    return () => { io.disconnect(); el.classList.remove("reveal", "in"); };
   }, [delay]);
-  return <div ref={ref} className={className} style={style}>{children}</div>;
+  return <div ref={ref} className={className}>{children}</div>;
 };
 
-const Arrow = () => <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
+const Arrow = () => <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>;
 
-// Drifts its content up and down forever (a few pixels, slowly): hero stickers and background colour. Holds still with Reduce Motion.
-const Float = ({ children, className = "", dy = 12, dx = 0, dur = 3.4, delay = 0, decorative = false }: { children?: ReactNode; className?: string; dy?: number; dx?: number; dur?: number; delay?: number; decorative?: boolean }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const tween = gsap.to(ref.current, { y: dy, x: dx, duration: dur, delay, ease: "sine.inOut", yoyo: true, repeat: -1 });
-    return () => { tween.kill(); };
-  }, [dy, dx, dur, delay]);
-  return <div ref={ref} className={className} aria-hidden={decorative || undefined}>{children}</div>;
+// Store logos for the glossy buttons.
+const Apple = () => <svg viewBox="0 0 24 24" className="size-5 -translate-y-px" fill="currentColor" aria-hidden><path d="M16.37 12.62c.03 3 2.63 4 2.66 4.01-.02.07-.42 1.43-1.37 2.83-.83 1.21-1.69 2.42-3.05 2.44-1.33.03-1.76-.79-3.29-.79-1.52 0-2 .77-3.26.82-1.31.05-2.31-1.31-3.15-2.52-1.71-2.47-3.02-6.98-1.26-10.03.87-1.52 2.43-2.48 4.12-2.5 1.29-.03 2.5.86 3.29.86.79 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.27-2.14 3.81M13.87 5.2c.7-.84 1.17-2.02 1.04-3.2-1 .04-2.22.67-2.94 1.51-.65.75-1.21 1.95-1.06 3.09 1.12.09 2.26-.57 2.96-1.4" /></svg>;
+const Play = () => <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden><path fill="#00d2ff" d="M3.6 2.3c-.3.3-.4.7-.4 1.2v17c0 .5.1.9.4 1.2L13 12z" /><path fill="#ffce00" d="m16.4 15.4-3.4-3.4 3.4-3.4 4.1 2.3c1.1.6 1.1 1.6 0 2.2z" /><path fill="#ff3a44" d="M16.4 15.4 13 12l-9.4 9.7c.4.4 1 .4 1.7 0z" /><path fill="#00f076" d="M16.4 8.6 5.3 2.3C4.6 1.9 4 1.9 3.6 2.3L13 12z" /></svg>;
+
+const StoreButtons = ({ className = "justify-center" }: { className?: string }) => {
+  const base = "btn-ink inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium transition duration-150 ease-out active:scale-[0.97] sm:min-h-13 sm:gap-2.5 sm:px-6 sm:text-[15px]";
+  return (
+    <div className={`flex flex-wrap items-center gap-3 sm:gap-4 ${className}`}>
+      <a href={APP_STORE} aria-label="Download on the App Store" className={base}><Apple /><span className="sm:hidden">App Store</span><span className="hidden sm:inline">Download on the App Store</span></a>
+      <a href={PLAY_STORE} aria-label="Get it on Google Play" className={base}><Play /><span className="sm:hidden">Google Play</span><span className="hidden sm:inline">Get it on Google Play</span></a>
+    </div>
+  );
 };
 
-const Sticker = ({ bg, rot, className, children }: { bg: string; rot: number; className: string; children: ReactNode }) => (
-  <Float decorative className={`absolute hidden lg:block ${className}`} dy={14} dur={3 + (rot % 3) * 0.4} delay={Math.abs(rot) * 0.2}>
-    <div className="whitespace-nowrap rounded-2xl px-4 py-3 text-[15px] font-medium text-ink shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)]" style={{ background: bg, transform: `rotate(${rot}deg)` }}>{children}</div>
-  </Float>
+// The official store badges, used on the download block and in the footer.
+const Badges = ({ className = "" }: { className?: string }) => (
+  <div className={`flex flex-wrap items-center gap-3 ${className}`}>
+    <a href={APP_STORE} className="inline-block py-1 transition duration-150 ease-out hover:opacity-80 active:scale-[0.97]"><img src="/badge-appstore.svg" alt="Download on the App Store" width={135} height={40} className="h-11 w-auto" /></a>
+    <a href={PLAY_STORE} className="inline-block py-1 transition duration-150 ease-out hover:opacity-80 active:scale-[0.97]"><img src="/badge-googleplay.svg" alt="Get it on Google Play" width={135} height={40} className="h-11 w-auto" /></a>
+  </div>
 );
 
-/* A slanted ink band of colourful pills that runs sideways forever. */
-const MARQUEE = ["Plan together", "Split exactly", "Settle up", "Keep the memories", "Collect stamps"];
-const PILL = ["var(--color-card-0)", "var(--color-card-5)", "var(--color-card-3)", "var(--color-card-4)", "var(--color-card-1)"];
-function Marquee() {
-  const track = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const tween = gsap.to(track.current, { xPercent: -50, duration: 30, ease: "none", repeat: -1 });
-    return () => { tween.kill(); };
-  }, []);
-  const row = MARQUEE.map((m, i) => (
-    <span key={m} className="flex shrink-0 items-center gap-6 pr-6"><span className="rounded-full px-6 py-3 text-xl font-medium text-ink md:text-3xl" style={{ background: PILL[i % PILL.length] }}>{m}</span><span aria-hidden className="text-2xl text-white/40">✦</span></span>
-  ));
-  return (
-    <div className="overflow-hidden py-10" aria-hidden>
-      <div className="-rotate-[1.6deg] scale-[1.04] bg-ink py-5"><div ref={track} className="flex w-max">{row}{row}{row}{row}</div></div>
-    </div>
-  );
-}
+// The small label above a section heading.
+const Tag = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink shadow-[0_2px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/5">{children}</span>;
 
-const StoreButtons = ({ dark = false }: { dark?: boolean }) => {
-  const base = "inline-flex items-center justify-center rounded-full px-7 py-4 text-[15px] font-medium transition duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.97]";
-  return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
-      <a href={APP_STORE} className={`${base} bg-ink text-white hover:bg-black`}>Download on the App Store</a>
-      <a href={PLAY_STORE} className={`${base} ${dark ? "bg-white text-ink hover:bg-white/85" : "bg-[#f2f2f2] text-ink hover:bg-[#e8e8e8]"}`}>Get it on Google Play</a>
-    </div>
-  );
-};
+const H2 = "text-[clamp(2.4rem,5.6vw,4.5rem)] leading-[1.06] tracking-[-0.045em]";
+const Thin = ({ children }: { children: ReactNode }) => <em className="font-extralight">{children}</em>;
+const Bold = ({ children }: { children: ReactNode }) => <strong className="font-semibold">{children}</strong>;
 
 /* The dark floating pill at the top: logo, a white call to action with a coloured arrow, and a menu that drops down. */
 function Nav() {
@@ -83,73 +74,129 @@ function Nav() {
     gsap.to(top.current, { rotate: open ? 45 : 0, y: open ? 4 : 0, duration, overwrite: true });
     gsap.to(bottom.current, { rotate: open ? -45 : 0, y: open ? -4 : 0, duration, overwrite: true });
   }, [open]);
+  const pill = "glass rounded-[1.75rem] bg-white text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.3)] ring-1 ring-black/5";
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-5">
-      <div className="mx-auto max-w-6xl glass overflow-hidden rounded-[1.75rem] bg-white/70 text-ink shadow-[0_10px_40px_-14px_rgba(0,0,0,0.3)] ring-1 ring-black/5 backdrop-blur-xl backdrop-saturate-150">
-        <div className="flex items-center justify-between gap-3 py-2.5 pl-5 pr-3 sm:pr-4">
-          <a href="/" aria-label="along" className="inline-flex min-h-11 items-center"><Logo className="h-8 w-auto text-ink" /></a>
-          <div className="flex items-center gap-2 sm:gap-4">
-            <nav className="hidden items-center gap-1 text-sm font-medium text-ink/70 md:flex">
+      <div className="mx-auto flex max-w-3xl items-start justify-center gap-2">
+        <div className={`${pill} min-w-0 flex-1 overflow-hidden`}>
+          <div className="flex h-14 items-center justify-between gap-3 pl-5 pr-2">
+            <a href="/" aria-label="along" className="inline-flex min-h-11 items-center"><Logo className="h-7 w-auto text-ink" /></a>
+            <nav className="hidden items-center text-sm text-body md:flex">
               <a href="#features" className="rounded-lg px-3 py-3 transition-colors duration-150 hover:text-ink">Features</a>
               <a href="#how" className="rounded-lg px-3 py-3 transition-colors duration-150 hover:text-ink">How it works</a>
               <a href="#faq" className="rounded-lg px-3 py-3 transition-colors duration-150 hover:text-ink">FAQ</a>
             </nav>
-            <a href="#get" className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-ink py-2 pl-5 pr-2 text-[15px] font-medium text-white transition duration-150 ease-out hover:bg-black active:scale-[0.97] max-[380px]:gap-2 max-[380px]:pl-4 max-[380px]:text-sm">
-              Get along <span className="grid size-8 place-items-center rounded-full bg-card-0 text-ink"><Arrow /></span>
-            </a>
             <button onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} className="grid size-11 place-items-center transition-transform duration-150 ease-out active:scale-90 md:hidden">
-              <span className="block w-6 space-y-1.5"><span ref={top} className="block h-0.5 bg-ink" /><span ref={bottom} className="block h-0.5 bg-ink" /></span>
+              <span className="block w-5 space-y-1.5"><span ref={top} className="block h-0.5 bg-ink" /><span ref={bottom} className="block h-0.5 bg-ink" /></span>
             </button>
           </div>
-        </div>
-        <div ref={panel} inert={!open} className="overflow-hidden md:hidden" style={{ height: 0 }}>
-          <div className="flex flex-col px-3 pb-4">
-            <a onClick={() => setOpen(false)} href="#features" className={link}>Features</a>
-            <a onClick={() => setOpen(false)} href="#how" className={link}>How it works</a>
-            <a onClick={() => setOpen(false)} href="#faq" className={link}>FAQ</a>
+          <div ref={panel} inert={!open} className="overflow-hidden md:hidden" style={{ height: 0 }}>
+            <div className="flex flex-col px-3 pb-4">
+              <a onClick={() => setOpen(false)} href="#features" className={link}>Features</a>
+              <a onClick={() => setOpen(false)} href="#how" className={link}>How it works</a>
+              <a onClick={() => setOpen(false)} href="#faq" className={link}>FAQ</a>
+            </div>
           </div>
+        </div>
+        <div className={`${pill} shrink-0 p-2`}>
+          <a href="#get" className="btn-ink flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-5 text-sm font-medium transition duration-150 ease-out active:scale-[0.97]">Get app <Arrow /></a>
         </div>
       </div>
     </header>
   );
 }
 
-const cards = [
-  { n: "01", label: "Your trips", bg: "var(--color-card-0)", body: <ShotPhone src="/shots/home.jpg" alt="The along home screen with a trip tile" /> },
-  { n: "02", label: "Plan together", bg: "var(--color-card-1)", body: <ShotPhone src="/shots/plan.jpg" alt="A day of the trip plan with a map" /> },
-  { n: "03", label: "Split exactly", bg: "var(--color-card-3)", body: <ShotPhone src="/shots/expenses.jpg" alt="Expenses and what you are owed" /> },
-  { n: "04", label: "Settle up", bg: "var(--color-card-2)", body: <ShotPhone src="/shots/balances.jpg" alt="Balances in plain words" /> },
-  { n: "05", label: "Travel stamps", bg: "var(--color-card-5)", body: <ShotPhone src="/shots/stamps.jpg" alt="Travel stamps earned from finished trips" /> },
+// The photo wall: six columns stepped like a wave, with a gap in the middle for the headline. [file, crop]
+const columns: { offset: string; tiles: [string, string][] }[] = [
+  { offset: "md:mt-16", tiles: [["kerala", "50% 50%"], ["bali", "20% 80%"]] },
+  { offset: "md:mt-8", tiles: [["santorini", "50% 50%"], ["himalaya", "80% 50%"]] },
+  { offset: "md:mt-0", tiles: [["goa", "50% 50%"]] },
+  { offset: "md:mt-0", tiles: [["maldives", "50% 50%"]] },
+  { offset: "md:mt-8", tiles: [["himalaya", "30% 50%"], ["goa", "85% 60%"]] },
+  { offset: "md:mt-16", tiles: [["bali", "60% 30%"], ["santorini", "50% 90%"]] },
 ];
-
-const four = [
-  { t: "Your people", d: "Friends with the app, friends without it, and the one who always forgets. All in.", bg: "rgba(255,255,255,0.14)" },
-  { t: "Your plans", d: "Day by day, with maps, edits, moves and undo, the same for everyone the moment it changes.", bg: "rgba(255,255,255,0.1)" },
-  { t: "Your costs", d: "Who paid, who shares, exact to the last paisa. Never a rounded-away rupee.", bg: "rgba(255,255,255,0.14)" },
-  { t: "Your memories", d: "Photos, notes, Google Photos links and a pair of stamps for every trip you finish.", bg: "rgba(255,255,255,0.1)" },
-];
-
 
 const features = [
-  { bg: "var(--color-card-0)", tag: "Plan", chips: ["Maps on every plan", "Edit and move", "Undo a delete", "Voice notes"], title: "One plan, everyone on it", text: "Lay the trip out day by day. Add a place and a map shows up on the plan. Edit a plan, move it to another day, undo a delete, or tap the mic and say it. Everyone sees the same thing the moment it changes.", shot: "/shots/plan.jpg", alt: "A day of the trip plan with a map" },
-  { bg: "var(--color-card-1)", tag: "Costs", chips: ["Equally", "Amounts", "Percent", "Shares"], title: "Split it exactly", text: "Say who paid and who shares it: equally, by amounts, by percentage or by shares. Every split adds up to the total, to the last unit.", shot: "/shots/add-expense.jpg", alt: "Add expense" },
-  { bg: "var(--color-card-3)", tag: "Settle up", chips: ["Fewest payments", "Plain words", "Mark as paid"], title: "Settle up in plain words", text: "“You owe Ben ₹4,500.” That’s it. along works out the fewest payments that square the group, and you record them once they’re paid.", shot: "/shots/balances.jpg", alt: "Balances" },
-  { bg: "var(--color-card-4)", tag: "Friends", chips: ["Add by name", "Invite link", "Add by email", "Joined or not yet"], title: "Friends join with one tap", text: "Add a friend by name, then send a personal invite with the trip, the days and a link. See who has joined and who hasn’t yet. Already on along? Add them straight in by email.", mock: <GuestMock /> },
-  { bg: "var(--color-card-2)", tag: "Memories", chips: ["Photos", "Notes", "Google Photos links", "Edit later"], title: "Keep the memories", text: "Drop in photos, notes and Google Photos links as the trip happens, and edit them later. Everyone on the trip sees them, long after it’s over.", mock: <MemoryMock /> },
-  { bg: "var(--color-card-5)", tag: "Stamps", chips: ["Arrival", "Departure", "Every finished trip"], title: "Collect travel stamps", text: "Finish a trip and you earn an arrival and a departure stamp, each a different shape and ink, pressed into your own travel stamps page.", shot: "/shots/stamps.jpg", alt: "Travel stamps" },
+  { tag: "Plan", title: "One plan for everyone", text: "Day by day, with maps. Changes show up for all.", shot: "/shots/plan.jpg", alt: "A day of the trip plan with a map" },
+  { tag: "Costs", title: "Split it exactly", text: "Equally, by amount, percent or shares.", shot: "/shots/add-expense.jpg", alt: "Add expense" },
+  { tag: "Settle up", title: "See who owes whom", text: "“You owe Ben ₹4,500.” In the fewest payments.", shot: "/shots/balances.jpg", alt: "Balances" },
+  { tag: "Friends", title: "Bring anyone", text: "Add them by name. No app needed to start.", mock: <GuestMock /> },
+  { tag: "Memories", title: "Keep the memories", text: "Photos and notes the whole group can see.", mock: <MemoryMock /> },
+  { tag: "Stamps", title: "Collect travel stamps", text: "Finish a trip, earn your stamps.", shot: "/shots/stamps.jpg", alt: "Travel stamps" },
 ];
 
 const steps = [
-  { n: "1", title: "Start a trip", text: "Pick a place and the dates. along gives it a colour of its own." },
-  { n: "2", title: "Bring your people", text: "Share an invite link, add a friend by name, or add someone already on the app." },
-  { n: "3", title: "Go make memories", text: "Plan, spend and settle in a couple of taps. We’ll keep the receipts of the fun." },
+  { n: "01", title: "Start a trip", text: "Pick a place and dates.", shot: "/shots/home.jpg", alt: "The along home screen with a trip tile" },
+  { n: "02", title: "Bring your people", text: "Share a link or add names.", shot: "/shots/plan.jpg", alt: "A trip with its people and plan" },
+  { n: "03", title: "Plan, spend, settle", text: "along keeps count for you.", shot: "/shots/balances.jpg", alt: "Balances in plain words" },
 ];
 
 const notes = [
-  { bg: "var(--color-card-0)", t: "Works with no signal", d: "Add an expense in the middle of nowhere. It saves on your phone and syncs once, when you’re back online." },
-  { bg: "var(--color-card-1)", t: "Guests are first-class", d: "A friend without the app still has a seat: in the plan, the splits and the balances, until they join and take it over." },
-  { bg: "var(--color-card-3)", t: "Any currency", d: "Pick your trip’s currency from every ISO currency. Amounts are never converted, so they never drift." },
+  { bg: "var(--color-card-0)", t: "Works offline", d: "Syncs when you’re back online." },
+  { bg: "var(--color-card-1)", t: "Any currency", d: "Never converted, never off." },
+  { bg: "var(--color-card-3)", t: "Free to start", d: "No adverts. Your data is never sold." },
 ];
+
+type Feature = (typeof features)[number];
+
+// One feature card of the grid: tag, title, text and chips, then a picture that sits on the bottom edge.
+const Card = ({ f, className = "", h, wide = false }: { f: Feature; className?: string; h?: string; wide?: boolean }) => {
+  const coral = f.tag === "Settle up";
+  return (
+    <Reveal className={className}>
+      <div className={`flex h-full flex-col overflow-hidden rounded-3xl ${coral ? "bg-card-0" : "bg-white ring-1 ring-black/5"} ${wide ? "md:flex-row md:items-center" : ""}`}>
+        <div className={`p-6 sm:p-7 ${wide ? "md:flex-1 md:p-12" : ""}`}>
+          <span className={`text-[13px] font-medium ${coral ? "text-ink/70" : "text-body"}`}>{f.tag}</span>
+          <h3 className="mt-2 text-2xl font-medium tracking-tight">{f.title}</h3>
+          <p className={`mt-2 leading-relaxed ${coral ? "text-ink/75" : "text-body"}`}>{f.text}</p>
+        </div>
+        <div className={`flex items-end justify-center px-5 ${wide ? "md:flex-1 md:py-6" : "flex-1"}`}>
+          {f.shot
+            ? <Peek src={f.shot} alt={f.alt ?? ""} h={h} />
+            : <div className={`flex w-full justify-center rounded-2xl bg-soft p-4 ${wide ? "" : "self-stretch rounded-b-none"}`}>{f.mock}</div>}
+        </div>
+      </div>
+    </Reveal>
+  );
+};
+
+// A screenshot phone cut off by the bottom of its box.
+const Peek = ({ src, alt, h = "h-96" }: { src: string; alt: string; h?: string }) => (
+  <div className={`flex w-full justify-center [clip-path:inset(-60px_-60px_0)] ${h}`}><ShotPhone src={src} alt={alt} /></div>
+);
+
+// A dark card over the hero phone. It rises into place once, just after the phone.
+const Floating = ({ className, delay, children }: { className: string; delay: number; children: ReactNode }) => (
+  <div aria-hidden style={{ animationDelay: `${delay}s` }} className={`enter absolute z-10 rounded-3xl bg-ink p-4 text-left text-white shadow-[0_24px_40px_-18px_rgba(0,0,0,0.6)] ${className}`}>{children}</div>
+);
+
+// The hero's moving meadow. The clip runs forward then back, so it loops without a jump. It pauses when scrolled away,
+// and with Reduce Motion only the still shows. The pale wash keeps the type readable over the mountain.
+const Backdrop = () => {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || reduced()) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div aria-hidden className="absolute inset-0 -z-10 bg-[#d6dcdc]">
+      <video ref={ref} src="/hero.mp4" poster="/hero.jpg" muted loop playsInline preload="auto" className="size-full object-cover object-[30%_100%] lg:object-bottom" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-white/75 via-white/40 to-transparent lg:block" />
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-page to-transparent" />
+    </div>
+  );
+};
+
+const Person = ({ initial, name, line, right }: { initial: string; name: string; line: string; right?: string }) => (
+  <div className="flex items-center gap-3">
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card-0 text-sm font-medium text-ink">{initial}</span>
+    <span className="min-w-0 flex-1"><span className="block whitespace-nowrap text-sm font-medium">{name}</span><span className="block whitespace-nowrap text-xs text-white/60">{line}</span></span>
+    {right && <span className="text-sm font-medium tabular-nums">{right}</span>}
+  </div>
+);
 
 const faqs = [
   { q: "Is along free?", a: "Yes, it’s free to start. Sign in with Google, create a trip and bring your group. There are no adverts, and your data is never sold." },
@@ -160,151 +207,147 @@ const faqs = [
 ];
 
 export function App() {
-  const bar = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const tween = gsap.fromTo(bar.current, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.3 } });
-    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
-  }, []);
-
   return (
     <>
-      <div ref={bar} className="fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-card-0" />
       <Nav />
 
       <main>
-        <section className="relative isolate px-5 pb-6 pt-36 text-center sm:pt-44">
-          <ProgressiveBlur height={90} />
-          <Float className="absolute -left-24 top-24 -z-10 size-[26rem] rounded-full bg-card-0 opacity-70 blur-3xl" dy={40} dx={30} dur={7} />
-          <Float className="absolute -right-24 top-40 -z-10 size-[24rem] rounded-full bg-card-4 opacity-90 blur-3xl" dy={-40} dx={-30} dur={8} />
-          <Float className="absolute left-1/3 top-[28rem] -z-10 size-[22rem] rounded-full bg-card-5 opacity-60 blur-3xl" dy={30} dx={-40} dur={9} />
-          <Sticker bg="var(--color-card-4)" rot={-6} className="left-[4%] top-[12rem]">You owe Ben ₹4,500</Sticker>
-          <Sticker bg="var(--color-card-5)" rot={5} className="right-[4%] top-[11rem]">Everyone’s settled ✓</Sticker>
-          <Sticker bg="var(--color-card-3)" rot={4} className="left-[12%] top-[34rem]">Day 2 · Baga Beach</Sticker>
-          <Sticker bg="var(--color-card-0)" rot={-4} className="right-[12%] top-[35rem]">12 people going</Sticker>
-          <Reveal>
-            <span className="inline-flex items-center gap-2.5 rounded-full bg-white/80 px-4 py-2 text-sm text-ink shadow-sm backdrop-blur"><span className="size-2.5 rounded-full bg-card-0" />The group trip planner and expense splitter</span>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h1 className="mx-auto mt-8 max-w-[96rem] text-[clamp(2.7rem,9.4vw,9rem)] font-normal leading-[0.96] tracking-[-0.04em] sm:tracking-[-0.05em] lg:tracking-[-0.065em]">Every trip,<br />with <span className="inline-block -rotate-2 rounded-[0.14em] bg-ink px-[0.14em] pb-[0.05em] text-white">everyone</span> along.</h1>
-          </Reveal>
-          <Reveal delay={0.16}><p className="mx-auto mt-8 max-w-xl text-xl leading-relaxed text-ink/70 md:text-2xl">Plan the days. Split the costs. Keep the memories.</p></Reveal>
-          <Reveal delay={0.24} className="mt-10"><StoreButtons /></Reveal>
-        </section>
-
-        <section className="mt-16 px-3 sm:px-5"><Showcase items={cards} /></section>
-
-        <Marquee />
-
-        <section className="py-[14vh]"><ScrollHeadline lines={["a group of friends.", "one plan. [everyone even.]"]} /></section>
-
-        <section className="px-3 sm:px-5">
-          <Reveal>
-            <div className="mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-white sm:px-12 md:py-20">
-              <h2 className="max-w-3xl text-[clamp(2.6rem,7vw,5.5rem)] font-normal leading-[0.98] tracking-[-0.035em] sm:tracking-[-0.045em] lg:tracking-[-0.055em]">Everything for the trip. Nothing in the way.</h2>
-              <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {four.map((f, i) => (
-                  <Reveal key={f.t} delay={i * 0.08} className="rounded-3xl p-6" style={{ background: f.bg }}>
-                    <h3 className="text-2xl font-medium tracking-tight">{f.t}</h3>
-                    <p className="mt-3 leading-relaxed text-white/75">{f.d}</p>
-                  </Reveal>
-                ))}
-              </div>
+        <section className="relative isolate overflow-hidden px-5 pt-24 sm:pt-32 lg:flex lg:min-h-[max(640px,100svh)] lg:items-center lg:py-0 lg:pt-20">
+          <Backdrop />
+          <div className="mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-6">
+            <div className="enter text-center lg:text-left">
+              <p className="mb-5 hidden sm:block"><Tag>The group trip planner and expense splitter</Tag></p>
+              <h1 className="text-[clamp(2.5rem,7vw,4.2rem)] leading-[1.05] tracking-[-0.045em] lg:text-[clamp(3.2rem,min(5.6vw,10svh),5.2rem)]">
+                <Bold>Plan the trip.</Bold><br /><Thin>Split the costs</Thin><br /><Bold>together.</Bold>
+              </h1>
+              <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed sm:mt-6 sm:text-lg lg:mx-0">One free app for your group’s plans, costs and memories.</p>
+              <StoreButtons className="mt-6 justify-center sm:mt-8 lg:justify-start" />
             </div>
+            {/* on a desktop the phone is sized by the height of the window, so all of it shows */}
+            <div className="enter relative mx-auto mt-8 flex h-[480px] w-full max-w-md justify-center [animation-delay:0.12s] [clip-path:inset(-80px_-80px_0)] sm:h-[600px] lg:mt-0 lg:h-auto lg:[clip-path:none]">
+              <ShotPhone src="/shots/home.jpg" alt="The along home screen with a trip tile" size="w-[min(76vw,300px)] sm:w-[340px] lg:w-[calc(min(780px,max(640px,100svh)-8rem)*0.487)]" />
+              <Floating delay={0.35} className="left-0 top-[64%] w-60 lg:-left-20 lg:top-[60%] lg:w-64">
+                <Person initial="B" name="You owe Ben" line="Goa beach weekend" right="₹4,500" />
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full w-3/5 rounded-full bg-card-0" /></div>
+                <span className="mt-2 block text-xs text-white/60">One payment and you’re even</span>
+              </Floating>
+              <Floating delay={0.5} className="right-0 top-[82%] w-60 space-y-3 lg:-right-16 lg:top-[76%] lg:w-64">
+                <Person initial="A" name="Asha" line="Added Sunset at Baga Beach" />
+                <Person initial="M" name="Meera" line="Shared a photo" />
+              </Floating>
+            </div>
+          </div>
+        </section>
+
+        <section className="overflow-hidden bg-page py-[11vh] text-center">
+          <div className="grid grid-cols-3 items-start gap-3 px-3 md:grid-cols-6">
+            {columns.map((c, i) => (
+              <Reveal key={i} delay={i * 0.05} className={`${c.offset} ${i % 2 ? "mt-8" : ""}`}>
+                <div className="mb-2 h-10 rounded-t-2xl bg-gradient-to-b from-transparent to-[#e9e9e9]" aria-hidden />
+                <div className="flex flex-col gap-3">
+                  {c.tiles.map(([f, crop], j) => <img key={f + crop} src={`/footer/${f}.jpg`} alt="" loading="lazy" style={{ objectPosition: crop }} className={`aspect-[4/5] w-full rounded-2xl object-cover ${j ? "hidden md:block" : ""}`} />)}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          {/* from tablet up the headline rises into the gap under the two middle columns */}
+          <Reveal className="relative mt-14 px-5 md:-mt-[10vw] md:mx-auto md:max-w-[34vw] md:px-0">
+            <h2 className="text-[clamp(2rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.04em]">A group of friends. <span className="text-body">One plan,</span> everyone even.</h2>
+            <a href="#get" className="mt-6 btn-ink inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-medium transition duration-150 ease-out active:scale-[0.97]">Get the app <Arrow /></a>
           </Reveal>
         </section>
 
-        <section id="features" className="mt-[10vh] scroll-mt-24">
-          <StickyStack items={features.map((f, i) => ({ bg: f.bg, body: (
-            <>
-              <div className="relative z-10 flex flex-col justify-center gap-3 p-6 pb-4 md:flex-1 sm:p-8 md:gap-4 md:p-10 lg:p-12">
-                <div className="flex items-center gap-2 text-sm font-medium"><span className="rounded-full bg-ink px-3 py-1 text-white">{String(i + 1).padStart(2, "0")}</span><span className="rounded-full bg-white/60 px-3 py-1 text-ink/80">{f.tag}</span></div>
-                <h2 className="text-[clamp(2rem,4.4vw,3.8rem)] font-normal leading-[1.02] tracking-[-0.035em] sm:tracking-[-0.045em]">{f.title}</h2>
-                <p className="max-w-md text-base leading-relaxed text-ink/75 md:text-[17px]">{f.text}</p>
-                <ul className="hidden flex-wrap gap-2 sm:flex">{f.chips.map((c) => <li key={c} className="rounded-full bg-white/60 px-3 py-1.5 text-sm text-ink/80">{c}</li>)}</ul>
-              </div>
-              <div className="relative m-2 mt-0 flex flex-1 items-start justify-center overflow-hidden rounded-[1.75rem] bg-white/40 px-5 pt-5 md:m-3 md:ml-0 md:items-end md:px-8 md:pt-0">
-                {f.shot
-                  ? <div className={`relative w-[78%] max-w-[380px] md:w-[90%] md:translate-y-[9%] ${i % 2 ? "rotate-[2deg]" : "-rotate-[2deg]"}`}><ShotPhone src={f.shot} alt={f.alt ?? ""} /></div>
-                  : <div className="relative w-full max-w-sm self-center py-6">{f.mock}</div>}
-              </div>
-            </>
-          ) }))} />
-        </section>
-
-        <section id="how" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-[16vh]">
-          <Reveal><h2 className="max-w-3xl text-[clamp(2.4rem,6vw,5rem)] font-normal leading-[1] tracking-[-0.035em] sm:tracking-[-0.045em] lg:tracking-[-0.055em]">From “we should go” to “we’re even.”</h2></Reveal>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
+        <section id="how" className="scroll-mt-24 bg-page px-5 pb-[12vh] text-center">
+          <Reveal>
+            <Tag>How it works</Tag>
+            <h2 className={`mx-auto mt-6 max-w-3xl ${H2}`}><Thin>From “we should go”</Thin><br /><Bold>to “we’re even.”</Bold></h2>
+          </Reveal>
+          <div className="mx-auto mt-20 grid max-w-6xl gap-x-4 gap-y-14 md:grid-cols-3">
             {steps.map((s, i) => (
-              <Reveal key={s.n} delay={i * 0.1}>
-                <div className="h-full rounded-[1.75rem] p-7 transition-transform duration-200 ease-out hover:-translate-y-1 hover:-rotate-1" style={{ background: PILL[(i + 1) % PILL.length] }}>
-                  <span className="text-7xl font-normal tracking-[-0.04em] sm:tracking-[-0.05em] lg:tracking-[-0.06em] text-ink/30">{s.n}</span>
-                  <h3 className="mt-6 text-2xl font-medium tracking-tight">{s.title}</h3>
-                  <p className="mt-2 leading-relaxed text-ink/75">{s.text}</p>
+              <Reveal key={s.n} delay={i * 0.08}>
+                <div className="relative h-full rounded-3xl bg-white px-6 pb-8 pt-14 ring-1 ring-black/5">
+                  <span className="absolute left-1/2 top-0 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-xl font-medium shadow-[0_4px_16px_rgba(0,0,0,0.07)] ring-8 ring-page">{s.n}</span>
+                  <div className="mx-auto flex size-72 justify-center overflow-hidden rounded-full bg-soft pt-6"><ShotPhone src={s.shot} alt={s.alt} size="w-52" /></div>
+                  <h3 className="mt-7 text-xl font-medium tracking-tight">{s.title}</h3>
+                  <p className="mx-auto mt-2 max-w-xs leading-relaxed text-body">{s.text}</p>
                 </div>
               </Reveal>
             ))}
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-5 pb-[14vh]">
-          <Reveal><h2 className="max-w-3xl text-[clamp(2.2rem,5.5vw,4.5rem)] font-normal leading-[1] tracking-[-0.035em] sm:tracking-[-0.045em] lg:tracking-[-0.055em]">Less “who’s paid what?” More “remember when?”</h2></Reveal>
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
-            {notes.map((n, i) => (
-              <Reveal key={n.t} delay={i * 0.1}>
-                <div className="flex h-full min-h-[260px] flex-col justify-between rounded-[1.75rem] p-7 transition-transform duration-200 ease-out hover:-translate-y-1 hover:rotate-1" style={{ background: n.bg }}>
-                  <h3 className="text-2xl font-medium tracking-tight">{n.t}</h3>
-                  <p className="mt-10 leading-relaxed text-[#444]">{n.d}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </section>
-
-        <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-5 pb-[14vh] md:grid-cols-[0.85fr_1.4fr] md:gap-14">
-          <Reveal className="md:sticky md:top-28 md:self-start">
-            <span className="text-sm font-medium text-ink/60">FAQ</span>
-            <h2 className="mt-3 text-[clamp(2.6rem,5.4vw,4.6rem)] font-normal leading-[1] tracking-[-0.035em] sm:tracking-[-0.045em] lg:tracking-[-0.055em]">Good to<br />know.</h2>
-            <p className="mt-5 max-w-xs text-lg text-ink/70">Quick answers before you pack.</p>
-            <a href="mailto:alongtravel.app@gmail.com" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-soft px-6 text-[15px] font-medium text-ink transition duration-150 ease-out hover:bg-[#e8e8e8] active:scale-[0.97]">Ask us anything</a>
+        <section id="features" className="scroll-mt-24 bg-page px-5 pb-[12vh]">
+          <Reveal className="text-center">
+            <Tag>Features</Tag>
+            <h2 className={`mx-auto mt-6 max-w-3xl ${H2}`}><Thin>Everything for the trip,</Thin><br /><Bold>nothing in the way</Bold></h2>
           </Reveal>
-          <Reveal><Faq items={faqs} /></Reveal>
+          <div className="mx-auto mt-14 grid max-w-6xl gap-4 md:grid-cols-3">
+            <Card f={features[0]} />
+            <Card f={features[1]} className="md:row-span-2" h="h-96 md:h-auto md:self-center md:pb-8 md:[clip-path:none]" />
+            <Card f={features[3]} />
+            <Card f={features[2]} h="h-80" />
+            <Card f={features[5]} />
+            <Card f={features[4]} className="md:col-span-3" wide />
+          </div>
         </section>
 
-        <section id="get" className="scroll-mt-24 px-3 pb-12 pt-[4vh] sm:px-5">
+        <section aria-label="Good things" className="bg-page px-5 pb-[8vh]">
+          <ul className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
+            {notes.map((n) => (
+              <li key={n.t} className="flex items-center gap-4 rounded-3xl bg-white p-6 ring-1 ring-black/5">
+                <span aria-hidden className="size-10 shrink-0 rounded-full" style={{ background: n.bg }} />
+                <span><span className="block font-medium">{n.t}</span><span className="block text-sm text-body">{n.d}</span></span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-5 py-[12vh]">
+          <Reveal className="text-center">
+            <Tag>FAQ</Tag>
+            <h2 className={`mt-6 ${H2}`}><Thin>Good to</Thin> <Bold>know</Bold></h2>
+          </Reveal>
+          <Reveal className="mt-12"><Faq items={faqs} /></Reveal>
+          <div className="mt-8 text-center"><a href="mailto:alongtravel.app@gmail.com" className="btn-ink inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-medium transition duration-150 ease-out active:scale-[0.97]">Ask us anything <Arrow /></a></div>
+        </section>
+
+        <section id="get" className="scroll-mt-24 overflow-hidden bg-[#cf3f5a] px-5 pt-[11vh] text-center text-white">
           <Reveal>
-            <div className="relative mx-auto grid max-w-6xl overflow-hidden rounded-[2rem] bg-card-0 md:grid-cols-[1.15fr_1fr] md:items-stretch">
-              <Float decorative className="absolute -left-16 -top-16 size-64 rounded-full bg-card-5/70 blur-2xl" dy={20} dx={16} dur={7} />
-              <div className="relative flex flex-col justify-center p-8 sm:p-12 md:p-14">
-                <h2 className="text-[clamp(2.6rem,6.2vw,5.2rem)] font-normal leading-[0.98] tracking-[-0.04em] sm:tracking-[-0.05em] lg:tracking-[-0.06em]">Your people.<br />Your places.<br /><span className="inline-block -rotate-2 rounded-[0.14em] bg-ink px-[0.14em] pb-[0.05em] text-white">along.</span></h2>
-                <p className="mt-6 max-w-md text-lg text-ink/75">Free to start. Sign in with Google, make a trip and bring your group.</p>
-                <div className="mt-8 [&>div]:!justify-start"><StoreButtons /></div>
-                <p className="mt-4 text-sm text-ink/70">iPhone and Android, the same on both.</p>
-              </div>
-              <div className="relative flex items-end justify-center px-8 pt-4 md:justify-end md:px-14 md:pt-14">
-                <div className="w-full max-w-[320px] translate-y-10 rotate-[4deg] md:translate-y-14"><ShotPhone src="/shots/home.jpg" alt="The along home screen" /></div>
-              </div>
-            </div>
+            <h2 className={`mx-auto max-w-3xl ${H2}`}><Thin>Your people.</Thin> <Thin>Your places.</Thin><br /><Bold>along.</Bold></h2>
+            <p className="mx-auto mt-5 max-w-md">Free on iPhone and Android.</p>
+            <Badges className="mt-8 justify-center" />
           </Reveal>
+          <div className="relative mx-auto mt-14 flex h-[500px] max-w-4xl items-start justify-center sm:h-[640px]">
+            <div className="absolute left-2 top-16 hidden -rotate-[10deg] sm:block"><ShotPhone src="/shots/plan.jpg" alt="" size="w-[320px]" /></div>
+            <div className="absolute right-2 top-16 hidden rotate-[10deg] sm:block"><ShotPhone src="/shots/expenses.jpg" alt="" size="w-[320px]" /></div>
+            <div className="relative"><ShotPhone src="/shots/home.jpg" alt="The along home screen" size="w-[80vw] max-w-[310px] sm:max-w-[380px]" /></div>
+          </div>
         </section>
       </main>
 
-      <div className="pt-4"><FooterLogo /></div>
-
-      <footer className="mx-auto max-w-6xl px-5 pb-12 pt-6 text-sm text-body">
-        <nav aria-label="Guides" className="flex flex-wrap gap-x-5 border-t border-line pt-5">
-          <span className="py-3 font-medium text-ink lg:py-1">Guides</span>
-          {[["/split-trip-expenses", "Split trip expenses"], ["/group-trip-planner", "Group trip planner"], ["/trip-expense-tracker", "Trip expense tracker"], ["/along-vs-wanderlog", "along vs Wanderlog"], ["/along-vs-oneplan", "along vs OnePlan"]].map(([h, l]) => <a key={h} href={h} className="inline-block py-3 transition-colors duration-150 hover:text-ink lg:py-1">{l}</a>)}
-        </nav>
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-          <span>© {new Date().getFullYear()} Along · Hubballi, Karnataka, India</span>
-          <nav className="flex flex-wrap gap-x-5">
-            <a href="/privacy" className="inline-block py-3 transition-colors duration-150 hover:text-ink lg:py-1">Privacy policy</a>
-            <a href="/terms" className="inline-block py-3 transition-colors duration-150 hover:text-ink lg:py-1">Terms of use</a>
-            <a href="/delete-account" className="inline-block py-3 transition-colors duration-150 hover:text-ink lg:py-1">Delete account</a>
-            <a href="mailto:alongtravel.app@gmail.com" className="inline-block py-3 transition-colors duration-150 hover:text-ink lg:py-1">alongtravel.app@gmail.com</a>
-          </nav>
+      <footer className="bg-page text-sm text-body">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-5 pt-16 md:grid-cols-[1.3fr_0.8fr_1fr_0.9fr_auto]">
+          <div className="col-span-2 md:col-span-1">
+            <Logo className="h-8 w-auto text-ink" />
+            <p className="mt-4 max-w-xs">Plan the days, split the costs, keep the memories.</p>
+          </div>
+          {[
+            ["Product", [["#features", "Features"], ["#how", "How it works"], ["#faq", "FAQ"]]],
+            ["Guides", [["/split-trip-expenses", "Split trip expenses"], ["/group-trip-planner", "Group trip planner"], ["/trip-expense-tracker", "Trip expense tracker"], ["/along-vs-wanderlog", "along vs Wanderlog"], ["/along-vs-oneplan", "along vs OnePlan"]]],
+            ["Legal and help", [["/privacy", "Privacy policy"], ["/terms", "Terms of use"], ["/delete-account", "Delete account"], ["mailto:alongtravel.app@gmail.com", "Contact us"]]],
+          ].map(([head, links]) => (
+            <nav key={head as string} aria-label={head as string}>
+              <span className="block pb-2 font-medium text-ink">{head as string}</span>
+              {(links as string[][]).map(([h, l]) => <a key={h} href={h} className="block py-3 transition-colors duration-150 hover:text-ink lg:py-1.5">{l}</a>)}
+            </nav>
+          ))}
+          <div>
+            <span className="block pb-2 font-medium text-ink">Download</span>
+            <Badges className="md:flex-col md:items-start" />
+          </div>
         </div>
+        <div className="pt-12"><FooterLogo /></div>
+        <div className="mx-auto max-w-6xl px-5 py-8">© {new Date().getFullYear()} Along · Hubballi, Karnataka, India</div>
       </footer>
     </>
   );
