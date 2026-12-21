@@ -124,3 +124,19 @@ test("US-04 stops far apart zoom out, and a single stop is drawn at street level
   expect(one.pins[0]).toEqual({ n: 1, x: 160, y: 110 });
   expect(fitRoute([], 320, 220)).toBeNull();
 });
+
+import { pinsAt, shiftCenter, zoomBy, MAX_ZOOM, MIN_ZOOM } from "./maps";
+
+test("US-04 zooming in spreads the stops apart and keeps the centre; zoom is kept within the map's limits", () => {
+  const fit = fitRoute(stopsAt, 320, 220)!;
+  const a = pinsAt(stopsAt, fit, 320, 220), b = pinsAt(stopsAt, zoomBy(fit, 1), 320, 220);
+  expect(Math.abs(b[0].x - b[1].x)).toBeGreaterThan(Math.abs(a[0].x - a[1].x));
+  expect(zoomBy({ ...fit, zoom: MAX_ZOOM }, 1).zoom).toBe(MAX_ZOOM);
+  expect(zoomBy({ ...fit, zoom: MIN_ZOOM }, -1).zoom).toBe(MIN_ZOOM);
+});
+
+test("US-04 dragging the map moves every pin by the same amount the finger moved", () => {
+  const fit = fitRoute(stopsAt, 320, 220)!;
+  const before = pinsAt(stopsAt, fit, 320, 220), after = pinsAt(stopsAt, shiftCenter(fit, 40, -25), 320, 220);
+  after.forEach((p, i) => { expect(p.x).toBeCloseTo(before[i].x + 40, 3); expect(p.y).toBeCloseTo(before[i].y - 25, 3); });
+});

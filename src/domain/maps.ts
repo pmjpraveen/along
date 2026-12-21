@@ -104,25 +104,47 @@ export function tilesFor(place: Pick<Place, "lat" | "lng">, width: number, heigh
   return tiles;
 }
 
-// A day's stops on one map: the zoom that fits every stop inside the box (with `pad` to spare), the centre, and each stop's position in the box.
-// Stops are numbered in the order given. Same tile grid as `tilesFor`, so the two draw the same map.
+// A day's stops on one map. `fitRoute` gives the zoom and centre that fit every stop inside the box (with `pad` to spare); `pinsAt` places the
+// numbered stops for any centre and zoom, so the map can be zoomed and dragged; `shiftCenter` moves the centre by a drag. Same tile grid as `tilesFor`.
 export type RoutePin = { n: number; x: number; y: number };
-export function fitRoute(points: Pick<Place, "lat" | "lng">[], width: number, height: number, pad = 36): { zoom: number; center: Pick<Place, "lat" | "lng">; pins: RoutePin[] } | null {
+export type View = { zoom: number; center: Pick<Place, "lat" | "lng"> };
+export const MIN_ZOOM = 2;
+export const MAX_ZOOM = 18;
+
+const clampLat = (lat: number) => Math.max(-85.0511, Math.min(85.0511, lat));
+const toPixel = (p: Pick<Place, "lat" | "lng">, zoom: number) => {
+  const c = tileCoords(clampLat(p.lat), p.lng, zoom);
+  return { x: c.x * TILE, y: c.y * TILE };
+};
+const fromPixel = (x: number, y: number, zoom: number): Pick<Place, "lat" | "lng"> => {
+  const n = 2 ** zoom;
+  return { lat: (Math.atan(Math.sinh(Math.PI * (1 - (2 * (y / TILE)) / n))) * 180) / Math.PI, lng: (x / TILE / n) * 360 - 180 };
+};
+
+export function pinsAt(points: Pick<Place, "lat" | "lng">[], view: View, width: number, height: number): RoutePin[] {
+  const c = toPixel(view.center, view.zoom);
+  return points.map((p, i) => { const q = toPixel(p, view.zoom); return { n: i + 1, x: q.x - c.x + width / 2, y: q.y - c.y + height / 2 }; });
+}
+
+export function shiftCenter(view: View, dx: number, dy: number): View {
+  const c = toPixel(view.center, view.zoom);
+  const next = fromPixel(c.x - dx, c.y - dy, view.zoom);
+  return { zoom: view.zoom, center: { lat: clampLat(next.lat), lng: ((((next.lng + 180) % 360) + 360) % 360) - 180 } };
+}
+
+export const zoomBy = (view: View, step: number): View => ({ ...view, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom + step)) });
+
+export function fitRoute(points: Pick<Place, "lat" | "lng">[], width: number, height: number, pad = 56): (View & { pins: RoutePin[] }) | null {
   if (points.length === 0 || width <= 0 || height <= 0) return null;
-  const at = (p: Pick<Place, "lat" | "lng">, zoom: number) => {
-    const c = tileCoords(Math.max(-85.0511, Math.min(85.0511, p.lat)), p.lng, zoom);
-    return { x: c.x * TILE, y: c.y * TILE };
-  };
   let zoom = OSM_ZOOM;
-  for (; zoom > 2; zoom--) {
-    const xs = points.map((p) => at(p, zoom).x), ys = points.map((p) => at(p, zoom).y);
+  for (; zoom > MIN_ZOOM; zoom--) {
+    const px = points.map((p) => toPixel(p, zoom));
+    const xs = px.map((q) => q.x), ys = px.map((q) => q.y);
     if (Math.max(...xs) - Math.min(...xs) <= width - 2 * pad && Math.max(...ys) - Math.min(...ys) <= height - 2 * pad) break;
   }
-  const px = points.map((p) => at(p, zoom));
-  const cx = (Math.max(...px.map((p) => p.x)) + Math.min(...px.map((p) => p.x))) / 2;
-  const cy = (Math.max(...px.map((p) => p.y)) + Math.min(...px.map((p) => p.y))) / 2;
-  const n = 2 ** zoom;
-  const lng = (cx / TILE / n) * 360 - 180;
-  const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (cy / TILE)) / n))) * 180) / Math.PI;
-  return { zoom, center: { lat, lng }, pins: px.map((p, i) => ({ n: i + 1, x: p.x - cx + width / 2, y: p.y - cy + height / 2 })) };
+  const px = points.map((p) => toPixel(p, zoom));
+  const cx = (Math.max(...px.map((q) => q.x)) + Math.min(...px.map((q) => q.x))) / 2;
+  const cy = (Math.max(...px.map((q) => q.y)) + Math.min(...px.map((q) => q.y))) / 2;
+  const view = { zoom, center: fromPixel(cx, cy, zoom) };
+  return { ...view, pins: pinsAt(points, view, width, height) };
 }

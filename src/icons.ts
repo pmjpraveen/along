@@ -35,6 +35,7 @@ export { default as MapPin } from "lucide-react-native/icons/map-pin";
 export { default as Mic } from "lucide-react-native/icons/mic";
 export { default as MoreHorizontal } from "lucide-react-native/icons/ellipsis";
 export { default as Pencil } from "lucide-react-native/icons/pencil";
+export { default as Minus } from "lucide-react-native/icons/minus";
 export { default as Plus } from "lucide-react-native/icons/plus";
 export { default as Receipt } from "lucide-react-native/icons/receipt";
 export { default as Scale } from "lucide-react-native/icons/scale";
