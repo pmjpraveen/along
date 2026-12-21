@@ -51,3 +51,26 @@ export function buildRequest(text: string, trip: { name: string; start: string; 
     ],
   };
 }
+
+// A pasted link instead of text. YouTube is read through its API; Instagram gives apps no way to read a post, so the user is asked for the caption.
+export type Link = { kind: "youtube"; id: string } | { kind: "instagram" } | { kind: "other" } | null;
+
+export function linkKind(text: string): Link {
+  const t = text.trim();
+  if (/\s/.test(t) || !/^https?:\/\//i.test(t)) return null;   // anything with words around it is text to read, not a link
+  let u: URL;
+  try { u = new URL(t); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m)\./, "");
+  if (host === "instagram.com" || host === "instagr.am") return { kind: "instagram" };
+  const id = host === "youtu.be" ? u.pathname.split("/")[1] : host === "youtube.com" ? (u.searchParams.get("v") ?? u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?]+)/)?.[1]) : null;
+  if (host === "youtu.be" || host === "youtube.com") return id && /^[\w-]{11}$/.test(id) ? { kind: "youtube", id } : { kind: "other" };
+  return { kind: "other" };
+}
+
+// What the model reads for a video: its title and description (many creators list their stops and chapters there).
+export function videoText(snippet: unknown): string | null {
+  const s = snippet as { title?: unknown; description?: unknown } | null;
+  const title = typeof s?.title === "string" ? s.title.trim() : "";
+  const description = typeof s?.description === "string" ? s.description.trim() : "";
+  return description ? `${title}\n\n${description}`.slice(0, MAX_TEXT) : null;
+}

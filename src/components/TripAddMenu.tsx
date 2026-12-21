@@ -11,8 +11,8 @@ import { ListItem } from "./ListItem";
 // Open state lives in a store so the iOS native "+" tab (a separate screen) can open the sheet that the layout renders.
 export const useAddMenu = create<{ open: boolean; set: (o: boolean) => void }>((set) => ({ open: false, set: (open) => set({ open }) }));
 
-// Import plans is built but its server side (function, migration 0057, OpenRouter key) is not live yet, so the row stays hidden. Set to true once it is.
-const SHOW_IMPORT = false;
+// Import plans needs its server side live (function, migration 0057, OpenRouter and YouTube keys). Set to false to hide the row.
+const SHOW_IMPORT = true;
 
 export type AddChoice = "item" | "import" | "guest" | "expense";
 

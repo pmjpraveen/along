@@ -9,6 +9,10 @@ const MESSAGES: Record<string, string> = {
   limit: "You've reached today's import limit. Try again tomorrow, or add plans one by one.",
   forbidden: "Only people on this trip can import plans.",
   busy: "The free reader is busy right now. Wait a minute and try again.",
+  instagram_paste: "Instagram doesn't let apps read posts. Open the post, copy its caption, and paste the text here.",
+  unsupported_link: "We can read YouTube links. For anything else, paste the text of the itinerary.",
+  video_failed: "We couldn't open that video. Check the link and try again.",
+  video_empty: "That video has no description to read. Paste the itinerary text instead.",
   not_configured: "Import isn't available yet. Try again later.",
 };
 

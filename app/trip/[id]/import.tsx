@@ -86,8 +86,8 @@ export default function ImportPlans() {
 
         {!drafts && (
           <>
-            <Text style={s.help}>Paste an itinerary from anywhere: a blog, a chat, a note, or the caption of a reel. You'll review the plans before anything is added.</Text>
-            <TextField label="Itinerary text" placeholder={"Day 1: Jagannath Temple at 6am, then Swargadwar beach\nDay 2: Konark Sun Temple…"} value={text}
+            <Text style={s.help}>Paste a YouTube link, or the text of an itinerary from anywhere: a blog, a chat, a note, or an Instagram caption. You'll review the plans before anything is added.</Text>
+            <TextField label="YouTube link or itinerary text" placeholder={"Day 1: Jagannath Temple at 6am, then Swargadwar beach\nDay 2: Konark Sun Temple…"} value={text}
               onChangeText={setText} multiline maxLength={6000} autoCapitalize="sentences" style={{ minHeight: 220 }} />
           </>
         )}
