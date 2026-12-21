@@ -62,6 +62,16 @@ function parseAppleMapsUrl(u: URL): Place | null {
 export const mapsSearchUrl = (text: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(text)}`;
 export const mapsOpenUrl = (p: Place) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
 
+// One directions link through a day's stops, in the order given, for the user's own maps app. A stop is its pin, or else its text; the
+// stops it cannot name are skipped. Null with fewer than two. Maps links take at most 10 stops, so a longer day is cut to its first 10.
+export const MAX_ROUTE_STOPS = 10;
+export function dayRouteUrl(stops: { place: Pick<Place, "lat" | "lng"> | null; text: string | null }[]): string | null {
+  const named = stops.map((s) => (s.place ? `${s.place.lat},${s.place.lng}` : s.text?.trim() || "")).filter(Boolean).slice(0, MAX_ROUTE_STOPS);
+  if (named.length < 2) return null;
+  const q = (v: string) => encodeURIComponent(v);
+  const mid = named.slice(1, -1);
+  return `https://www.google.com/maps/dir/?api=1&origin=${q(named[0])}&destination=${q(named[named.length - 1])}${mid.length ? `&waypoints=${mid.map(q).join("%7C")}` : ""}`;
+}
 
 // A map drawn from OpenStreetMap tiles: the squares of the standard web-map grid. `tilesFor` lists the squares that cover a
 // width x height box with the place at its exact centre, each with its address and where to draw it inside the box.
@@ -92,4 +102,27 @@ export function tilesFor(place: Pick<Place, "lat" | "lng">, width: number, heigh
     }
   }
   return tiles;
+}
+
+// A day's stops on one map: the zoom that fits every stop inside the box (with `pad` to spare), the centre, and each stop's position in the box.
+// Stops are numbered in the order given. Same tile grid as `tilesFor`, so the two draw the same map.
+export type RoutePin = { n: number; x: number; y: number };
+export function fitRoute(points: Pick<Place, "lat" | "lng">[], width: number, height: number, pad = 36): { zoom: number; center: Pick<Place, "lat" | "lng">; pins: RoutePin[] } | null {
+  if (points.length === 0 || width <= 0 || height <= 0) return null;
+  const at = (p: Pick<Place, "lat" | "lng">, zoom: number) => {
+    const c = tileCoords(Math.max(-85.0511, Math.min(85.0511, p.lat)), p.lng, zoom);
+    return { x: c.x * TILE, y: c.y * TILE };
+  };
+  let zoom = OSM_ZOOM;
+  for (; zoom > 2; zoom--) {
+    const xs = points.map((p) => at(p, zoom).x), ys = points.map((p) => at(p, zoom).y);
+    if (Math.max(...xs) - Math.min(...xs) <= width - 2 * pad && Math.max(...ys) - Math.min(...ys) <= height - 2 * pad) break;
+  }
+  const px = points.map((p) => at(p, zoom));
+  const cx = (Math.max(...px.map((p) => p.x)) + Math.min(...px.map((p) => p.x))) / 2;
+  const cy = (Math.max(...px.map((p) => p.y)) + Math.min(...px.map((p) => p.y))) / 2;
+  const n = 2 ** zoom;
+  const lng = (cx / TILE / n) * 360 - 180;
+  const lat = (Math.atan(Math.sinh(Math.PI * (1 - (2 * (cy / TILE)) / n))) * 180) / Math.PI;
+  return { zoom, center: { lat, lng }, pins: px.map((p, i) => ({ n: i + 1, x: p.x - cx + width / 2, y: p.y - cy + height / 2 })) };
 }

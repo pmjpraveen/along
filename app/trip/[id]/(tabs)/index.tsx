@@ -18,13 +18,14 @@ import { haptic } from "../../../../src/haptics";
 import { Alert } from "../../../../src/components/Alert";
 import { AvatarGroup } from "../../../../src/components/Avatar";
 import { Badge } from "../../../../src/components/Badge";
+import { DayMap } from "../../../../src/components/DayMap";
 import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { DateField } from "../../../../src/components/DateField";
 import { MapPreview } from "../../../../src/components/MapPreview";
 import { TripCover } from "../../../../src/components/TripCover";
 import { groupByDay, Item, tripDays } from "../../../../src/domain/itinerary";
 import { CARD_COLORS, formatDate, formatRange } from "../../../../src/domain/trip";
-import { mapsOpenUrl, mapsSearchUrl, parseMapsUrl, Place } from "../../../../src/domain/maps";
+import { dayRouteUrl, mapsOpenUrl, mapsSearchUrl, parseMapsUrl, Place } from "../../../../src/domain/maps";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { TripNameTag } from "../../../../src/components/TripNameTag";
 import { color, font, mix, radius, space, type, pillOn, track } from "../../../../src/theme/tokens";
@@ -98,6 +99,8 @@ export default function Trip() {
   // Opens on Day 1.
   const selected = picked && days.includes(picked) ? picked : days[0] ?? "";
   const items: Item[] = grouped.find((d) => d.date === selected)?.items ?? [];
+  const pins = items.flatMap((i) => { const p = placeOf(i); return p ? [p] : []; });
+  const routeUrl = dayRouteUrl(items.map((i) => ({ place: placeOf(i), text: i.location_text })));
 
   // The trip's top is built in layers, so the header can fold away while the plans stay in reach:
   //   1. the navigation row (back, add guest, options) is pinned over the status bar, on the trip's colour, and never moves;
@@ -173,7 +176,9 @@ export default function Trip() {
                 <PrimaryButton label="Add a plan" onPress={() => add(selected)} />
               </View>
             ) : (
-              items.map((i) => (
+              <>
+              {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={routeUrl} /></View>}
+              {items.map((i) => (
                 <View key={i.id} style={s.row}>
                   <View style={s.time}>
                     <Text maxFontSizeMultiplier={1.3} style={s.timeText}>{i.start_time ? i.start_time.slice(0, 5) : "Any time"}</Text>
@@ -217,7 +222,8 @@ export default function Trip() {
                     )}
                   </Pressable>
                 </View>
-              ))
+              ))}
+              </>
             )}
             </Animated.View>
           </>
@@ -287,6 +293,7 @@ const s = StyleSheet.create({
   head4Open: { paddingBottom: 0 },   // the panel below brings its own 8pt
   head4Map: { paddingBottom: space.s12 },   // 12 between the location text and the map; the map sits 8 in from the card's left, right and bottom
   map: { margin: space.s8, marginTop: 0 },
+  dayMap: { marginBottom: space.s8 },
   move: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.s8, paddingTop: space.s8, paddingHorizontal: space.s8, paddingBottom: space.s16 },   // pushed to the right, 8pt from the card's edges
   moveAfterMap: { paddingTop: 0 },   // the map above already leaves its own 8pt
   more: { width: 32, height: 32, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },

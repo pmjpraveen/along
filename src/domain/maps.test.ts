@@ -80,3 +80,47 @@ describe("OpenStreetMap tiles", () => {
     expect(tilesFor({ lat: 90, lng: 0 }, 300, 96).length).toBeGreaterThan(0);
   });
 });
+
+import { dayRouteUrl, MAX_ROUTE_STOPS } from "./maps";
+
+test("US-04 a day's stops become one directions link, in order, with the middle stops as waypoints", () => {
+  const url = dayRouteUrl([{ place: { lat: 19.8, lng: 85.8 }, text: "Fort" }, { place: null, text: "Konark Sun Temple" }, { place: { lat: 19.9, lng: 86 }, text: null }])!;
+  expect(url).toContain("origin=19.8%2C85.8");
+  expect(url).toContain("waypoints=Konark%20Sun%20Temple");
+  expect(url).toContain("destination=19.9%2C86");
+});
+
+test("US-04 two stops give no waypoints; stops with nothing to look up are skipped; fewer than two gives no link", () => {
+  expect(dayRouteUrl([{ place: null, text: "A" }, { place: null, text: "B" }])).not.toContain("waypoints");
+  expect(dayRouteUrl([{ place: null, text: "A" }, { place: null, text: "  " }, { place: null, text: null }])).toBeNull();
+  expect(dayRouteUrl([])).toBeNull();
+});
+
+test("US-04 a long day is cut to the stops a Maps link allows", () => {
+  const stops = Array.from({ length: 15 }, (_, i) => ({ place: null, text: `S${i}` }));
+  const url = dayRouteUrl(stops)!;
+  expect(url).toContain(`destination=S${MAX_ROUTE_STOPS - 1}`);
+  expect(url).not.toContain("S10");
+});
+
+import { fitRoute, tilesFor as tilesForCheck } from "./maps";
+
+const stopsAt = [{ lat: 14.2798, lng: 74.4439 }, { lat: 14.3364, lng: 74.4938 }, { lat: 14.2478, lng: 74.437 }];
+
+test("US-04 the day map fits every stop inside the box and numbers them in order", () => {
+  const r = fitRoute(stopsAt, 320, 220)!;
+  expect(r.pins.map((p) => p.n)).toEqual([1, 2, 3]);
+  for (const p of r.pins) {
+    expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x).toBeLessThanOrEqual(320);
+    expect(p.y).toBeGreaterThanOrEqual(0); expect(p.y).toBeLessThanOrEqual(220);
+  }
+  expect(tilesForCheck(r.center, 320, 220, r.zoom).length).toBeGreaterThan(0);
+});
+
+test("US-04 stops far apart zoom out, and a single stop is drawn at street level, centred", () => {
+  expect(fitRoute([{ lat: 12.9, lng: 77.6 }, { lat: 28.6, lng: 77.2 }], 320, 220)!.zoom).toBeLessThan(8);
+  const one = fitRoute([{ lat: 14.5, lng: 74.3 }], 320, 220)!;
+  expect(one.zoom).toBe(17);
+  expect(one.pins[0]).toEqual({ n: 1, x: 160, y: 110 });
+  expect(fitRoute([], 320, 220)).toBeNull();
+});
