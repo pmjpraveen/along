@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Image } from "expo-image";
-import { Linking, PanResponder, StyleSheet, Text, View } from "react-native";
+import { GestureResponderEvent, Linking, PanResponder, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, G, Polyline, Text as SvgText } from "react-native-svg";
 import { Pressable } from "./Pressable";
-import { fitRoute, pinsAt, Place, shiftCenter, tilesFor, TILE, View as MapView, zoomBy } from "../domain/maps";
+import { fitRoute, pinchSteps, pinsAt, Place, shiftCenter, tilesFor, TILE, View as MapView, zoomBy } from "../domain/maps";
 import { Minus, Plus } from "../icons";
 import { color, radius, type } from "../theme/tokens";
 
@@ -12,8 +12,8 @@ const HEADERS = { "User-Agent": "along-app/1.0 (https://getalong.xyz)" };   // O
 const COPYRIGHT = "https://www.openstreetmap.org/copyright";
 
 // One day on a map: numbered pins in the day's order, joined by a straight line (not a road route). Drawn from OpenStreetMap tiles with plain
-// images and SVG, so it needs no map SDK or key. It opens fitted to every stop. The + and - buttons zoom; once zoomed in, dragging moves the map.
-// While it shows the whole day a touch on it scrolls the page, so it never traps a scroll. "Open in Maps" hands the day to the phone's maps app.
+// images and SVG, so it needs no map SDK or key. It opens fitted to every stop. Pinch or the + and - buttons zoom; once zoomed in, dragging moves the map.
+// While it shows the whole day a one-finger touch on it scrolls the page, so it never traps a scroll. "Open in Maps" hands the day to the phone's maps app.
 export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string | null }) {
   const [width, setWidth] = useState(0);
   const fit = useMemo(() => fitRoute(stops, width, HEIGHT), [stops, width]);
@@ -21,21 +21,51 @@ export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string |
   useEffect(() => setView(null), [fit?.zoom, fit?.center.lat, fit?.center.lng]);   // a new day or a new set of stops starts fitted again
   const shown = view ?? fit;
 
-  // Dragging only takes over once the map is zoomed in past the fit; at the fit, touches scroll the page.
-  const live = useRef({ view: shown, fitZoom: fit?.zoom ?? 0, start: shown });
+  // A pinch always takes over (two fingers never mean "scroll the page"). Dragging only takes over once the map is zoomed in past the fit.
+  // During a pinch the map is scaled live; when the fingers lift (or the scale reaches 2x or half) it settles on a whole zoom level.
+  const [scale, setScale] = useState(1);
+  const live = useRef({ view: shown, fitZoom: fit?.zoom ?? 0, start: shown, d0: 0, pinched: false });
   live.current.view = shown; live.current.fitZoom = fit?.zoom ?? 0;
-  const pan = useMemo(() => PanResponder.create({
-    onMoveShouldSetPanResponder: (_, g) => !!live.current.view && live.current.view.zoom > live.current.fitZoom && Math.hypot(g.dx, g.dy) > 4,
-    onPanResponderTerminationRequest: () => false,
-    onPanResponderGrant: () => { live.current.start = live.current.view; },
-    onPanResponderMove: (_, g) => { const s = live.current.start; if (s) setView(shiftCenter({ zoom: s.zoom, center: s.center }, g.dx, g.dy)); },
-  }), []);
+  const pan = useMemo(() => {
+    const dist = (e: GestureResponderEvent) => { const t = e.nativeEvent.touches; return t.length >= 2 ? Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY) : 0; };
+    const settle = (ratio: number) => {
+      const v = live.current.view;
+      if (v) { const next = zoomBy({ zoom: v.zoom, center: v.center }, pinchSteps(ratio)); live.current.view = next; setView(next); }
+      setScale(1);
+    };
+    return PanResponder.create({
+      onStartShouldSetPanResponderCapture: (e) => dist(e) > 0,
+      onMoveShouldSetPanResponderCapture: (e) => dist(e) > 0,
+      onMoveShouldSetPanResponder: (_, g) => !!live.current.view && live.current.view.zoom > live.current.fitZoom && Math.hypot(g.dx, g.dy) > 4,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => { live.current.start = live.current.view; live.current.d0 = dist(e); live.current.pinched = live.current.d0 > 0; },
+      onPanResponderMove: (e, g) => {
+        const d = dist(e);
+        if (d > 0) {
+          live.current.pinched = true;
+          if (!live.current.d0) live.current.d0 = d;
+          const ratio = d / live.current.d0;
+          if (ratio >= 2 || ratio <= 0.5) { settle(ratio); live.current.d0 = d; } else setScale(ratio);
+        } else if (live.current.d0) {
+          return;   // one finger lifted mid-pinch: wait for the release
+        } else if (!live.current.pinched) {
+          const s = live.current.start;
+          if (s) setView(shiftCenter({ zoom: s.zoom, center: s.center }, g.dx, g.dy));
+        }
+      },
+      onPanResponderRelease: () => { if (live.current.d0) settle(scaleRef.current); live.current.d0 = 0; live.current.pinched = false; },
+      onPanResponderTerminate: () => { setScale(1); live.current.d0 = 0; live.current.pinched = false; },
+    });
+  }, []);
+  const scaleRef = useRef(1);
+  scaleRef.current = scale;
 
   const pins = shown ? pinsAt(stops, shown, width, HEIGHT) : [];
   const zoom = (step: number) => shown && setView(zoomBy({ zoom: shown.zoom, center: shown.center }, step));
   return (
     <View style={s.frame}>
       <View testID="day-map" style={s.map} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} {...pan.panHandlers}>
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ scale }] }]}>
         {shown && tilesFor(shown.center, width, HEIGHT, shown.zoom).map((t) => (
           <Image key={t.key} source={{ uri: t.uri, headers: HEADERS }} cachePolicy="memory-disk" transition={0} accessible={false} style={[s.tile, { left: t.left, top: t.top }]} />
         ))}
@@ -50,6 +80,7 @@ export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string |
             ))}
           </Svg>
         )}
+        </View>
         <View style={s.zoom}>
           <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => zoom(1)} style={s.zoomBtn}><Plus size={20} color={color.brandBlack} strokeWidth={2} /></Pressable>
           <View style={s.zoomRule} />

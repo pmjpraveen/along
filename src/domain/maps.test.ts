@@ -140,3 +140,14 @@ test("US-04 dragging the map moves every pin by the same amount the finger moved
   const before = pinsAt(stopsAt, fit, 320, 220), after = pinsAt(stopsAt, shiftCenter(fit, 40, -25), 320, 220);
   after.forEach((p, i) => { expect(p.x).toBeCloseTo(before[i].x + 40, 3); expect(p.y).toBeCloseTo(before[i].y - 25, 3); });
 });
+
+import { pinchSteps } from "./maps";
+
+test("US-04 a pinch settles on a whole zoom level: twice as far apart is one in, half is one out, a small pinch changes nothing", () => {
+  expect(pinchSteps(2)).toBe(1);
+  expect(pinchSteps(0.5)).toBe(-1);
+  expect(pinchSteps(1.2)).toBe(0);
+  expect(pinchSteps(1.5)).toBe(1);
+  expect(pinchSteps(0)).toBe(0);
+  expect(pinchSteps(NaN)).toBe(0);
+});

@@ -14,6 +14,7 @@ jest.mock("../api/trips", () => ({
   loadTripSettings: (...a: unknown[]) => mockLoad(...a), updateTripDates: (...a: unknown[]) => mockDates(...a), setTripCurrency: (...a: unknown[]) => mockCurrency(...a),
   updateTripDetails: (...a: unknown[]) => mockDetails(...a), setTripCardColor: (...a: unknown[]) => mockColor(...a), uploadCover: (...a: unknown[]) => mockUpload(...a),
 }));
+jest.mock("../api/paintings", () => ({ paintTrip: jest.fn() }));
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: (...a: unknown[]) => mockPick(...a) }));
 jest.mock("../hooks/usePlaceSearch", () => ({ usePlaceSearch: () => ({ places: [], busy: false, error: null }) }));
 jest.mock("expo-router", () => ({

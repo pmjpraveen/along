@@ -4,6 +4,7 @@ import { Chip } from "../../../../src/components/Chip";
 import { TripMenu } from "../../../../src/components/TripMenu";
 import { ChevronLeft, MapPin, MoreHorizontal, Pencil, Trash2, Users } from "../../../../src/icons";
 import { useCallback, useMemo, useState } from "react";
+import { Image } from "expo-image";
 import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../../../src/components/Pressable";
 import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
@@ -52,6 +53,7 @@ export default function Trip() {
   const [state, setState] = useState<ItineraryResult | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [cover, setCover] = useState<string | null>(null);
+  const [painting, setPainting] = useState<string | null>(null);   // a painting of the destination, drawn behind the header when the owner has made one
   const [band, setBand] = useState<string | null>(null);   // the card colour picked in the trip's settings, shown behind the header
   const [picked, setPicked] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -63,7 +65,7 @@ export default function Trip() {
   // The header appears once its colour, cover and people have all come back, so it does not pop in piece by piece.
   const [extras, setExtras] = useState({ look: false, people: false });
   const load = useCallback(async () => {
-    loadTripStatus(id).then((t) => { if (t.ok) { setCover(t.coverUrl); setBand(CARD_COLORS[t.cardColor] ?? null); } }).finally(() => setExtras((e) => ({ ...e, look: true })));
+    loadTripStatus(id).then((t) => { if (t.ok) { setCover(t.coverUrl); setPainting(t.paintingUrl); setBand(CARD_COLORS[t.cardColor] ?? null); } }).finally(() => setExtras((e) => ({ ...e, look: true })));
     listMembers(id).then((r) => { if (r.ok) setMembers(r.members); }).finally(() => setExtras((e) => ({ ...e, people: true })));
     setState(await loadItinerary(id));
   }, [id]);
@@ -133,6 +135,12 @@ export default function Trip() {
       <View style={[s.head, { paddingTop: navH + space.s4 }, band ? { backgroundColor: band, paddingBottom: space.s24 } : null]}>
         {/* Pulling down to refresh drags the page down: this extends the band above it so the gap shows the trip's colour, not white. */}
         {band ? <View pointerEvents="none" style={[s.bandAbove, { backgroundColor: band }]} /> : null}
+        {painting ? (
+          <>
+            <Image source={{ uri: painting }} contentFit="cover" transition={200} accessible={false} style={StyleSheet.absoluteFill} />
+            {band ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: band, opacity: 0.4 }]} /> : null}
+          </>
+        ) : null}
         {state === null || (state.ok && !(extras.look && extras.people)) ? (
           <Skeleton label="Loading itinerary" variant="tripHeader" />
         ) : !ok ? (

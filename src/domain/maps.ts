@@ -132,6 +132,9 @@ export function shiftCenter(view: View, dx: number, dy: number): View {
   return { zoom: view.zoom, center: { lat: clampLat(next.lat), lng: ((((next.lng + 180) % 360) + 360) % 360) - 180 } };
 }
 
+// A pinch that spreads the fingers to twice their starting distance is one zoom level in; half the distance is one level out.
+export const pinchSteps = (scale: number): number => (scale > 0 && Number.isFinite(scale) ? Math.round(Math.log2(scale)) : 0);
+
 export const zoomBy = (view: View, step: number): View => ({ ...view, zoom: Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, view.zoom + step)) });
 
 export function fitRoute(points: Pick<Place, "lat" | "lng">[], width: number, height: number, pad = 56): (View & { pins: RoutePin[] }) | null {

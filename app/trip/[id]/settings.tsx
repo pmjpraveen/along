@@ -9,6 +9,7 @@ import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { TripCover } from "../../../src/components/TripCover";
+import { paintTrip } from "../../../src/api/paintings";
 import { loadTripSettings, setTripCardColor, setTripCurrency, SettingsResult, updateTripDates, updateTripDetails, uploadCover } from "../../../src/api/trips";
 import { SearchField } from "../../../src/components/SearchField";
 import { Alert } from "../../../src/components/Alert";
@@ -47,6 +48,7 @@ export default function TripSettings() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [paintBusy, setPaintBusy] = useState(false);
   const load = useCallback(async () => {
     const r = await loadTripSettings(id);
     setState(r);
@@ -100,6 +102,17 @@ export default function TripSettings() {
     toast("Trip photo updated");
     await load();
   };
+  // A painting of the destination, made by an image model on the server. It takes about half a minute and shows behind the trip header.
+  const paint = async () => {
+    if (paintBusy) return;
+    setError(null);
+    setPaintBusy(true);
+    const r = await paintTrip(id);
+    setPaintBusy(false);
+    if (!r.ok) { haptic.warn(); return setError(r.message); }
+    haptic.success();
+    toast("Painting added to the trip");
+  };
   // Dates and currency are chosen in a sheet and kept in the draft with everything else; Save changes sends them.
   const dates = () => {
     setDatesOpen(false);
@@ -140,6 +153,7 @@ export default function TripSettings() {
                 {owner && <Button label={photoBusy ? "Uploading…" : x.coverUrl ? "Change photo" : "Choose photo"} type="secondary" size="small" onPress={changePhoto} />}
               </View>
             </View>
+            {owner && <Button label={paintBusy ? "Painting… this takes about half a minute" : `Paint ${x.destination}`} type="secondary" size="small" onPress={paint} />}
             <TextField label="Trip name" placeholder="Trip name" value={form.name} onChangeText={(v) => { setForm({ ...form, name: v }); setNameError(null); }}
               disabled={!editable} autoCapitalize="words" maxLength={80} status={nameError ? "error" : undefined} message={nameError ?? undefined} />
             <TextField label="Trip comment" placeholder="A note for the group" value={form.description} onChangeText={(v) => setForm({ ...form, description: v })}

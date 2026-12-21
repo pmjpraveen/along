@@ -21,7 +21,7 @@ export async function createTrip(d: TripDraft, currency: string, idempotencyKey:
   }
 }
 
-export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; coverUrl: string | null; cardColor: number } | { ok: false; message: string };
+export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; coverUrl: string | null; paintingUrl: string | null; cardColor: number } | { ok: false; message: string };
 export type CompleteResult = { ok: true } | { ok: false; message: string };
 
 const OFFLINE = "You're offline. Check your connection and try again.";
@@ -42,10 +42,10 @@ async function signCovers(covers: (string | null)[]): Promise<Map<string, string
 
 export async function loadTripStatus(tripId: string): Promise<TripStatusResult> {
   try {
-    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, cover_url, card_color").eq("id", tripId).single();
+    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, cover_url, painting_path, card_color").eq("id", tripId).single();
     if (error || !data) return { ok: false, message: isOffline(error?.message ?? "") ? OFFLINE : "Couldn't load the trip. Try again." };
-    const urls = await signCovers([data.cover_url]);
-    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, cardColor: data.card_color };
+    const urls = await signCovers([data.cover_url, data.painting_path]);
+    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, paintingUrl: data.painting_path ? urls.get(data.painting_path) ?? null : null, cardColor: data.card_color };
   } catch {
     return { ok: false, message: OFFLINE };
   }
