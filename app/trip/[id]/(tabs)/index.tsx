@@ -3,7 +3,7 @@ import { Skeleton } from "../../../../src/components/Skeleton";
 import { Chip } from "../../../../src/components/Chip";
 import { TripMenu } from "../../../../src/components/TripMenu";
 import { ChevronLeft, MapPin, MoreHorizontal, Pencil, Trash2, Users } from "../../../../src/icons";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useRef } from "react";
 import { Image } from "expo-image";
 import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../../../src/components/Pressable";
@@ -53,6 +53,10 @@ export default function Trip() {
   const [state, setState] = useState<ItineraryResult | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [cover, setCover] = useState<string | null>(null);
+  // The page is told to hold still straight away (not after a re-render), so a pinch or a drag on the map never starts a scroll underneath it.
+  const scroller = useRef<ScrollView>(null);
+  const holdPage = (hold: boolean) => { scroller.current?.setNativeProps({ scrollEnabled: !hold }); setMapBusy(hold); };
+  const [mapBusy, setMapBusy] = useState(false);   // true while a finger is zooming or dragging the day map, so the page does not scroll under it
   const [painting, setPainting] = useState<string | null>(null);   // a painting of the destination, drawn behind the header when the owner has made one
   const [band, setBand] = useState<string | null>(null);   // the card colour picked in the trip's settings, shown behind the header
   const [picked, setPicked] = useState<string | null>(null);
@@ -130,7 +134,7 @@ export default function Trip() {
   const hasPlans = !!ok && ok.items.length > 0;
   return (
     <View style={s.screen}>
-    <Animated.ScrollView style={s.scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} refreshControl={pull} scrollEventThrottle={16} onScroll={onScroll}
+    <Animated.ScrollView ref={scroller} style={s.scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} refreshControl={pull} scrollEnabled={!mapBusy} scrollEventThrottle={16} onScroll={onScroll}
       contentContainerStyle={{ paddingBottom: bottom + space.s64 + space.s32 }}>
       <View style={[s.head, { paddingTop: navH + space.s4 }, band ? { backgroundColor: band, paddingBottom: space.s24 } : null]}>
         {/* Pulling down to refresh drags the page down: this extends the band above it so the gap shows the trip's colour, not white. */}
@@ -185,7 +189,7 @@ export default function Trip() {
               </View>
             ) : (
               <>
-              {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={routeUrl} /></View>}
+              {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={routeUrl} onTouching={holdPage} /></View>}
               {items.map((i) => (
                 <View key={i.id} style={s.row}>
                   <View style={s.time}>

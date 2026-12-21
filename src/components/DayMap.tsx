@@ -13,8 +13,9 @@ const COPYRIGHT = "https://www.openstreetmap.org/copyright";
 
 // One day on a map: numbered pins in the day's order, joined by a straight line (not a road route). Drawn from OpenStreetMap tiles with plain
 // images and SVG, so it needs no map SDK or key. It opens fitted to every stop. Pinch or the + and - buttons zoom; once zoomed in, dragging moves the map.
-// While it shows the whole day a one-finger touch on it scrolls the page, so it never traps a scroll. "Open in Maps" hands the day to the phone's maps app.
-export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string | null }) {
+// While it shows the whole day a one-finger touch on it scrolls the page, so it never traps a scroll; a pinch or a drag on a zoomed-in map
+// tells the page (onTouching) to hold still until the fingers lift. "Open in Maps" hands the day to the phone's maps app.
+export function DayMap({ stops, routeUrl, onTouching }: { stops: Place[]; routeUrl: string | null; onTouching?: (touching: boolean) => void }) {
   const [width, setWidth] = useState(0);
   const fit = useMemo(() => fitRoute(stops, width, HEIGHT), [stops, width]);
   const [view, setView] = useState<MapView | null>(null);
@@ -23,6 +24,7 @@ export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string |
 
   // A pinch always takes over (two fingers never mean "scroll the page"). Dragging only takes over once the map is zoomed in past the fit.
   // During a pinch the map is scaled live; when the fingers lift (or the scale reaches 2x or half) it settles on a whole zoom level.
+  useEffect(() => () => onTouching?.(false), []);   // never leave the page locked if the map goes away mid-touch
   const [scale, setScale] = useState(1);
   const live = useRef({ view: shown, fitZoom: fit?.zoom ?? 0, start: shown, d0: 0, pinched: false });
   live.current.view = shown; live.current.fitZoom = fit?.zoom ?? 0;
@@ -64,7 +66,9 @@ export function DayMap({ stops, routeUrl }: { stops: Place[]; routeUrl: string |
   const zoom = (step: number) => shown && setView(zoomBy({ zoom: shown.zoom, center: shown.center }, step));
   return (
     <View style={s.frame}>
-      <View testID="day-map" style={s.map} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} {...pan.panHandlers}>
+      <View testID="day-map" style={s.map} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))} {...pan.panHandlers}
+        onTouchStart={(e) => { if (e.nativeEvent.touches.length >= 2 || (shown && fit && shown.zoom > fit.zoom)) onTouching?.(true); }}
+        onTouchEnd={(e) => { if (e.nativeEvent.touches.length === 0) onTouching?.(false); }} onTouchCancel={() => onTouching?.(false)}>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ scale }] }]}>
         {shown && tilesFor(shown.center, width, HEIGHT, shown.zoom).map((t) => (
           <Image key={t.key} source={{ uri: t.uri, headers: HEADERS }} cachePolicy="memory-disk" transition={0} accessible={false} style={[s.tile, { left: t.left, top: t.top }]} />
