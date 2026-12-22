@@ -1,35 +1,34 @@
 import { useFocusEffect, useGlobalSearchParams, useRouter } from "expo-router";
 import { Skeleton } from "../../../../src/components/Skeleton";
-import { Chip } from "../../../../src/components/Chip";
 import { TripMenu } from "../../../../src/components/TripMenu";
-import { ChevronLeft, MapPin, MoreHorizontal, Pencil, Trash2, Users } from "../../../../src/icons";
+import { ChevronLeft, MoreHorizontal, Pencil, Trash2 } from "../../../../src/icons";
 import { useCallback, useMemo, useState, useRef } from "react";
 import { Image } from "expo-image";
-import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../../../../src/components/Pressable";
-import Animated, { Extrapolation, FadeIn, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
-import { useReducedMotion } from "../../../../src/hooks/useReducedMotion";
-import { motion } from "../../../../src/theme/motion";
+import Animated, { Extrapolation, interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { deleteItem, ItineraryResult, loadItinerary, moveItem, restoreItem } from "../../../../src/api/itinerary";
 import { listMembers, Member } from "../../../../src/api/members";
 import { loadTripStatus } from "../../../../src/api/trips";
 import { toast } from "../../../../src/stores/toast";
 import { haptic } from "../../../../src/haptics";
+import { scheduleOnRN } from "react-native-worklets";
 import { Alert } from "../../../../src/components/Alert";
+import { BlurView } from "expo-blur";
 import { AvatarGroup } from "../../../../src/components/Avatar";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { useReduceTransparency } from "../../../../src/hooks/useReduceTransparency";
 import { Badge } from "../../../../src/components/Badge";
-import { DayMap } from "../../../../src/components/DayMap";
 import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { DateField } from "../../../../src/components/DateField";
-import { MapPreview } from "../../../../src/components/MapPreview";
-import { TripCover } from "../../../../src/components/TripCover";
+import { PlanThumb } from "../../../../src/components/PlanThumb";
+import { DayMap } from "../../../../src/components/DayMap";
 import { groupByDay, Item, tripDays } from "../../../../src/domain/itinerary";
-import { CARD_COLORS, formatDate, formatRange } from "../../../../src/domain/trip";
-import { dayRouteUrl, mapsOpenUrl, mapsSearchUrl, parseMapsUrl, Place } from "../../../../src/domain/maps";
+import { CARD_COLORS, dayHeading, formatRange, time12 } from "../../../../src/domain/trip";
+import { dayRouteUrl, parseMapsUrl, Place } from "../../../../src/domain/maps";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
-import { TripNameTag } from "../../../../src/components/TripNameTag";
-import { color, font, mix, radius, space, type, pillOn, track } from "../../../../src/theme/tokens";
+import { color, font, radius, space, type, track } from "../../../../src/theme/tokens";
 
 // The pin for an item: its stored coordinates, or, for items saved before the link could be read, whatever the saved link says.
 const placeOf = (i: Item): Place | null =>
@@ -37,18 +36,35 @@ const placeOf = (i: Item): Place | null =>
   : parseMapsUrl(i.location_url ?? i.location_text ?? "");
 
 // The line under the title: the place's name; else, when there is no map, the location as typed (a link that never resolved is still shown).
+// The place to look a photo up for: its name, not a link that never resolved.
+const thumbPlace = (i: Item): string | null => { const l = placeLabel(i); return l && !/^https?:/i.test(l) ? l : null; };
 const placeLabel = (i: Item): string | null => {
   const p = placeOf(i);
   return p ? p.name : i.location_text;
 };
+
+// One day: its heading stays under the navigation row while that day's plans scroll past, then the next day's heading takes over.
+function StickyDay({ title, scrollY, pinY, offset, children }: { title: string; scrollY: SharedValue<number>; pinY: number; offset: number; children: React.ReactNode }) {
+  const y = useSharedValue(0);      // where the day starts inside the sheet
+  const h = useSharedValue(0);      // how tall the day is
+  const headH = useSharedValue(52);
+  const head = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min(Math.max(scrollY.value + pinY - offset - y.value, 0), Math.max(h.value - headH.value, 0)) }] }));
+  return (
+    <View onLayout={(e) => { y.value = e.nativeEvent.layout.y; h.value = e.nativeEvent.layout.height; }}>
+      <Animated.View onLayout={(e) => { headH.value = e.nativeEvent.layout.height; }} style={[s.dayHead, head]}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.4} style={s.dayTitle}>{title}</Text>
+      </Animated.View>
+      {children}
+    </View>
+  );
+}
 
 // The trip's first page: back, add guests and settings on top; the trip header; then the plan, with a chip per day that sticks to the
 // top as you scroll so the day's items pass beneath it.
 export default function Trip() {
   const { id } = useGlobalSearchParams<{ id: string }>();
   const { top, bottom } = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const reduced = useReducedMotion();
+  const { width, height: windowH } = useWindowDimensions();
   const router = useRouter();
   const [state, setState] = useState<ItineraryResult | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
@@ -59,7 +75,6 @@ export default function Trip() {
   const [mapBusy, setMapBusy] = useState(false);   // true while a finger is zooming or dragging the day map, so the page does not scroll under it
   const [painting, setPainting] = useState<string | null>(null);   // a painting of the destination, drawn behind the header when the owner has made one
   const [band, setBand] = useState<string | null>(null);   // the card colour picked in the trip's settings, shown behind the header
-  const [picked, setPicked] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const isOwner = members.some((m) => m.isMe && m.role === "owner");
   const myId = members.find((m) => m.isMe)?.id;
@@ -102,173 +117,158 @@ export default function Trip() {
   const ok = state?.ok ? state : null;
   const grouped = useMemo(() => (ok ? groupByDay(ok.items) : []), [ok]);
   const days = useMemo(() => (ok ? tripDays(ok.trip.start_date, ok.trip.end_date, grouped.map((d) => d.date)) : []), [ok, grouped]);
-  // Opens on Day 1.
-  const selected = picked && days.includes(picked) ? picked : days[0] ?? "";
-  const items: Item[] = grouped.find((d) => d.date === selected)?.items ?? [];
-  const pins = items.flatMap((i) => { const p = placeOf(i); return p ? [p] : []; });
-  const routeUrl = dayRouteUrl(items.map((i) => ({ place: placeOf(i), text: i.location_text })));
+  const dayItems = (d: string): Item[] => grouped.find((g) => g.date === d)?.items ?? [];
 
-  // The trip's top is built in layers, so the header can fold away while the plans stay in reach:
-  //   1. the navigation row (back, add guest, options) is pinned over the status bar, on the trip's colour, and never moves;
-  //   2. the trip details (photo, dates, name, people) are the first thing in the scroller, so they scroll up under the navigation row;
-  //   3. the "Plans" label and day chips ride along with the content until they reach the navigation row, then stay there (pinned);
-  //   4. the plans scroll beneath. Scrolling back to the top unfolds the details again.
-  // The chips are drawn outside the scroller and moved by the scroll position on the UI thread, so pinning them never changes the layout.
+  // The navigation row (back, people, options) is pinned over the photo. The photo, name and dates are the first thing in the scroller, so they
+  // scroll up under it; then every day's plans follow, one heading per day.
   const navH = top + space.s16 + 48 + space.s12;
-  // The chips pin with the "Plans" label slid up under the navigation row (which covers it), so only the chips stay visible: the label block above
-  // them (top padding, the label, the gap) is 16 + 22 + 12 = 50 tall, and the chips sit 8 below the row.
-  const pinY = navH + space.s8 - (space.s16 + 22 + space.s12);
   const scrollY = useSharedValue(0);
-  const barY = useSharedValue(0);          // where the chips would sit in the content
-  const [barH, setBarH] = useState(0);     // how tall they are, so the content keeps a gap of that size
   const onScroll = useAnimatedScrollHandler((e) => { scrollY.value = e.contentOffset.y; });
-  const barStyle = useAnimatedStyle(() => ({ transform: [{ translateY: Math.max(barY.value - scrollY.value, pinY) }] }));
-  const edgeStyle = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [barY.value - pinY - 12, barY.value - pinY], [0, 1], Extrapolation.CLAMP) }));
 
-  const navBg = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [0, 12], [0, 1], Extrapolation.CLAMP) }));
+  const heroH = navH + 220;   // the photo runs from the top of the screen to here; the sheet below overlaps its bottom edge by 28
+  const onPhoto = !!(cover || painting);   // the name and dates are white on a photo, dark on the trip colour
+  const ink = onPhoto ? color.paper : color.obsidian;
+
+  // Once the sheet has scrolled up to the navigation row, the row turns white with a divider and its buttons turn light.
+  const sheetTop = heroH - radius.sheet;
+  const trigger = sheetTop - navH;
+  const [stuck, setStuck] = useState(false);
+  useAnimatedReaction(() => scrollY.value >= trigger, (v, prev) => { if (v !== prev) scheduleOnRN(setStuck, v); });
+  const navBg = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, [trigger - 24, trigger], [0, 1], Extrapolation.CLAMP) }));
+  const solid = useReduceTransparency();
+  // The blur behind the buttons over the photo: the photo shows through, frosted. With Reduce Transparency on it is a flat dark tint instead.
+  const glass = solid || stuck ? null : <BlurView pointerEvents="none" intensity={40} tint="dark" style={StyleSheet.absoluteFill} />;
   const round = (label: string, onPress: () => void, icon: React.ReactNode) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={space.s4} style={s.round}>{icon}</Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={space.s4} style={[s.round, stuck && s.roundLight]}>{glass}{icon}</Pressable>
   );
-  const ic = { size: 22, color: color.brandBlack, strokeWidth: 1.75 } as const;
+  const ic = { size: 22, color: stuck ? color.brandBlack : color.paper, strokeWidth: 1.75 } as const;
 
-  const hasPlans = !!ok && ok.items.length > 0;
   return (
     <View style={s.screen}>
+    {/* The trip photo stays put behind the page: the plans sheet scrolls up over it. */}
+      <View pointerEvents="none" style={[s.hero, { height: heroH }, band ? { backgroundColor: band } : null]}>
+        {cover || painting ? <Image source={{ uri: (cover ?? painting) as string }} contentFit="cover" transition={200} accessible={false} style={StyleSheet.absoluteFill} /> : null}
+        {/* One dark gradient over the whole photo: darker at the top (status bar, buttons) and at the bottom (name and dates), lighter between. */}
+        {onPhoto ? (
+          <Svg pointerEvents="none" width="100%" height={heroH} style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={color.brandBlack} stopOpacity={0.6} />
+                <Stop offset="0.4" stopColor={color.brandBlack} stopOpacity={0.3} />
+                <Stop offset="1" stopColor={color.brandBlack} stopOpacity={0.55} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#shade)" />
+          </Svg>
+        ) : null}
+        {ok ? (
+          <View style={s.info}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={[s.tripName, { color: ink }]}>{ok.trip.name}</Text>
+            <Text maxFontSizeMultiplier={1.3} style={[s.tripDates, { color: ink }]}>{formatRange(ok.trip.start_date, ok.trip.end_date)}</Text>
+          </View>
+        ) : null}
+      </View>
     <Animated.ScrollView ref={scroller} style={s.scroll} contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} refreshControl={pull} scrollEnabled={!mapBusy} scrollEventThrottle={16} onScroll={onScroll}
       contentContainerStyle={{ paddingBottom: bottom + space.s64 + space.s32 }}>
-      <View style={[s.head, { paddingTop: navH + space.s4 }, band ? { backgroundColor: band, paddingBottom: space.s24 } : null]}>
-        {/* Pulling down to refresh drags the page down: this extends the band above it so the gap shows the trip's colour, not white. */}
-        {band ? <View pointerEvents="none" style={[s.bandAbove, { backgroundColor: band }]} /> : null}
-        {painting ? (
-          <>
-            <Image source={{ uri: painting }} contentFit="cover" transition={200} accessible={false} style={StyleSheet.absoluteFill} />
-            {band ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: band, opacity: 0.4 }]} /> : null}
-          </>
-        ) : null}
+      <View style={{ height: sheetTop }} />
+      <View style={[s.sheet, { minHeight: windowH }]}>
         {state === null || (state.ok && !(extras.look && extras.people)) ? (
-          <Skeleton label="Loading itinerary" variant="tripHeader" />
+          <View style={s.pad}><Skeleton label="Loading itinerary" variant="tripHeader" /></View>
         ) : !ok ? (
-          <View style={s.gap}>
+          <View style={[s.pad, s.gap]}>
             <Alert variant="negative" persist>{(state as { message: string }).message}</Alert>
             <TextButton label="Retry" onPress={load} />
           </View>
-        ) : (
-          <View style={s.title}>
-            <View style={s.cover}><TripCover uri={cover} destination={ok.trip.name} ratio={1} ring /></View>
-            <View style={[s.datePill, { backgroundColor: band ? pillOn(band) : color.neutralSolid }]}>
-              <Text maxFontSizeMultiplier={1.3} style={s.dateText}>{formatRange(ok.trip.start_date, ok.trip.end_date)}</Text>
-            </View>
-            <View accessibilityRole="header" accessibilityLabel={ok.trip.name}><TripNameTag name={ok.trip.name} maxWidth={width - space.s20 * 2} tilt={-2} /></View>
-            <Text maxFontSizeMultiplier={1.4} style={s.summary}>
-              {ok.items.length} {ok.items.length === 1 ? "activity" : "activities"} · {days.length} {days.length === 1 ? "day" : "days"}
-            </Text>
-            {members.length > 0 && <AvatarGroup people={members.map((m) => ({ name: m.display_name, uri: m.avatarUrl, guest: m.membership_type === "guest" }))} size={48} max={4} onPress={() => router.push({ pathname: "/trip/[id]/guests", params: { id } })} />}
-          </View>
-        )}
-      </View>
-
-      {/* Where the Plans label and chips sit in the content; the real ones are drawn on top of this gap. */}
-      {hasPlans && <View onLayout={(e) => { barY.value = e.nativeEvent.layout.y; }} style={{ height: barH }} />}
-
-      <View style={s.body}>
-        {state === null && <Skeleton label="Loading plans" variant="planRows" />}
+        ) : null}
+        {state === null && <View style={s.pad}><Skeleton label="Loading plans" variant="planRows" /></View>}
         {ok && ok.items.length === 0 && (
-          <View style={s.gap}>
+          <View style={[s.pad, s.gap]}>
             <Text maxFontSizeMultiplier={1.4} style={s.text}>No plans yet. Add the first thing your group will do.</Text>
             <PrimaryButton label="Add a plan" onPress={() => add(ok.trip.start_date)} />
           </View>
         )}
         {ok && ok.items.length > 0 && (
-          <>
-            {moveError && <Alert variant="negative">{moveError}</Alert>}
-            <Animated.View key={selected} entering={reduced ? undefined : FadeIn.duration(motion.fadeMs)} style={s.dayList}>
-            {items.length === 0 ? (
-              <View style={s.gap}>
-                <Text maxFontSizeMultiplier={1.4} style={s.text}>Nothing planned for this day yet.</Text>
-                <PrimaryButton label="Add a plan" onPress={() => add(selected)} />
-              </View>
-            ) : (
-              <>
-              {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={routeUrl} onTouching={holdPage} /></View>}
-              {items.map((i) => (
-                <View key={i.id} style={s.row}>
-                  <View style={s.time}>
-                    <Text maxFontSizeMultiplier={1.3} style={s.timeText}>{i.start_time ? i.start_time.slice(0, 5) : "Any time"}</Text>
-                    <View style={s.tick} />
-                  </View>
-                  <Pressable accessibilityRole="button" accessibilityLabel={i.title} accessibilityHint={canManage(i) ? "Long press to move to another day" : undefined}
-                    accessibilityActions={canManage(i) ? [{ name: "move", label: `Move ${i.title} to another day` }, { name: "edit", label: `Edit ${i.title}` }] : undefined}
-                    onAccessibilityAction={(e) => (e.nativeEvent.actionName === "edit" ? edit(i) : setMoving(i.id))}
-                    onLongPress={canManage(i) ? () => setMoving(i.id) : undefined} delayLongPress={350} style={s.card}>
-                    <View style={[s.head4, placeOf(i) && s.head4Map, moving === i.id && !placeOf(i) && s.head4Open]}>
-                      <View style={s.titleRow}>
-                      <Text maxFontSizeMultiplier={1.4} style={[s.itemTitle, s.grow]}>{i.title}</Text>
-                      {canManage(i) && (
-                        <Pressable accessibilityRole="button" accessibilityLabel={`Options for ${i.title}`} accessibilityState={{ expanded: moving === i.id }} hitSlop={space.s8}
-                          onPress={() => setMoving(moving === i.id ? null : i.id)} style={s.more}>
-                          <MoreHorizontal size={18} color={color.iconInk} strokeWidth={2} />
-                        </Pressable>
-                      )}
-                      </View>
-                    {i.is_outside_trip_range && <Badge variant="warning" label="Outside trip dates" />}
-                    {placeLabel(i) ? (
-                      <Pressable accessibilityRole="link" accessibilityLabel={`Open ${placeLabel(i)} in Maps`} hitSlop={space.s8}
-                        onPress={() => Linking.openURL(placeOf(i) ? mapsOpenUrl(placeOf(i)!) : mapsSearchUrl(placeLabel(i)!))} style={s.place}>
-                        <MapPin size={18} color={color.slate} strokeWidth={1.75} />
-                        <Text maxFontSizeMultiplier={1.4} numberOfLines={2} style={s.placeText}>{placeLabel(i)}</Text>
-                      </Pressable>
-                    ) : null}
-                    {i.description ? <Text maxFontSizeMultiplier={1.4} style={s.note}>{i.description}</Text> : null}
+          <View style={s.days}>
+            {moveError && <View style={s.pad}><Alert variant="negative">{moveError}</Alert></View>}
+            {days.map((d, n) => {
+              const list = dayItems(d);
+              const pins = list.flatMap((i) => { const p = placeOf(i); return p ? [p] : []; });
+              return (
+                <StickyDay key={d} title={`Day ${n + 1} : ${dayHeading(d)}`} scrollY={scrollY} pinY={navH} offset={sheetTop + space.s8}>
+                  <View style={s.dayBody}>
+                  {list.length === 0 ? (
+                    <View style={s.gap}>
+                      <Text maxFontSizeMultiplier={1.4} style={s.text}>Nothing planned for this day yet.</Text>
+                      <PrimaryButton label="Add a plan" onPress={() => add(d)} />
                     </View>
-                    {placeOf(i) && <View style={s.map}><MapPreview place={placeOf(i)!} /></View>}
-                    {moving === i.id && canManage(i) && (
-                      <View style={[s.move, placeOf(i) && s.moveAfterMap]}>
-                        <DateField compact dark label={`New day for ${i.title}`} value={i.day_date} min={ok.trip.start_date} max={ok.trip.end_date} onChange={(day) => move(i.id, i.version, day)} />
-                        <Pressable accessibilityRole="button" accessibilityLabel="Edit plan" onPress={() => edit(i)} hitSlop={space.s4} style={s.edit}>
-                          <Pencil size={18} color={color.paper} strokeWidth={1.75} />
-                        </Pressable>
-                        <Pressable accessibilityRole="button" accessibilityLabel="Delete plan" onPress={() => removePlan(i)} hitSlop={space.s4} style={s.trash}>
-                          <Trash2 size={18} color={color.paper} strokeWidth={1.75} />
-                        </Pressable>
+                  ) : (
+                    <>
+                      {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={dayRouteUrl(list.map((i) => ({ place: placeOf(i), text: i.location_text })))} onTouching={holdPage} /></View>}
+                      <View style={s.list}>
+                      {list.map((i) => (
+                        <View key={i.id} style={s.item}>
+                          <View style={s.itemHead}>
+                            <Text maxFontSizeMultiplier={1.3} style={s.timeText}>{i.start_time ? time12(i.start_time) : "Any time"}</Text>
+                            {canManage(i) && (
+                              <Pressable accessibilityRole="button" accessibilityLabel={`Options for ${i.title}`} accessibilityState={{ expanded: moving === i.id }} hitSlop={space.s8}
+                                onPress={() => setMoving(moving === i.id ? null : i.id)} style={s.more}>
+                                <MoreHorizontal size={18} color={color.iconInk} strokeWidth={2} />
+                                </Pressable>
+                            )}
+                          </View>
+                          <Pressable accessibilityRole="button" accessibilityLabel={i.title} accessibilityHint={canManage(i) ? "Long press to move to another day" : undefined}
+                            accessibilityActions={canManage(i) ? [{ name: "move", label: `Move ${i.title} to another day` }, { name: "edit", label: `Edit ${i.title}` }] : undefined}
+                            onAccessibilityAction={(e) => (e.nativeEvent.actionName === "edit" ? edit(i) : setMoving(i.id))}
+                            onLongPress={canManage(i) ? () => setMoving(i.id) : undefined} delayLongPress={350} style={s.card}>
+                            <View style={[s.head4, moving === i.id && !placeOf(i) && s.head4Open]}>
+                              <PlanThumb place={thumbPlace(i)} />
+                              <View style={s.cardText}>
+                              <View style={s.titleRow}>
+                              <Text maxFontSizeMultiplier={1.4} style={[s.itemTitle, s.grow]}>{i.title}</Text>
+                              </View>
+                            {i.is_outside_trip_range && <Badge variant="warning" label="Outside trip dates" />}
+                            {i.description ? <Text maxFontSizeMultiplier={1.4} style={s.note}>{i.description}</Text> : null}
+                                                          </View>
+                            </View>
+                            {moving === i.id && canManage(i) && (
+                              <View style={[s.move]}>
+                                <DateField compact dark label={`New day for ${i.title}`} value={i.day_date} min={ok.trip.start_date} max={ok.trip.end_date} onChange={(day) => move(i.id, i.version, day)} />
+                                <Pressable accessibilityRole="button" accessibilityLabel="Edit plan" onPress={() => edit(i)} hitSlop={space.s4} style={s.edit}>
+                                  <Pencil size={18} color={color.paper} strokeWidth={1.75} />
+                                </Pressable>
+                                <Pressable accessibilityRole="button" accessibilityLabel="Delete plan" onPress={() => removePlan(i)} hitSlop={space.s4} style={s.trash}>
+                                  <Trash2 size={18} color={color.paper} strokeWidth={1.75} />
+                                </Pressable>
+                              </View>
+                            )}
+                          </Pressable>
+                        </View>
+                      ))}
                       </View>
-                    )}
-                  </Pressable>
-                </View>
-              ))}
-              </>
-            )}
-            </Animated.View>
-          </>
+                    </>
+                  )}
+                  </View>
+                </StickyDay>
+              );
+            })}
+          </View>
         )}
       </View>
     </Animated.ScrollView>
 
-    {/* The navigation row: pinned over the top, on the trip's colour. */}
+    {/* The navigation row: pinned over the photo with glass buttons; it turns white with a divider once the sheet reaches it. */}
     <View style={[s.nav, { height: navH, paddingTop: top + space.s16 }]}>
-      {/* The row's own background only appears once the page has scrolled up under it; at rest, and while pulling to refresh, the band behind shows
-          through so the refresh spinner is visible between the buttons. */}
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: band ?? color.paper }, navBg]} />
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, s.navWhite, navBg]} />
       {round("Back", back, <ChevronLeft {...ic} />)}
       <View style={s.grow} />
-      {round("Guests", () => router.push({ pathname: "/trip/[id]/guests", params: { id } }), <Users {...ic} />)}
+      {members.length > 0 && (
+        <View style={[s.people, stuck && s.roundLight]}>
+          {glass}
+          <AvatarGroup people={members.map((m) => ({ name: m.display_name, uri: m.avatarUrl, guest: m.membership_type === "guest" }))} size={40} max={1} onPhoto={!stuck} onPress={() => router.push({ pathname: "/trip/[id]/guests", params: { id } })} />
+        </View>
+      )}
       {round("Trip options", () => setMenu(true), <MoreHorizontal {...ic} />)}
     </View>
-
-    {/* The "Plans" label and the day chips: they travel with the content, then pin under the navigation row. */}
-    {hasPlans && (
-      <Animated.View onLayout={(e) => setBarH(Math.round(e.nativeEvent.layout.height))} style={[s.bar, barStyle]}>
-        <Text maxFontSizeMultiplier={1.3} style={s.plans}>Plans</Text>
-        <ScrollView horizontal contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false} showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Days">
-          {days.map((d, n) => {
-            const on = d === selected;
-            return (
-              <Chip key={d} role="tab" label={`Day ${n + 1}`} accessibilityLabel={`Day ${n + 1}, ${formatDate(d)}`} selected={on} onPress={() => setPicked(d)} />
-            );
-          })}
-        </ScrollView>
-        <Animated.View pointerEvents="none" style={[s.edge, edgeStyle]} />
-      </Animated.View>
-    )}
 
     <TripMenu tripId={id} isOwner={isOwner} visible={menu} onClose={() => setMenu(false)} />
     </View>
@@ -278,45 +278,40 @@ export default function Trip() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   scroll: { flex: 1 },
-  bandAbove: { position: "absolute", top: -1200, left: 0, right: 0, height: 1200 },
-  head: { paddingHorizontal: space.s20, gap: space.s16 },
+  hero: { position: "absolute", top: 0, left: 0, right: 0 },
+  navWhite: { backgroundColor: color.paper, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
+  roundLight: { backgroundColor: color.softGrey },
+  pad: { paddingHorizontal: space.s20, paddingTop: space.s24 },
+  dayBody: { gap: space.s16, paddingHorizontal: space.s20 },
+  dayHead: { zIndex: 2, paddingHorizontal: space.s20, paddingVertical: space.s12, backgroundColor: color.paper },
+  sheet: { borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.paper, paddingTop: space.s8 },
+  info: { position: "absolute", left: space.s20, right: space.s20, bottom: radius.sheet + space.s40, alignItems: "center", gap: space.s8 },
+  tripName: { ...type.pageTitle, fontSize: 40, lineHeight: 46, letterSpacing: track(40), textAlign: "center" },
+  tripDates: { ...type.fieldValue, textAlign: "center" },
+  people: { overflow: "hidden", height: 48, padding: space.s4, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.glass, alignItems: "center", justifyContent: "center" },
   nav: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, flexDirection: "row", alignItems: "flex-start", gap: space.s8, paddingHorizontal: space.s20 },
   grow: { flex: 1 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
-  title: { alignItems: "center", gap: space.s8 },
-  cover: { width: 104 },   // the white border is on the photo itself
-  datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
-  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
-  summary: { ...type.fieldValue, color: color.charcoal },
-  bar: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 4, paddingHorizontal: space.s20, paddingTop: space.s16, paddingBottom: space.s12, backgroundColor: color.paper },
-  edge: { position: "absolute", left: 0, right: 0, bottom: 0, height: 1, backgroundColor: color.borderNeutral },
-  plans: { ...type.fieldValue, color: color.charcoal },
-  // A margin, not a gap on the bar: `gap` had no effect on the bar, which is a sticky child of the ScrollView.
-  chipScroll: { flexGrow: 0, marginTop: space.s12 },
-  chips: { gap: space.s8 },
+  round: { overflow: "hidden", width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.glass, alignItems: "center", justifyContent: "center" },
   body: { paddingHorizontal: space.s20, paddingTop: space.s8, gap: space.s16 },
   date: { ...type.label, color: color.charcoal },
-  row: { flexDirection: "row", gap: space.s12 },
-  time: { width: 64, flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", paddingTop: space.s16 },
-  timeText: { ...type.fieldMessage, color: color.obsidian, fontVariant: ["tabular-nums"] },
-  tick: { width: 12, height: 1, marginTop: 11, backgroundColor: color.borderNeutral },
-  card: { flex: 1, overflow: "hidden", borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.softGrey },
-  head4: { gap: space.s4, padding: space.s16 },
+  days: { gap: space.s16 },
+  list: { gap: space.s8 },
+  dayTitle: { ...type.label, fontSize: 22, lineHeight: 28, letterSpacing: track(22), color: color.obsidian },
+  item: { borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.softGrey, padding: space.s4 },   // the grey card holds the time and the white card
+  itemHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingRight: space.s8 },
+  timeText: { ...type.fieldMessage, color: color.obsidian, fontVariant: ["tabular-nums"], paddingHorizontal: space.s12, paddingVertical: space.s8 },
+  card: { overflow: "hidden", borderRadius: radius.card + space.s4, borderCurve: "continuous", backgroundColor: color.paper },
+  head4: { flexDirection: "row", gap: space.s12, padding: space.s16 },
+  cardText: { flex: 1, gap: space.s4 },
   head4Open: { paddingBottom: 0 },   // the panel below brings its own 8pt
-  head4Map: { paddingBottom: space.s12 },   // 12 between the location text and the map; the map sits 8 in from the card's left, right and bottom
-  map: { margin: space.s8, marginTop: 0 },
-  dayMap: { marginBottom: space.s8 },
   move: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.s8, paddingTop: space.s8, paddingHorizontal: space.s8, paddingBottom: space.s16 },   // pushed to the right, 8pt from the card's edges
-  moveAfterMap: { paddingTop: 0 },   // the map above already leaves its own 8pt
   more: { width: 32, height: 32, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
   edit: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.brandBlack, alignItems: "center", justifyContent: "center" },
   trash: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed, alignItems: "center", justifyContent: "center" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.s8 },
   itemTitle: { ...type.label, flex: 1, fontSize: 17, letterSpacing: track(17), color: color.obsidian },
-  place: { flexDirection: "row", alignItems: "center", gap: space.s4 },
   note: { ...type.fieldMessage, color: color.charcoal },
-  placeText: { ...type.fieldMessage, flexShrink: 1, color: color.charcoal },
+  dayMap: { marginBottom: space.s8 },
   gap: { gap: space.s8 },
-  dayList: { gap: space.s16 },
   text: { ...type.fieldValue, color: color.charcoal },
 });

@@ -1,3 +1,4 @@
+import { usePathname } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ProgressiveBlur } from "./ProgressiveBlur";
@@ -6,7 +7,8 @@ import { ProgressiveBlur } from "./ProgressiveBlur";
 // One smooth blur that thins to nothing just below the status area. It ignores touches.
 export function StatusBarScrim() {
   const { top } = useSafeAreaInsets();
-  if (top <= 0) return null;
+  const onTripPhoto = /^\/trip\/[^/]+\/?$/.test(usePathname());   // the trip's top is a photo with its own gradient
+  if (top <= 0 || onTripPhoto) return null;
   return (
     <View pointerEvents="none" style={[s.wrap, { height: top + 8 }]}>
       <ProgressiveBlur edge="top" />

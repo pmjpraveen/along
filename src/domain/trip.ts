@@ -9,6 +9,19 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 // "9 Oct": the short day label used on the itinerary chips and under trip tiles.
 export const short = (iso: string) => (iso ? `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}` : "");
 export const formatDate = short;
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10 > 3 ? 0 : n % 10]}`;
+// "24th Dec, Wednesday": the heading over a day's plans.
+export const dayHeading = (iso: string) => {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${ordinal(d)} ${MONTHS[m - 1]}, ${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
+};
+// "6:20 AM" from "06:20" or "06:20:00".
+export const time12 = (hhmm: string) => {
+  const h = Number(hhmm.slice(0, 2));
+  return `${h % 12 === 0 ? 12 : h % 12}:${hhmm.slice(3, 5)} ${h < 12 ? "AM" : "PM"}`;
+};
 // "1 Oct 2026": for dates with no trip around them, like when you joined.
 export const longDate = (iso: string) => (iso ? `${short(iso)} ${iso.slice(0, 4)}` : "");
 // "08SEP26": the compact date used in the passport's machine-readable lines.

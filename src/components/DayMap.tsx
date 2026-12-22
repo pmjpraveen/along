@@ -104,8 +104,8 @@ export function DayMap({ stops, routeUrl, onTouching }: { stops: Place[]; routeU
 }
 
 const s = StyleSheet.create({
-  frame: { padding: 3, borderRadius: radius.card, borderCurve: "continuous", backgroundColor: color.paper },
-  map: { height: HEIGHT, borderRadius: radius.input, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.neutralWash },
+  frame: { padding: 3, borderRadius: radius.tile + 3, borderCurve: "continuous", backgroundColor: color.paper },
+  map: { height: HEIGHT, borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.neutralWash },
   tile: { position: "absolute", width: TILE, height: TILE },
   zoom: { position: "absolute", right: 8, top: 8, borderRadius: radius.input, borderCurve: "continuous", backgroundColor: color.paper, overflow: "hidden" },
   zoomBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },

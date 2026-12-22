@@ -18,9 +18,7 @@ jest.mock("../components/DateField", () => ({
     return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onChange("2026-12-04")}><Text>{`pick ${min}..${max}`}</Text></Pressable>;
   },
 }));
-jest.mock("../components/MapPreview", () => ({
-  MapPreview: () => { const { Text } = require("react-native"); return <Text>MAP PREVIEW</Text>; },
-}));
+jest.mock("../api/placePhoto", () => ({ findPlacePhoto: jest.fn(async (place: string) => (place === "Murudeshwar Temple" ? "https://img.test/murudeshwar.jpg" : null)) }));
 jest.mock("expo-router", () => ({
   useGlobalSearchParams: () => ({ id: "t1" }), useLocalSearchParams: () => ({ id: "t1" }), useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }),
   useFocusEffect: (cb: () => void) => require("react").useEffect(cb, [cb]),
@@ -34,11 +32,11 @@ const base = {
 beforeEach(() => { mockLoad.mockReset(); mockMove.mockReset(); mockRole = "owner"; });
 const load = (item: object) => mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [{ ...base, ...item }] });
 
-test("3.4 plain text location displays exactly as typed with no map preview", async () => {
+test("3.4 the location is not written on the card, whether it is plain text, a resolved place or a link that never resolved", async () => {
   load({ location_text: "Fish Curry Place, Goa" });
   await render(<Itinerary />);
-  expect(await screen.findByText("Fish Curry Place, Goa")).toBeTruthy();
-  expect(screen.queryByText("MAP PREVIEW")).toBeNull();
+  await screen.findByText("Lunch");
+  expect(screen.queryByText("Fish Curry Place, Goa")).toBeNull();
 });
 
 test("3.4 the message written when adding a plan shows on its card", async () => {
@@ -54,17 +52,11 @@ test("3.5 the day picker for moving a plan only offers the trip's own days", asy
   expect(await screen.findByText("pick 2026-12-01..2026-12-05")).toBeTruthy();
 });
 
-test("3.3 an item with resolved coordinates shows the map preview", async () => {
-  load({ location_text: "https://maps.app.goo.gl/a", latitude: 1, longitude: 2, formatted_address: "Spot" });
+test("a plan with a named place shows that place's photo on the left of its card, and a plan without a place shows none", async () => {
+  load({ title: "Temple visit", location_text: "Murudeshwar Temple" });
   await render(<Itinerary />);
-  expect(await screen.findByText("MAP PREVIEW")).toBeTruthy();
-});
-
-test("3.3 a link that never resolved still shows the raw text", async () => {
-  load({ location_text: "https://maps.app.goo.gl/zzz" });
-  await render(<Itinerary />);
-  expect(await screen.findByText("https://maps.app.goo.gl/zzz")).toBeTruthy();
-  expect(screen.queryByText("MAP PREVIEW")).toBeNull();
+  expect(await screen.findByLabelText("Photo of Murudeshwar Temple")).toBeTruthy();
+  expect(screen.queryAllByLabelText(/^Photo of/)).toHaveLength(1);
 });
 
 test("3.5 moving an item sends the new day with the version I saw, then reloads the timeline", async () => {
@@ -138,29 +130,26 @@ test("an item inside the trip dates has no such badge", async () => {
   expect(screen.queryByLabelText("Outside trip dates")).toBeNull();
 });
 
-test("it opens on Day 1, and a chip per trip day switches which day's items are shown", async () => {
+test("every trip day has a heading with its date and weekday, with its plans under it and a note when the day is empty", async () => {
   mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-03" }, items: [
     { ...base, id: "a", title: "Lunch", day_date: "2026-12-01", start_time: "12:30:00" }, { ...base, id: "b", title: "Sunset", day_date: "2026-12-03" },
   ] });
   await render(<Itinerary />);
   expect(await screen.findByText("Lunch")).toBeTruthy();
-  expect(screen.getByRole("tab", { name: /Day 1/ }).props.accessibilityState.selected).toBe(true);
-  expect(screen.getByText("2 activities · 3 days")).toBeTruthy();
-  expect(screen.getByText("12:30")).toBeTruthy();
-  expect(screen.queryByText("Sunset")).toBeNull();
-  await fireEvent.press(screen.getByRole("tab", { name: /Day 3/ }));
+  expect(screen.getByText("Day 1 : 1st Dec, Tuesday")).toBeTruthy();
+  expect(screen.getByText("Day 2 : 2nd Dec, Wednesday")).toBeTruthy();
+  expect(screen.getByText("Day 3 : 3rd Dec, Thursday")).toBeTruthy();
+  expect(screen.getByText("12:30 PM")).toBeTruthy();
   expect(screen.getByText("Sunset")).toBeTruthy();
-  expect(screen.queryByText("Lunch")).toBeNull();
-  await fireEvent.press(screen.getByRole("tab", { name: /Day 2/ }));
   expect(screen.getByText("Nothing planned for this day yet.")).toBeTruthy();
 });
 
-test("the top has Back, Guests and three dots that open the trip options: settings, share trip, end trip and delete trip for the owner", async () => {
+test("the top has Back, the people on the trip and three dots that open the trip options: settings, share trip, end trip and delete trip for the owner", async () => {
   load({});
   await render(<Itinerary />);
   await screen.findByText("Lunch");
   expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Guests" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1 person" })).toBeTruthy();
   expect(screen.queryByText("Trip options")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Trip options" }));
   expect(await screen.findByText("Trip options")).toBeTruthy();

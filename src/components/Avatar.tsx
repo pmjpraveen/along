@@ -54,21 +54,21 @@ type Person = { name: string; uri?: string | null; guest?: boolean };
 
 // Overlapping avatars, then a "+N" circle for the rest ("text with numbers" in the design system). With `onPress` the whole group is a button
 // (it opens the people list); the touch area is at least 44pt tall.
-export function AvatarGroup({ people, size = 40, max = 3, onPress }: { people: Person[]; size?: AvatarSize; max?: number; onPress?: () => void }) {
+export function AvatarGroup({ people, size = 40, max = 3, onPress, onPhoto }: { people: Person[]; size?: AvatarSize; max?: number; onPress?: () => void; onPhoto?: boolean }) {
   const shown = people.slice(0, max);
   const more = people.length - shown.length;
   const label = `${people.length} ${people.length === 1 ? "person" : "people"}`;
   const faces = (
     <>
       {shown.map((p, i) => (
-        <View key={`${p.name}-${i}`} style={[s.ring, { borderRadius: size, borderCurve: "continuous", marginLeft: i === 0 ? 0 : -Math.round(size * 0.2) }]}>
+        <View key={`${p.name}-${i}`} style={[s.ring, onPhoto && s.bare, { borderRadius: size, borderCurve: "continuous", marginLeft: i === 0 ? 0 : -Math.round(size * 0.2) }]}>
           <Avatar name={p.name} uri={p.uri} guest={p.guest} size={size} />
         </View>
       ))}
       {more > 0 && (
-        <View style={[s.ring, { borderRadius: size, borderCurve: "continuous", marginLeft: -Math.round(size * 0.2) }]}>
-          <View style={[s.circle, { width: size, height: size }]}>
-            <Text maxFontSizeMultiplier={1.2} style={[s.initials, { fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>+{more}</Text>
+        <View style={[s.ring, onPhoto && s.bare, { borderRadius: size, borderCurve: "continuous", marginLeft: -Math.round(size * 0.2) }]}>
+          <View style={[s.circle, { width: size, height: size }, onPhoto && s.clear]}>
+            <Text maxFontSizeMultiplier={1.2} style={[s.initials, onPhoto && { color: color.paper }, { fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>+{more}</Text>
           </View>
         </View>
       )}
@@ -91,4 +91,6 @@ const s = StyleSheet.create({
   dot: { position: "absolute", top: -1, right: -1, backgroundColor: color.alarmRed, borderWidth: 2, borderColor: color.paper },
   group: { flexDirection: "row", alignItems: "center" },
   ring: { borderWidth: 2, borderColor: color.paper },
+  bare: { borderWidth: 0 },   // on a photo: no white stroke, the avatars sit straight on the glass
+  clear: { backgroundColor: "transparent" },
 });

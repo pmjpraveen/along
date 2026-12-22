@@ -1,4 +1,4 @@
-import { compactDate, formatDate, CARD_COLORS, formatRange, ongoingFirst, toIso, validateTrip } from "./trip";
+import { dayHeading, time12, compactDate, formatDate, CARD_COLORS, formatRange, ongoingFirst, toIso, validateTrip } from "./trip";
 
 const ok = { name: "Goa", destination: "Goa, India", start: "2026-12-01", end: "2026-12-05" };
 
@@ -56,4 +56,20 @@ test("there are six card colours, each a distinct hex colour", () => {
   expect(CARD_COLORS).toHaveLength(6);
   expect(new Set(CARD_COLORS).size).toBe(6);
   for (const c of CARD_COLORS) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+});
+
+test("dayHeading gives the ordinal day, short month and weekday", () => {
+  expect(dayHeading("2026-12-24")).toBe("24th Dec, Thursday");
+  expect(dayHeading("2026-12-01")).toBe("1st Dec, Tuesday");
+  expect(dayHeading("2026-12-22")).toBe("22nd Dec, Tuesday");
+  expect(dayHeading("2026-12-23")).toBe("23rd Dec, Wednesday");
+  expect(dayHeading("2026-12-11")).toBe("11th Dec, Friday");
+  expect(dayHeading("")).toBe("");
+});
+
+test("time12 shows a 12-hour clock with AM and PM, noon and midnight included", () => {
+  expect(time12("06:20:00")).toBe("6:20 AM");
+  expect(time12("12:30")).toBe("12:30 PM");
+  expect(time12("00:05")).toBe("12:05 AM");
+  expect(time12("23:59:00")).toBe("11:59 PM");
 });
