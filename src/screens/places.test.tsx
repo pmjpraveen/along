@@ -54,5 +54,5 @@ test("US-04 the Restaurants tab asks for places to eat near the same place, and 
   expect(await screen.findByText("Woodlands")).toBeTruthy();
   expect(mockNearby).toHaveBeenLastCalledWith("Gokarna, India", "eat");
   await fireEvent.press(screen.getByRole("button", { name: /^Add to/ }));
-  await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ title: "Woodlands", description: "Vegetarian thalis\n\nFrom Wikivoyage" })));
+  await waitFor(() => expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ title: "Woodlands", description: "Vegetarian thalis" })));
 });

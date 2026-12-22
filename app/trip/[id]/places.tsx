@@ -1,7 +1,7 @@
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { createItem, loadItinerary } from "../../../src/api/itinerary";
 import { loadNearby } from "../../../src/api/nearbyPlaces";
 import { loadTripStatus } from "../../../src/api/trips";
@@ -58,7 +58,7 @@ export default function Places() {
   const add = async (p: Nearby) => {
     if (adding || added.has(p.id) || !day) return;
     setAdding(p.id);
-    const r = await createItem({ tripId: id, title: p.title, type: "place", day, startTime: null, participantIds: [], location: { text: p.title, url: null, place: p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng, name: p.title } : null }, description: `${p.summary}\n\nFrom ${p.source}` });
+    const r = await createItem({ tripId: id, title: p.title, type: "place", day, startTime: null, participantIds: [], location: { text: p.title, url: null, place: p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng, name: p.title } : null }, description: p.summary });
     setAdding(null);
     if (!r.ok) return toast(r.message);
     haptic.success();
@@ -112,7 +112,6 @@ export default function Places() {
               <Text style={s.title}>{p.title}</Text>
               <Text style={s.meta}>{p.km === null ? p.label : `${p.label} · ${p.km < 1 ? "under 1 km away" : `${p.km} km away`}`}</Text>
               {!!p.summary && <Text numberOfLines={4} style={s.summary}>{p.summary}</Text>}
-              <Pressable accessibilityRole="link" accessibilityLabel={`See ${p.title} on ${p.source}`} onPress={() => Linking.openURL(p.url)} hitSlop={space.s8}><Text style={s.credit}>{`From ${p.source}${p.photo ? " · Photo: Wikimedia" : ""}`}</Text></Pressable>
               {added.has(p.id)
                 ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={16} color={color.obsidian} strokeWidth={3} /><Text style={s.doneText}>Added</Text></View>
                 : <Button label={adding === p.id ? "Adding…" : `Add to ${day ? short(day) : "trip"}`} onPress={() => add(p)} type="secondaryNeutral" size="small" disabled={!day || adding !== null} align="start" />}
@@ -143,7 +142,6 @@ const s = StyleSheet.create({
   title: { ...type.label, color: color.obsidian },
   meta: { ...type.fieldMessage, color: color.charcoal },
   summary: { ...type.fieldMessage, color: color.charcoal },
-  credit: { ...type.fieldMessage, color: color.charcoal, textDecorationLine: "underline" },
   done: { flexDirection: "row", alignItems: "center", gap: space.s4, minHeight: 30, marginTop: space.s4 },
   doneText: { ...type.buttonSmall, color: color.obsidian },
 });
