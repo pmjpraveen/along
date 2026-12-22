@@ -11,7 +11,7 @@ import { useProfile } from "../src/stores/profile";
 import { listTrips, TripCard, TripListResult } from "../src/api/trips";
 import { Alert } from "../src/components/Alert";
 import { ProgressiveBlur } from "../src/components/ProgressiveBlur";
-import { UpdateBanner } from "../src/components/UpdateBanner";
+import { UpdateSheet } from "../src/components/UpdateSheet";
 import { useAppUpdate } from "../src/hooks/useAppUpdate";
 import { Avatar, AvatarGroup } from "../src/components/Avatar";
 import { BlurView } from "expo-blur";
@@ -101,7 +101,7 @@ export default function Home() {
           </Pressable>
         </View>
 
-        {update && <UpdateBanner storeUrl={update.storeUrl} />}
+        {update && <UpdateSheet storeUrl={update.storeUrl} />}
 
         {!empty && (        <View style={s.sectionRow}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Next up</Text>
@@ -195,8 +195,8 @@ const s = StyleSheet.create({
   greeting: { flex: 1 },
   hi: { ...type.fieldMessage, color: color.obsidian },
   name: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.obsidian },
-  round: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, borderWidth: 1, borderColor: color.borderNeutral, alignItems: "center", justifyContent: "center" },
-  roundSmall: { width: 32, height: 32, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, borderWidth: 1, borderColor: color.borderNeutral, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: 8, right: 10, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },

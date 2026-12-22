@@ -108,15 +108,15 @@ test("US-01 a first-time user with no country is sent to onboarding; someone wit
   await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith("/onboarding"));
 });
 
-test("US-30 Home shows the update bar while this install is behind the store, and no bar once it is current", async () => {
+test("US-30 Home shows the update sheet while this install is behind the store, and no sheet once it is current", async () => {
   mockList.mockResolvedValue({ ok: true, trips: [trip({})] });
   mockUpdate = { storeUrl: "https://apps.apple.com/app/id1" };
   const { unmount } = await render(<Home />);
-  expect(await screen.findByText("The app has a new update")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Update the app" })).toBeTruthy();
+  expect(await screen.findByText("Update required")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Download update" })).toBeTruthy();
   unmount();
   mockUpdate = null;
   await render(<Home />);
   expect(await screen.findByText("Goa with the gang")).toBeTruthy();
-  expect(screen.queryByText("The app has a new update")).toBeNull();
+  expect(screen.queryByText("Update required")).toBeNull();
 });

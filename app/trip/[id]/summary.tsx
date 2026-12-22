@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.s20, gap: space.s16, overflow: "hidden" },
   stamp: { position: "absolute", opacity: 0.55 },
   content: { paddingHorizontal: space.s20, paddingTop: space.s24, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },

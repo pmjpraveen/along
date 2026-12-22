@@ -34,5 +34,5 @@ export function PinnedBack({ onPress, scrollY }: { onPress: () => void; scrollY:
 const s = StyleSheet.create({
   wrap: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, paddingHorizontal: space.s20 },
   bg: { backgroundColor: color.paper },
-  round: { width: PINNED_BACK_H, height: PINNED_BACK_H, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
+  round: { width: PINNED_BACK_H, height: PINNED_BACK_H, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
 });

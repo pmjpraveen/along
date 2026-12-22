@@ -21,11 +21,11 @@ test("the header is 28/32 medium Obsidian and the body 16/24", async () => {
   expect(flat(screen.getByText("Body"))).toMatchObject({ fontSize: 16, lineHeight: 24 });
 });
 
-test("the close button is a 44pt circle on light grey with a generous touch area, and closes the sheet", async () => {
+test("the close button is a 48pt circle on light grey with a generous touch area, and closes the sheet", async () => {
   const onClose = jest.fn();
   await render(<BottomSheet visible onClose={onClose} title="Header" />);
   const close = screen.getByRole("button", { name: "Close" });
-  expect(flat(close)).toMatchObject({ width: 44, height: 44, borderRadius: 9999, backgroundColor: color.softGrey });
+  expect(flat(close)).toMatchObject({ width: 48, height: 48, borderRadius: 9999, backgroundColor: color.softGrey });
   expect((close.props.hitSlop as number) * 2 + 44).toBeGreaterThanOrEqual(48);
   await fireEvent.press(close);
   expect(onClose).toHaveBeenCalledTimes(1);

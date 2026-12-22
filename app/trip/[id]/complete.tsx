@@ -133,7 +133,7 @@ export default function Complete() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   stampAward: { width: 240, alignSelf: "center" },
   head: { gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },
