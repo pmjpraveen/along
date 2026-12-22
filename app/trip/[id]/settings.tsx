@@ -3,14 +3,14 @@ import { Skeleton } from "../../../src/components/Skeleton";
 import { ChevronRight } from "../../../src/icons";
 import Animated from "react-native-reanimated";
 import { PinnedBack, useContentTop, useScrollY } from "../../../src/components/PinnedBack";
-import { useCallback, useDeferredValue, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { TripCover } from "../../../src/components/TripCover";
-import { paintTrip } from "../../../src/api/paintings";
-import { loadTripSettings, setTripCardColor, setTripCurrency, SettingsResult, updateTripDates, updateTripDetails, uploadCover } from "../../../src/api/trips";
+import { findPlacePhoto } from "../../../src/api/placePhoto";
+import { loadTripSettings, setTripCardColor, setTripCurrency, SettingsResult, updateTripDates, updateTripDetails, uploadCover, uploadCoverFromUrl } from "../../../src/api/trips";
 import { SearchField } from "../../../src/components/SearchField";
 import { Alert } from "../../../src/components/Alert";
 import { Button, TextButton } from "../../../src/components/Buttons";
@@ -21,12 +21,12 @@ import { BottomSheet, SheetRows } from "../../../src/components/BottomSheet";
 import { haptic } from "../../../src/haptics";
 import { toast } from "../../../src/stores/toast";
 import { ListItem } from "../../../src/components/ListItem";
-import { PlaceSearchField } from "../../../src/components/PlaceSearchField";
+import { PlacesField } from "../../../src/components/PlacesField";
 import { FieldLabel, TextField } from "../../../src/components/TextField";
 import { CARD_COLORS, formatDate, formatRange, toIso } from "../../../src/domain/trip";
 import { color, radius, space, type } from "../../../src/theme/tokens";
 
-type Draft = { name: string; destination: string; description: string; cardColor: number; start: string; end: string; currency: string };
+type Draft = { name: string; destination: string; more: string[]; description: string; cardColor: number; start: string; end: string; currency: string };
 
 // Trip details, for the trip's owner, as one plain list of fields: the name, a comment, the card colour, the dates, the currency (until money is
 // involved) and where the trip is going. Text and colour are edited in place and saved together with the one Save button, which only
@@ -48,11 +48,10 @@ export default function TripSettings() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
-  const [paintBusy, setPaintBusy] = useState(false);
   const load = useCallback(async () => {
     const r = await loadTripSettings(id);
     setState(r);
-    if (r.ok) setForm({ name: r.settings.name, destination: r.settings.destination, description: r.settings.description, cardColor: r.settings.cardColor, start: r.settings.start, end: r.settings.end, currency: r.settings.currency });
+    if (r.ok) setForm({ name: r.settings.name, destination: r.settings.destination, more: r.settings.moreDestinations, description: r.settings.description, cardColor: r.settings.cardColor, start: r.settings.start, end: r.settings.end, currency: r.settings.currency });
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -62,11 +61,23 @@ export default function TripSettings() {
   const over = x ? x.status === "completed" || x.status === "archived" : false;
   const owner = !!x?.isOwner;
   const editable = owner && !over;
-  const textDirty = !!x && !!form && (form.name !== x.name || form.destination !== x.destination || form.description !== x.description);
+  const textDirty = !!x && !!form && (form.name !== x.name || form.destination !== x.destination || form.more.join("|") !== x.moreDestinations.join("|") || form.description !== x.description);
   const colorDirty = !!x && !!form && form.cardColor !== x.cardColor;
   const datesDirty = !!x && !!form && (form.start !== x.start || form.end !== x.end);
   const currencyDirty = !!x && !!form && form.currency !== x.currency;
-  const dirty = textDirty || colorDirty || datesDirty || currencyDirty;
+  // A trip with no photo gets one of its main place from Wikipedia, saved with the other changes. A photo already there is never replaced.
+  const [auto, setAuto] = useState<string | null>(null);
+  const mainPlace = form?.destination.trim() ?? "";
+  const needsPhoto = !!x && editable && !x.coverUrl;
+  useEffect(() => {
+    setAuto(null);
+    if (!needsPhoto || !mainPlace) return;
+    const stop = new AbortController();
+    const wait = setTimeout(() => findPlacePhoto(mainPlace, stop.signal).then((u) => { if (!stop.signal.aborted) setAuto(u); }), 600);
+    return () => { clearTimeout(wait); stop.abort(); };
+  }, [needsPhoto, mainPlace]);
+  const autoDirty = needsPhoto && !!auto;
+  const dirty = textDirty || colorDirty || datesDirty || currencyDirty || autoDirty;
 
   const save = async () => {
     if (!x || !form || saving || !dirty) return;
@@ -76,11 +87,13 @@ export default function TripSettings() {
     if (textDirty && !form.destination.trim()) { setError("A trip needs a location."); return; }
     setSaving(true);
     // The text goes first: it checks the version that was read, and picking a colour changes the version.
-    const text = textDirty ? await updateTripDetails(id, x.version, { name: form.name, destination: form.destination, description: form.description }) : { ok: true as const };
+    const text = textDirty ? await updateTripDetails(id, x.version, { name: form.name, destination: form.destination, description: form.description, more: form.more }) : { ok: true as const };
     const colour = text.ok && colorDirty ? await setTripCardColor(id, form.cardColor) : { ok: true as const };
     const when = text.ok && colour.ok && datesDirty ? await updateTripDates(id, form.start, form.end) : { ok: true as const };
     const money = text.ok && colour.ok && when.ok && currencyDirty ? await setTripCurrency(id, form.currency) : { ok: true as const };
     setSaving(false);
+    // The photo is only a suggestion: if it can't be saved the other changes still stand.
+    if (text.ok && autoDirty && auto) await uploadCoverFromUrl(id, auto);
     const failed = [text, colour, when, money].find((r) => !r.ok);
     if (failed && !failed.ok) { haptic.warn(); setError(failed.message); if (text.ok) await load(); return; }
     haptic.success();
@@ -101,17 +114,6 @@ export default function TripSettings() {
     haptic.success();
     toast("Trip photo updated");
     await load();
-  };
-  // A painting of the destination, made by an image model on the server. It takes about half a minute and shows behind the trip header.
-  const paint = async () => {
-    if (paintBusy) return;
-    setError(null);
-    setPaintBusy(true);
-    const r = await paintTrip(id);
-    setPaintBusy(false);
-    if (!r.ok) { haptic.warn(); return setError(r.message); }
-    haptic.success();
-    toast("Painting added to the trip");
   };
   // Dates and currency are chosen in a sheet and kept in the draft with everything else; Save changes sends them.
   const dates = () => {
@@ -147,13 +149,13 @@ export default function TripSettings() {
             {error && <Alert variant="negative">{error}</Alert>}
 
             <View style={s.photoRow}>
-              <View style={s.photo}><TripCover uri={x.coverUrl} destination={x.name} ratio={1} /></View>
+              <View style={s.photo}><TripCover uri={x.coverUrl ?? auto} destination={x.name} ratio={1} /></View>
               <View style={s.photoText}>
                 <FieldLabel>Trip photo</FieldLabel>
+                {autoDirty && <Text maxFontSizeMultiplier={1.4} style={s.hint}>{`A photo of ${mainPlace.split(",")[0]} from Wikipedia, saved with your changes.`}</Text>}
                 {owner && <Button label={photoBusy ? "Uploading…" : x.coverUrl ? "Change photo" : "Choose photo"} type="secondary" size="small" onPress={changePhoto} />}
               </View>
             </View>
-            {owner && <Button label={paintBusy ? "Painting… this takes about half a minute" : `Paint ${x.destination}`} type="secondary" size="small" onPress={paint} />}
             <TextField label="Trip name" placeholder="Trip name" value={form.name} onChangeText={(v) => { setForm({ ...form, name: v }); setNameError(null); }}
               disabled={!editable} autoCapitalize="words" maxLength={80} status={nameError ? "error" : undefined} message={nameError ?? undefined} />
             <TextField label="Trip comment" placeholder="A note for the group" value={form.description} onChangeText={(v) => setForm({ ...form, description: v })}
@@ -192,9 +194,7 @@ export default function TripSettings() {
             </View>
 
             {editable ? (
-              <PlaceSearchField label="Location" placeholder="Search a city or place" value={form.destination} autoCapitalize="words"
-                onChangeText={(v) => setForm({ ...form, destination: v })}
-                onPick={(p) => setForm({ ...form, destination: p.subtitle ? `${p.title}, ${p.subtitle.split(", ").pop()}` : p.title })} />
+              <PlacesField places={[form.destination, ...form.more].filter((v) => v.trim())} onChange={(list, typed) => setForm((f) => (f ? { ...f, destination: list[0] ?? typed, more: list.slice(1) } : f))} />
             ) : (
               <TextField label="Location" value={form.destination} onChangeText={() => {}} disabled />
             )}

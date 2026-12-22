@@ -12,7 +12,7 @@ import { ListItem } from "./ListItem";
 export const useAddMenu = create<{ open: boolean; set: (o: boolean) => void }>((set) => ({ open: false, set: (open) => set({ open }) }));
 
 // Import plans needs its server side live (function, migration 0057, OpenRouter and YouTube keys). Set to false to hide the row.
-const SHOW_IMPORT = true;
+const SHOW_IMPORT = false;
 
 export type AddChoice = "item" | "places" | "import" | "guest" | "expense";
 

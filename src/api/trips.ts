@@ -123,14 +123,14 @@ async function storeCover(tripId: string, bytes: ArrayBuffer, mime: string): Pro
   return { ok: false, message: isOffline(error.message) ? OFFLINE : error.code === "42501" ? "Only the trip owner can change the cover." : "Couldn't set the cover. Try again." };
 }
 
-export type TripSettings = { id: string; version: number; coverUrl: string | null; name: string; destination: string; description: string; cardColor: number; start: string; end: string; currency: string; status: "draft" | "published" | "completed" | "archived"; hasMoney: boolean; isOwner: boolean; currencies: { code: string; name: string }[] };
+export type TripSettings = { id: string; version: number; coverUrl: string | null; name: string; destination: string; description: string; moreDestinations: string[]; cardColor: number; start: string; end: string; currency: string; status: "draft" | "published" | "completed" | "archived"; hasMoney: boolean; isOwner: boolean; currencies: { code: string; name: string }[] };
 export type SettingsResult = { ok: true; settings: TripSettings } | { ok: false; message: string };
 
 // What Trip settings needs: the dates, the currency (and whether it can still change), and whether I own the trip.
 export async function loadTripSettings(tripId: string): Promise<SettingsResult> {
   try {
     const [trip, exp, sett, members, session, cur] = await Promise.all([
-      supabase.from("trips").select("id, version, name, destination_name, description, card_color, start_date, end_date, primary_currency, status, cover_url").eq("id", tripId).single(),
+      supabase.from("trips").select("id, version, name, destination_name, more_destinations, description, card_color, start_date, end_date, primary_currency, status, cover_url").eq("id", tripId).single(),
       supabase.from("expenses").select("id", { count: "exact", head: true }).eq("trip_id", tripId).is("deleted_at", null),
       supabase.from("settlements").select("id", { count: "exact", head: true }).eq("trip_id", tripId),
       supabase.from("trip_members").select("user_id, role").eq("trip_id", tripId),
@@ -142,7 +142,7 @@ export async function loadTripSettings(tripId: string): Promise<SettingsResult> 
     const me = (members.data ?? []).find((m) => m.user_id === session.data.session?.user.id);
     const covers = await signCovers([trip.data.cover_url]);
     return { ok: true, settings: {
-      id: trip.data.id, version: trip.data.version, coverUrl: trip.data.cover_url ? covers.get(trip.data.cover_url) ?? null : null, name: trip.data.name, destination: trip.data.destination_name, description: trip.data.description ?? "", cardColor: trip.data.card_color,
+      id: trip.data.id, version: trip.data.version, coverUrl: trip.data.cover_url ? covers.get(trip.data.cover_url) ?? null : null, name: trip.data.name, destination: trip.data.destination_name, moreDestinations: (trip.data.more_destinations as string[] | null) ?? [], description: trip.data.description ?? "", cardColor: trip.data.card_color,
       start: trip.data.start_date, end: trip.data.end_date, currency: String(trip.data.primary_currency).trim(), status: trip.data.status,
       hasMoney: (exp.count ?? 0) > 0 || (sett.count ?? 0) > 0, isOwner: me?.role === "owner", currencies: (cur.data ?? []) as { code: string; name: string }[],
     } };
@@ -186,9 +186,9 @@ export async function deleteTrip(tripId: string): Promise<CompleteResult> {
 }
 
 // Rename the trip, change where it is going and its comment. The version is the one that was read, so someone else's edit is refused, not overwritten.
-export async function updateTripDetails(tripId: string, version: number, d: { name: string; destination: string; description: string }): Promise<CompleteResult> {
+export async function updateTripDetails(tripId: string, version: number, d: { name: string; destination: string; description: string; more?: string[] }): Promise<CompleteResult> {
   try {
-    const { error } = await supabase.rpc("update_trip_details", { p_trip: tripId, p_version: version, p_name: d.name, p_destination: d.destination, p_description: d.description });
+    const { error } = await supabase.rpc("update_trip_details", { p_trip: tripId, p_version: version, p_name: d.name, p_destination: d.destination, p_description: d.description, p_more_destinations: d.more ?? null });
     if (!error) return { ok: true };
     if (isOffline(error.message)) return { ok: false, message: OFFLINE };
     if (error.message === "stale_version") return { ok: false, message: "Someone else changed this trip. Go back and open it again to see their changes." };

@@ -8,13 +8,15 @@ const mockDetails = jest.fn();
 const mockColor = jest.fn();
 const mockUpload = jest.fn();
 const mockPick = jest.fn();
+const mockPhoto = jest.fn();
+const mockUploadUrl = jest.fn();
+jest.mock("../api/placePhoto", () => ({ findPlacePhoto: (...a: unknown[]) => mockPhoto(...a) }));
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock("../api/trips", () => ({
   loadTripSettings: (...a: unknown[]) => mockLoad(...a), updateTripDates: (...a: unknown[]) => mockDates(...a), setTripCurrency: (...a: unknown[]) => mockCurrency(...a),
-  updateTripDetails: (...a: unknown[]) => mockDetails(...a), setTripCardColor: (...a: unknown[]) => mockColor(...a), uploadCover: (...a: unknown[]) => mockUpload(...a),
+  updateTripDetails: (...a: unknown[]) => mockDetails(...a), setTripCardColor: (...a: unknown[]) => mockColor(...a), uploadCover: (...a: unknown[]) => mockUpload(...a), uploadCoverFromUrl: (...a: unknown[]) => mockUploadUrl(...a),
 }));
-jest.mock("../api/paintings", () => ({ paintTrip: jest.fn() }));
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: (...a: unknown[]) => mockPick(...a) }));
 jest.mock("../hooks/usePlaceSearch", () => ({ usePlaceSearch: () => ({ places: [], busy: false, error: null }) }));
 jest.mock("expo-router", () => ({
@@ -23,16 +25,16 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 
-const settings = (o: object = {}) => ({ ok: true, settings: { id: "t1", version: 3, name: "Goa trip", destination: "Goa, India", description: "Fun travel", cardColor: null,
+const settings = (o: object = {}) => ({ ok: true, settings: { id: "t1", version: 3, name: "Goa trip", destination: "Goa, India", moreDestinations: [] as string[], description: "Fun travel", cardColor: null,
   start: "2026-12-01", end: "2026-12-05", currency: "INR", status: "published", hasMoney: false, isOwner: true,
   currencies: [{ code: "INR", name: "Indian rupee" }, { code: "USD", name: "US dollar" }], ...o } });
-beforeEach(() => { jest.clearAllMocks(); mockLoad.mockResolvedValue(settings()); });
+beforeEach(() => { jest.clearAllMocks(); mockLoad.mockResolvedValue(settings()); mockPhoto.mockResolvedValue(null); });
 
 test("Trip details shows the trip's name and comment, its dates and currency, and the location, with no End trip or Delete trip", async () => {
   await render(<TripSettings />);
   expect(await screen.findByDisplayValue("Goa trip")).toBeTruthy();
   expect(screen.getByDisplayValue("Fun travel")).toBeTruthy();
-  expect(screen.getByDisplayValue("Goa, India")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Remove Goa, India, main destination" })).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Trip dates, 1 Dec to 5 Dec/ })).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Trip currency, INR/ })).toBeTruthy();
   expect(screen.queryByText("End trip")).toBeNull();
@@ -46,7 +48,7 @@ test("Save changes is off until something changes, then saves the new text once 
   expect(save.props.accessibilityState).toMatchObject({ disabled: true });
   await fireEvent.changeText(screen.getByDisplayValue("Goa trip"), "Goa gang");
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
-  await waitFor(() => expect(mockDetails).toHaveBeenCalledWith("t1", 3, { name: "Goa gang", destination: "Goa, India", description: "Fun travel" }));
+  await waitFor(() => expect(mockDetails).toHaveBeenCalledWith("t1", 3, { name: "Goa gang", destination: "Goa, India", description: "Fun travel", more: [] }));
   expect(mockDetails).toHaveBeenCalledTimes(1);
   expect(mockColor).not.toHaveBeenCalled();
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(2));
@@ -184,4 +186,32 @@ test("US-04 for a trip that has not started, the Modify dates calendar shows onl
   } finally {
     jest.useRealTimers();
   }
+});
+
+test("US-01 a trip with no photo is offered one of its place and saves it with the other changes; a trip that has a photo keeps it", async () => {
+  mockPhoto.mockResolvedValue("https://img/goa.jpg");
+  mockUploadUrl.mockResolvedValue({ ok: true });
+  await render(<TripSettings />);
+  expect(await screen.findByText(/A photo of Goa from Wikipedia/)).toBeTruthy();
+  expect(mockPhoto).toHaveBeenCalledWith("Goa, India", expect.anything());
+  await fireEvent.press(await screen.findByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(mockUploadUrl).toHaveBeenCalledWith("t1", "https://img/goa.jpg"));
+});
+
+test("US-01 a trip that already has a photo is never offered another", async () => {
+  mockLoad.mockResolvedValue(settings({ coverUrl: "https://example.com/c.jpg" }));
+  mockPhoto.mockResolvedValue("https://img/goa.jpg");
+  await render(<TripSettings />);
+  await screen.findByRole("button", { name: "Change photo" });
+  expect(mockPhoto).not.toHaveBeenCalled();
+  expect(screen.queryByText(/from Wikipedia/)).toBeNull();
+});
+
+test("US-01 the trip's other places show as chips, and removing one saves the shorter list", async () => {
+  mockLoad.mockResolvedValue(settings({ moreDestinations: ["Gokarna", "Yana, India"] }));
+  mockDetails.mockResolvedValue({ ok: true });
+  await render(<TripSettings />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Remove Gokarna" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+  await waitFor(() => expect(mockDetails).toHaveBeenCalledWith("t1", 3, { name: "Goa trip", destination: "Goa, India", description: "Fun travel", more: ["Yana, India"] }));
 });
