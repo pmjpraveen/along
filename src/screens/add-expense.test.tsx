@@ -148,7 +148,7 @@ test("5.1 custom amounts show what is left live and save with the custom method 
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Custom amounts" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
   await fireEvent.changeText(screen.getByLabelText("Amount for You"), "700");
@@ -169,7 +169,7 @@ test("5.1 custom amounts show what is left live and save with the custom method 
 test("5.1 going over the total is called out and blocked", async () => {
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Custom amounts" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
   await fireEvent.changeText(screen.getByLabelText("Amount for You"), "800");
@@ -182,7 +182,7 @@ test("5.1 going over the total is called out and blocked", async () => {
 test("5.1 switching to custom starts from the current equal split so the user only adjusts", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Custom amounts" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   expect(screen.getByLabelText("Amount for You").props.value).toBe("300.00");
   expect(screen.queryByText(/Fully assigned/)).toBeNull();
@@ -192,7 +192,7 @@ test("5.2 percentages that total 100% save each calculated share and the basis p
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1001", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Percent" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
   await fireEvent.changeText(screen.getByLabelText("Percent for You"), "60");
@@ -209,7 +209,7 @@ test("5.2 percentages that total 100% save each calculated share and the basis p
 test("5.2 percentages under or over 100% are called out and blocked", async () => {
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Percent" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
   await fireEvent.changeText(screen.getByLabelText("Percent for You"), "60");
@@ -224,7 +224,7 @@ test("5.2 percentages under or over 100% are called out and blocked", async () =
 test("5.2 switching to percent starts from an equal percentage split", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Percent" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   expect(screen.getByLabelText("Percent for You").props.value).toBe("33.34");
   expect(screen.getByLabelText("Percent for Ben").props.value).toBe("33.33");
@@ -235,7 +235,7 @@ test("5.3 shares calculate proportional amounts live and save with the shares as
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Shares" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
   await fireEvent.changeText(screen.getByLabelText("Shares for You"), "3");
@@ -255,7 +255,7 @@ test("5.3 switching to shares starts everyone at one share, and a person set to 
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Shares" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   expect(screen.getByLabelText("Shares for You").props.value).toBe("1");
   await fireEvent.changeText(screen.getByLabelText("Shares for Ben"), "0");
@@ -269,7 +269,7 @@ test("5.3 switching to shares starts everyone at one share, and a person set to 
 test("5.3 nobody with a share blocks the save with a specific message", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("radio", { name: "Shares" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   for (const n of ["You", "Ben"]) await fireEvent.changeText(screen.getByLabelText(`Shares for ${n}`), "0");
   await fireEvent.changeText(screen.getByLabelText("Shares for Rahul"), "0");

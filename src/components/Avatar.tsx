@@ -19,18 +19,19 @@ type Props = {
   selected?: boolean;               // 2px Forest Ink ring and a green check badge
   badge?: string;                   // a small green badge at the bottom right
   notification?: boolean;           // a red dot at the top right
+  tint?: string;                    // a background for the initials, instead of light grey
 };
 
 // The design system's avatar (Figma "avatar"): a circle with initials on light grey (#444444, medium weight), a
 // photo, or an icon. Seven sizes, 16 to 72. Guests keep the same size and spacing as everyone, with a dashed ring.
-export function Avatar({ name = "", uri, size = 40, icon, guest = false, selected = false, badge, notification = false }: Props) {
+export function Avatar({ name = "", uri, size = 40, icon, guest = false, selected = false, badge, notification = false, tint }: Props) {
   const label = [name, guest ? "guest" : null, selected ? "selected" : null, notification ? "has a notification" : null].filter(Boolean).join(", ");
   const dot = Math.max(8, Math.round(size * 0.22));
   const chip = Math.max(14, Math.round(size * 0.4));
   return (
     <View accessible={!!name} accessibilityRole={name ? "image" : undefined} accessibilityLabel={label || undefined} style={{ width: size, height: size }}>
       <View style={[s.circle, { width: size, height: size },
-        icon ? s.iconCircle : null, guest && s.guest, selected && s.selected]}>
+        icon ? s.iconCircle : null, guest && s.guest, selected && s.selected, tint && !uri ? { backgroundColor: tint } : null]}>
         {uri ? <Image testID="avatar-photo" accessibilityIgnoresInvertColors source={cachedSource(uri)} cachePolicy="disk" style={{ width: size, height: size }} />
           : icon ? icon
           : size >= 24 ? <Text maxFontSizeMultiplier={1.2} style={[s.initials, { fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>{initialsOf(name)}</Text> : null}
@@ -50,7 +51,7 @@ export function Avatar({ name = "", uri, size = 40, icon, guest = false, selecte
   );
 }
 
-type Person = { name: string; uri?: string | null; guest?: boolean };
+type Person = { name: string; uri?: string | null; guest?: boolean; tint?: string };
 
 // Overlapping avatars, then a "+N" circle for the rest ("text with numbers" in the design system). With `onPress` the whole group is a button
 // (it opens the people list); the touch area is at least 44pt tall.
@@ -62,7 +63,7 @@ export function AvatarGroup({ people, size = 40, max = 3, onPress, onPhoto, dark
     <>
       {shown.map((p, i) => (
         <View key={`${p.name}-${i}`} style={[s.ring, onPhoto && s.bare, { borderRadius: size, borderCurve: "continuous", marginLeft: i === 0 ? 0 : -Math.round(size * 0.2) }]}>
-          <Avatar name={p.name} uri={p.uri} guest={p.guest} size={size} />
+          <Avatar name={p.name} uri={p.uri} guest={p.guest} tint={p.tint} size={size} />
         </View>
       ))}
       {more > 0 && (

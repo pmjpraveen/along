@@ -37,13 +37,23 @@ export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
   forestInk: core.forestGreen,
   brandBlack: "#222222", scrim: "rgba(0,0,0,0.25)", glass: "rgba(34,34,34,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
-   dateFill: "#444444", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", iconInk: "#444444", buttonGrey: "#f2f2f2", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
+   dateFill: "#222222", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f2f2f2", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: secondary.darkGold, updateGold: "#ffcc3d", alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
   // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.
   neutralSolid: "#ecefeb",
   // Not in the Figma palette.
   signalBlue: "#0b4c72",
+} as const;
+
+// One colour per person in the split bar. The legend under the bar names each, so colour is never the only cue.
+export const splitColors = ["#b78cff", "#ffcc3d", "#a47f8a", "#5aa9e6", "#52b788", "#ff8a65"] as const;
+
+// One colour per expense category: a strong one for the icon tile and the bar, and a pale one for the row. Each is named in the legend and the row, so colour is never the only cue.
+export const categoryColors = {
+  food: { solid: "#ff8a65", pale: "#fff0ea" }, stay: { solid: "#ffcc3d", pale: "#fff6d6" }, transport: { solid: "#5aa9e6", pale: "#eaf4fd" },
+  activities: { solid: "#52b788", pale: "#e8f6ee" }, shopping: { solid: "#b78cff", pale: "#f1eafe" }, tickets: { solid: "#f48fb1", pale: "#fdeaf1" },
+  groceries: { solid: "#9ccc65", pale: "#f0f7e6" }, fuel: { solid: "#a47f8a", pale: "#f3ecee" }, other: { solid: "#9aa0a6", pale: "#f2f3f4" },
 } as const;
 
 // Badge tints (Figma "badges"): each status colour at low strength behind its label.

@@ -6,11 +6,11 @@ const ICON = { food: Utensils, stay: BedDouble, transport: Car, activities: Comp
 
 // The grey circle at the start of an expense row, with an icon for its category (a plain receipt when it has none).
 // `onGrey` draws it as a white circle, for use on a grey card where the usual grey one would vanish.
-export function CategoryIcon({ category, size = 40, onGrey }: { category?: string; size?: number; onGrey?: boolean }) {
+export function CategoryIcon({ category, size = 40, onGrey, fill }: { category?: string; size?: number; onGrey?: boolean; fill?: string }) {
   const Icon = ICON[(category as keyof typeof ICON) ?? "other"] ?? Receipt;
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.circle, onGrey && s.white, { width: size, height: size }]}>
-      <Icon size={Math.round(size * 0.5)} color={color.iconInk} strokeWidth={1.75} />
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.circle, onGrey && s.white, fill ? { backgroundColor: fill } : null, { width: size, height: size }]}>
+      <Icon size={Math.round(size * 0.5)} color={fill ? color.obsidian : color.iconInk} strokeWidth={1.75} />
     </View>
   );
 }

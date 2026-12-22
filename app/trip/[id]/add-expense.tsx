@@ -1,10 +1,14 @@
 import { Alert } from "../../../src/components/Alert";
 import { Skeleton } from "../../../src/components/Skeleton";
 import { toast } from "../../../src/stores/toast";
+import { Avatar, AvatarGroup } from "../../../src/components/Avatar";
+import { SegmentedControl } from "../../../src/components/SegmentedControl";
+import { Perforation, Ticket } from "../../../src/components/Ticket";
+import { SplitSummary } from "../../../src/components/SplitSummary";
 import { Chip } from "../../../src/components/Chip";
 import { haptic } from "../../../src/haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronRight, X } from "../../../src/icons";
+import { ChevronDown, Plus, X } from "../../../src/icons";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -26,11 +30,11 @@ import { short, toIso } from "../../../src/domain/trip";
 import { expenseDayChoices } from "../../../src/domain/expenseDays";
 import { BottomSheet } from "../../../src/components/BottomSheet";
 import { Calendar } from "../../../src/components/Calendar";
-import { color, font, radius, space, type } from "../../../src/theme/tokens";
+import { color, font, radius, space, splitColors, type } from "../../../src/theme/tokens";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
 const METHODS: { key: Method; label: string }[] = [
-  { key: "equal", label: "Equally" }, { key: "custom", label: "Custom amounts" }, { key: "percentage", label: "Percent" }, { key: "shares", label: "Shares" },
+  { key: "equal", label: "Equally" }, { key: "custom", label: "Amounts" }, { key: "percentage", label: "Percent" }, { key: "shares", label: "Shares" },
 ];
 
 // Add and edit share this screen: with an expenseId it loads that expense, and Save sends the version it opened.
@@ -154,6 +158,17 @@ export default function AddExpense() {
   const me = form?.members.find((m) => m.isMe);
   const payer = form?.members.find((m) => m.id === payerId);
   const symbol = form ? formatMinor(0, form.currency.exponent, form.currency.code).replace(/[\d.,]/g, "") : "";
+  const splitPeople = form ? form.members.filter((m) => splitWith?.includes(m.id)) : [];
+  const cPeople = splitPeople.map((m, i) => ({ id: m.id, name: m.isMe ? "You" : m.name, uri: m.uri, guest: m.guest, tint: splitColors[i % splitColors.length] }));
+  // What each person takes, for the bar in the summary card, in the unit of the chosen method.
+  const weights: Record<string, number> = method === "equal" ? Object.fromEntries((shares ?? []).map((x) => [x.memberId, x.owedMinor]))
+    : method === "custom" ? enteredMinor : method === "percentage" ? enteredBp : enteredShares;
+  const money = (minor: number) => (form ? formatMinor(minor, form.currency.exponent, form.currency.code) : "");
+  const summary = !form ? null
+    : method === "equal" ? (shares ? { label: "Each person pays", value: shareSummary(shares, form.currency.exponent, form.currency.code), total: liveMinor ?? 0 } : null)
+    : method === "custom" ? (liveMinor ? { label: (customLeft ?? 0) < 0 ? "Over by" : "Left to assign", value: money(Math.abs(customLeft ?? 0)), total: liveMinor } : null)
+    : method === "percentage" ? { label: bpTotal > 10000 ? "Over by" : "Left to assign", value: `${formatPercent(Math.abs(10000 - bpTotal))}%`, total: 10000 }
+    : { label: "Total shares", value: `${shareTotal} ${shareTotal === 1 ? "share" : "shares"}`, total: shareTotal };
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
@@ -170,78 +185,101 @@ export default function AddExpense() {
           <Skeleton label="Loading" variant="fields" />
         ) : (
           <>
-            <View style={s.field}>
-              <FieldLabel>Amount</FieldLabel>
-              <AmountInput label="Amount" value={amount} onChange={setAmount} exponent={form.currency.exponent} symbol={symbol} invalid={!!errors.amount} />
+            <Ticket>
+            <View style={s.hero}>
+              <TextInput accessibilityLabel="Title" placeholder="What was it for?" placeholderTextColor={color.slate} value={title} onChangeText={setTitle} autoCapitalize="sentences"
+                maxFontSizeMultiplier={1.3} style={s.heroTitle} />
+              {errors.title && <FieldMessage status="error">{errors.title}</FieldMessage>}
+              <Text maxFontSizeMultiplier={1.3} style={s.heroLabel}>Total</Text>
+              <AmountInput hero label="Amount" value={amount} onChange={setAmount} exponent={form.currency.exponent} symbol={symbol} invalid={!!errors.amount} />
               {errors.amount && <FieldMessage status="error">{errors.amount}</FieldMessage>}
             </View>
-            <View style={s.field}>
-              <TextField label="What was it for?" accessibilityLabel="Title" placeholder="Lunch" value={title} onChangeText={setTitle}
-                autoCapitalize="sentences" status={errors.title ? "error" : undefined} message={errors.title} />
-            </View>
             {form.trip && (
-              <View style={s.field}>
-                <FieldLabel>Day</FieldLabel>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
-                  {expenseDayChoices(form.trip.start, form.trip.end, date).map((c) => (
-                    <Chip key={c.date} role="tab" label={c.dayNumber ? `${short(c.date)} - Day ${c.dayNumber}` : short(c.date)} accessibilityLabel={c.dayNumber ? `Day ${c.dayNumber}, ${short(c.date)}` : short(c.date)}
-                      selected={c.date === date} onPress={() => setDate(c.date)} />
-                  ))}
-                  <Chip role="tab" label="Other date" selected={false} onPress={() => setPickingDate(true)} />
-                </ScrollView>
-              </View>
-            )}
-            <View style={s.field}>
-              {pickingPayer ? (
-                <>
-                  <FieldLabel>Paid by</FieldLabel>
-                  <PayerPicker members={form.members} selected={payerId ?? ""} onChange={(id) => { setPayerId(id); setPickingPayer(false); }} />
-                </>
-              ) : (
-                <PickRow label="Paid by" value={payer?.isMe || !payer ? "You" : payer.name} spoken={`${payer?.isMe || !payer ? "You" : payer.name} paid. Change who paid`} onPress={() => setPickingPayer(true)} />
-              )}
-            </View>
-            <View style={s.field}>
-              <FieldLabel>Split</FieldLabel>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="radiogroup" accessibilityLabel="Split method">
-                {METHODS.map((m) => (
-                  <Chip key={m.key} role="radio" label={m.label} selected={method === m.key} onPress={() => switchMethod(m.key)} />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
+                {expenseDayChoices(form.trip.start, form.trip.end, date).map((c) => (
+                  <Chip key={c.date} role="tab" label={c.dayNumber ? `${short(c.date)} - Day ${c.dayNumber}` : short(c.date)} accessibilityLabel={c.dayNumber ? `Day ${c.dayNumber}, ${short(c.date)}` : short(c.date)}
+                    selected={c.date === date} onPress={() => setDate(c.date)} fill={color.creamLift} />
                 ))}
+                <Chip role="tab" label="Other date" selected={false} onPress={() => setPickingDate(true)} fill={color.creamLift} />
               </ScrollView>
-              {pickingSplit ? (
+            )}
+            {pickingPayer ? (
+              <View style={s.field}>
+                <FieldLabel>Paid by</FieldLabel>
+                <PayerPicker members={form.members} selected={payerId ?? ""} onChange={(id) => { setPayerId(id); setPickingPayer(false); }} />
+              </View>
+            ) : (
+              <Pressable accessibilityRole="button" accessibilityLabel={`${payer?.isMe || !payer ? "You" : payer.name} paid. Change who paid`} onPress={() => setPickingPayer(true)} style={s.paidBy}>
+                <Avatar name={payer?.name ?? ""} uri={payer?.uri} guest={payer?.guest} tint={splitColors[Math.max(splitPeople.findIndex((m) => m.id === payerId), 0) % splitColors.length]} size={32} />
+                <Text maxFontSizeMultiplier={1.3} style={s.paidText}>Paid by {payer?.isMe || !payer ? "you" : payer.name}</Text>
+                <ChevronDown size={18} color={color.iconInk} strokeWidth={2} />
+              </Pressable>
+            )}
+
+            <Perforation />
+            <View style={s.withSection}>
+              <View style={s.withHead}>
+                <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.cardTitle}>Split with</Text>
+                <Text maxFontSizeMultiplier={1.3} style={s.count}>{splitPeople.length} {splitPeople.length === 1 ? "person" : "people"}</Text>
+              </View>
+              <View style={s.stack}>
+                <View style={s.stackPill}>
+                  <AvatarGroup people={splitPeople.map((m, i) => ({ name: m.name, uri: m.uri, guest: m.guest, tint: splitColors[i % splitColors.length] }))} size={48} max={5} />
+                </View>
+                <Pressable accessibilityRole="button" accessibilityLabel={`${splitWith && splitWith.length !== form.members.length ? `${splitWith.length} of ${form.members.length} people` : "Everyone"}. Change who's in`}
+                  onPress={() => setPickingSplit((o) => !o)} hitSlop={space.s4} style={s.plus}>
+                  <Plus size={22} color={color.obsidian} strokeWidth={2} />
+                </Pressable>
+              </View>
+              {pickingSplit && (
                 <>
                   <ParticipantPicker selected={splitWith ?? []} onChange={setSplitWith} amounts={method === "equal" ? amounts : undefined}
                     members={form.members.map((m) => ({ id: m.id, display_name: m.isMe ? `${m.name} (you)` : m.name, membership_type: m.guest ? "guest" : "registered", avatarUrl: m.uri }))} />
+                  <TextButton label="Done" onPress={() => setPickingSplit(false)} />
                 </>
-              ) : (
-                <PickRow label="Split with" value={!splitWith || splitWith.length === form.members.length ? "Everyone" : `${splitWith.length} of ${form.members.length} people`}
-                  spoken={`${!splitWith || splitWith.length === form.members.length ? "Everyone" : `${splitWith.length} of ${form.members.length} people`}. Change who's in`} onPress={() => setPickingSplit(true)} />
               )}
-              {method === "custom" && form && (
-                <Animated.View key="custom" entering={fade()}>
-                <CustomAmounts people={form.members.filter((m) => splitWith?.includes(m.id)).map((m) => ({ id: m.id, name: m.isMe ? "You" : m.name }))}
-                  values={customText} onChange={(id, t) => setCustomText({ ...customText, [id]: t })}
-                  exponent={form.currency.exponent} symbol={symbol} remaining={customStatus} ok={customLeft === 0} />
-                </Animated.View>
-              )}
-              {method === "percentage" && form && (
-                <Animated.View key="percentage" entering={fade()}>
-                <CustomAmounts noun="Percent" people={form.members.filter((m) => splitWith?.includes(m.id)).map((m) => ({ id: m.id, name: m.isMe ? "You" : m.name }))}
-                  values={percentText} onChange={(id, t) => setPercentText({ ...percentText, [id]: t })}
-                  exponent={2} symbol="%" remaining={percentStatus} ok={percentStatus === "Totals 100%"} />
-                </Animated.View>
-              )}
-              {method === "shares" && form && (
-                <Animated.View key="shares" entering={fade()}>
-                <CustomAmounts noun="Shares" people={form.members.filter((m) => splitWith?.includes(m.id)).map((m) => ({ id: m.id, name: m.isMe ? "You" : m.name }))}
-                  values={sharesText} onChange={(id, t) => setSharesText({ ...sharesText, [id]: t })} hints={shareAmounts}
-                  exponent={0} symbol="×" remaining={shareTotal > 0 ? `${shareTotal} ${shareTotal === 1 ? "share" : "shares"} in total` : null} ok={shareTotal > 0} />
-                </Animated.View>
-              )}
-              {method === "equal" && shares && form && <Text maxFontSizeMultiplier={1.4} style={s.hint}>{shareSummary(shares, form.currency.exponent, form.currency.code)}</Text>}
-              {/* Done closes the people list; it sits after the amounts, at the bottom of the split. */}
-              {pickingSplit && <TextButton label="Done" onPress={() => setPickingSplit(false)} />}
             </View>
+
+            <SegmentedControl fill={color.creamLift} accessibilityLabel="Split method" value={method} onChange={switchMethod} options={METHODS.map((m) => ({ value: m.key, label: m.label }))} />
+
+            {summary && <SplitSummary flat {...summary} parts={splitPeople.map((m) => ({ id: m.id, name: m.isMe ? "You" : m.name, weight: weights[m.id] ?? 0 }))} />}
+
+            {method === "equal" && !pickingSplit && shares && (
+              <View>
+                {splitPeople.map((m, i) => (
+                  <View key={m.id} style={s.person}>
+                    <Avatar name={m.name} uri={m.uri} guest={m.guest} tint={splitColors[i % splitColors.length]} size={40} />
+                    <View style={s.who}>
+                      <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.personName}>{m.isMe ? "You" : m.name}</Text>
+                      {m.id === payerId && <Text maxFontSizeMultiplier={1.4} style={s.sub}>Paid the bill</Text>}
+                    </View>
+                    <Text maxFontSizeMultiplier={1.3} style={s.amountText}>{amounts?.[m.id]}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {method === "custom" && (
+              <Animated.View key="custom" entering={fade()}>
+              <CustomAmounts people={cPeople}
+                values={customText} onChange={(id, t) => setCustomText({ ...customText, [id]: t })}
+                exponent={form.currency.exponent} symbol={symbol} remaining={customStatus} ok={customLeft === 0} />
+              </Animated.View>
+            )}
+            {method === "percentage" && (
+              <Animated.View key="percentage" entering={fade()}>
+              <CustomAmounts noun="Percent" people={cPeople}
+                values={percentText} onChange={(id, t) => setPercentText({ ...percentText, [id]: t })}
+                exponent={2} symbol="%" remaining={percentStatus} ok={percentStatus === "Totals 100%"} />
+              </Animated.View>
+            )}
+            {method === "shares" && (
+              <Animated.View key="shares" entering={fade()}>
+              <CustomAmounts noun="Shares" people={cPeople}
+                values={sharesText} onChange={(id, t) => setSharesText({ ...sharesText, [id]: t })} hints={shareAmounts}
+                exponent={0} symbol="×" remaining={shareTotal > 0 ? `${shareTotal} ${shareTotal === 1 ? "share" : "shares"} in total` : null} ok={shareTotal > 0} />
+              </Animated.View>
+            )}
+            </Ticket>
             {formError && <Alert variant="negative">{formError}</Alert>}
           </>
         )}
@@ -264,10 +302,24 @@ const s = StyleSheet.create({
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
   close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
+  hero: { alignItems: "center", gap: space.s4, paddingTop: space.s8 },
+  heroLabel: { ...type.fieldValue, color: color.charcoal },
+  heroTitle: { ...type.label, alignSelf: "stretch", minHeight: 44, textAlign: "center", fontSize: 18, color: color.obsidian },
+  paidBy: { flexDirection: "row", alignItems: "center", alignSelf: "center", gap: space.s8, minHeight: 48, paddingLeft: space.s8, paddingRight: space.s12, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.creamLift },
+  paidText: { ...type.label, color: color.obsidian },
+  withSection: { gap: space.s12 },
+  cardTitle: { ...type.label, fontSize: 17, color: color.obsidian },
+  withHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
+  count: { ...type.fieldMessage, color: color.charcoal },
+  stack: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: space.s8, padding: space.s4, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.creamLift },
+  stackPill: { paddingLeft: space.s4 },
+  plus: { width: 56, height: 56, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
+  person: { flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 64 },
+  who: { flex: 1, gap: 2 },
+  personName: { ...type.label, color: color.obsidian },
+  sub: { ...type.fieldMessage, color: color.charcoal },
+  amountText: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"] },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
-  pickWrap: { gap: space.s8 },
-  pick: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s8, paddingHorizontal: space.s16, paddingVertical: 12, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.inputBorder, backgroundColor: color.paper },
-  pickValue: { ...type.fieldValue, flex: 1, color: color.obsidian },
   field: { gap: space.s8 },
   label: { ...type.label, color: color.charcoal },
   hint: { ...type.body, color: color.slate },
@@ -276,16 +328,3 @@ const s = StyleSheet.create({
   chipScroll: { flexGrow: 0, marginBottom: space.s8 },
   chips: { gap: space.s8 },
 });
-
-// A choice that opens a picker, built like every other input: the label above, then a box with the value and a chevron.
-function PickRow({ label, value, spoken, onPress }: { label: string; value: string; spoken: string; onPress: () => void }) {
-  return (
-    <View style={s.pickWrap}>
-      <FieldLabel>{label}</FieldLabel>
-      <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={onPress} style={s.pick}>
-        <Text maxFontSizeMultiplier={1.4} style={s.pickValue}>{value}</Text>
-        <ChevronRight size={20} color={color.iconInk} strokeWidth={1.75} />
-      </Pressable>
-    </View>
-  );
-}

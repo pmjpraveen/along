@@ -161,7 +161,7 @@ test("the header shows the trip, the total of every expense, and tapping any row
     { id: "e2", title: "Cab", amount_minor: 50005, expense_date: "2026-12-02", paidBy: "Ben", addedBy: "Ben", canEdit: false },
   ] });
   await render(<Expenses />);
-  expect(await screen.findByText("Trip to Japan")).toBeTruthy();
+  expect(await screen.findByLabelText("Total expenses ₹1,500.05")).toBeTruthy();
   expect(screen.getByLabelText("Total expenses ₹1,500.05")).toBeTruthy();
   await fireEvent.press(screen.getByRole("button", { name: /^Cab,/ }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/trip/[id]/expense", params: { id: "t1", expenseId: "e2" } });

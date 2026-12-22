@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
 import { color, radius, space, type } from "../theme/tokens";
 import { AmountInput } from "./AmountInput";
+import { Avatar } from "./Avatar";
 
-type Person = { id: string; name: string };
+type Person = { id: string; name: string; uri?: string | null; guest?: boolean; tint?: string };
 type Props = {
   people: Person[]; values: Record<string, string>; onChange: (id: string, text: string) => void;
   exponent: number; symbol: string; remaining: string | null; ok: boolean; noun?: string; hints?: Record<string, string>;
@@ -16,6 +17,7 @@ export function CustomAmounts({ people, values, onChange, exponent, symbol, rema
     <View style={s.gap}>
       {people.map((p) => (
         <View key={p.id} style={s.row}>
+          <Avatar name={p.name} uri={p.uri} guest={p.guest} tint={p.tint} size={40} />
           <View style={s.who}>
             <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.name}>{p.name}</Text>
             {hints?.[p.id] && <Text maxFontSizeMultiplier={1.4} style={s.hint}>{hints[p.id]}</Text>}

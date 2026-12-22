@@ -67,7 +67,7 @@ export function Calendar({ value, onSelect, min, max }: Props) {
 type RangeProps = { value: Range; onChange: (r: Range) => void; min?: string; months?: number; today?: string };
 
 // The same calendar as a date range picker: months stacked one under another (the sheet scrolls), tap a first and a last day and
-// the days between are banded in dark grey (#444444) with white numbers and rounded ends. Days before `min` are dimmed and cannot be chosen.
+// the days between are banded in Brand Black (#222222) with white numbers and rounded ends. Days before `min` are dimmed and cannot be chosen.
 export function RangeCalendar({ value, onChange, min, months = 18, today = toIso(new Date()) }: RangeProps) {
   const list = rangeMonths(value, today, months);
   return (
