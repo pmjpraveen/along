@@ -15,7 +15,8 @@ type Props = {
   shine?: number;   // a glint sweeps across the button this many times when it appears (0 or unset: none)
 };
 
-// The app's button: five types x three sizes x active/disabled, all with 16px smooth corners.
+// The app's button: five types x three sizes x active/disabled, all pill-shaped. The primary one is the website's glossy black pill: a lit
+// top edge, a thin dark rim and a soft drop shadow, with a brighter fill on hover and a darker one on press.
 //   primary    #222222 fill, white label                 secondary / secondaryNeutral   #f2f2f2 fill, #222222 label
 //   destructive  white fill, red 1px border and label    tertiary                       no fill, underlined #222222 label
 // Disabled: fills fall back to the same #f2f2f2 grey with a Pebble label; tertiary goes to the faint border colour.
@@ -29,6 +30,7 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
     disabled && disabledBox[kind],
   ];
   const hugs = size !== "large";
+  const glossy = kind === "primary" && !disabled;   // the website's glossy black pill
   const labelStyle = [
     size === "small" ? type_.small : type_.large,
     { color: disabled ? (kind === "tertiary" ? color.borderNeutral : color.pebble) : kind === "destructive" ? color.alarmRed : kind === "primary" ? color.paper : color.brandBlack },
@@ -42,13 +44,19 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
       <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={accessibilityHint}
         accessibilityState={{ disabled, busy }} disabled={inactive} onPress={onPress} hitSlop={slop}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        style={({ pressed, hovered }) => [...box, shine > 0 && s.clip, !inactive && (pressed || hovered) && { backgroundColor: buttonState[stateKey(kind)][pressed ? "pressed" : "hover"] }]}>
+        style={({ pressed, hovered }) => [...box, glossy && s.gloss, glossy && { experimental_backgroundImage: GLOSS[pressed ? "pressed" : hovered ? "hover" : "rest"] }, !glossy && !inactive && (pressed || hovered) && { backgroundColor: buttonState[stateKey(kind)][pressed ? "pressed" : "hover"] }]}>
         {busy ? <ActivityIndicator color={kind === "primary" ? color.paper : color.brandBlack} /> : icon ? <View style={s.withIcon}>{icon}<Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text></View> : <Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text>}
-        {shine > 0 && !inactive && <PassportShine sweeps={shine} restMs={motion.shine.buttonRestMs} sweepMs={motion.shine.buttonSweepMs} still={false} />}
+        {shine > 0 && !inactive && <View pointerEvents="none" style={s.clipFill}><PassportShine sweeps={shine} restMs={motion.shine.buttonRestMs} sweepMs={motion.shine.buttonSweepMs} still={false} /></View>}
       </Pressable>
     </View>
   );
 }
+
+const GLOSS = {
+  rest: "linear-gradient(#333333, #151515 55%, #0b0b0b)",
+  hover: "linear-gradient(#454545, #272727 55%, #1c1c1c)",
+  pressed: "linear-gradient(#222222, #0c0c0c 55%, #000000)",
+} as const;
 
 const stateKey = (k: ButtonType) => (k === "secondaryNeutral" ? "secondary" : k);
 
@@ -61,10 +69,11 @@ export const TextButton = (p: Simple) => <Button {...p} type="tertiary" size="me
 const type_ = { large: type.buttonLarge, small: type.buttonSmall };
 
 const s = StyleSheet.create({
-  base: { alignItems: "center", justifyContent: "center", borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: "transparent" },
+  base: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: "transparent" },
+  gloss: { boxShadow: "inset 0 1px 1px rgba(255,255,255,0.28), inset 0 -2px 4px rgba(255,255,255,0.08), 0 0 0 2px #2c2c2c, 0 10px 20px -8px rgba(0,0,0,0.55)" },
   // Focus: a 2px ring 2px outside the button.
-  ring: { position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderRadius: radius.card + 4, borderCurve: "continuous", borderWidth: 2, borderColor: color.brandBlack },
-  clip: { overflow: "hidden" },
+  ring: { position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 2, borderColor: color.brandBlack },
+  clipFill: { ...StyleSheet.absoluteFill as object, overflow: "hidden", borderRadius: radius.pill },
   withIcon: { flexDirection: "row", alignItems: "center", gap: space.s8 },
   underline: { textDecorationLine: "underline" },
 });

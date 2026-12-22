@@ -3,12 +3,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { useToast } from "../stores/toast";
 import Itinerary from "../../app/trip/[id]/(tabs)/index";
 
+const mockCreate = jest.fn();
 const mockLoad = jest.fn();
 const mockMove = jest.fn();
 const mockDelete = jest.fn();
 const mockPush = jest.fn();
 const mockRestore = jest.fn();
-jest.mock("../api/itinerary", () => ({ loadItinerary: (...a: unknown[]) => mockLoad(...a), moveItem: (...a: unknown[]) => mockMove(...a), deleteItem: (...a: unknown[]) => mockDelete(...a), restoreItem: (...a: unknown[]) => mockRestore(...a) }));
+jest.mock("../api/itinerary", () => ({ createItem: (...a: unknown[]) => mockCreate(...a), loadItinerary: (...a: unknown[]) => mockLoad(...a), moveItem: (...a: unknown[]) => mockMove(...a), deleteItem: (...a: unknown[]) => mockDelete(...a), restoreItem: (...a: unknown[]) => mockRestore(...a) }));
 let mockRole: "owner" | "member" = "owner";
 jest.mock("../api/members", () => ({ listMembers: async () => ({ ok: true, members: [{ id: "m1", display_name: "Asha", membership_type: "registered", role: mockRole, isMe: true }] }) }));
 jest.mock("../api/invites", () => ({ createInviteLink: jest.fn() }));
@@ -19,6 +20,8 @@ jest.mock("../components/DateField", () => ({
     return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => onChange("2026-12-04")}><Text>{`pick ${min}..${max}`}</Text></Pressable>;
   },
 }));
+const mockNearby = jest.fn();
+jest.mock("../api/nearbyPlaces", () => ({ loadNearby: (...a: unknown[]) => mockNearby(...a) }));
 jest.mock("../api/placePhoto", () => ({ findPlacePhoto: jest.fn(async (place: string) => (place === "Murudeshwar Temple" ? "https://img.test/murudeshwar.jpg" : null)) }));
 jest.mock("expo-router", () => ({
   useGlobalSearchParams: () => ({ id: "t1" }), useLocalSearchParams: () => ({ id: "t1" }), useRouter: () => ({ push: mockPush, back: jest.fn(), canGoBack: () => true, replace: jest.fn() }),
@@ -222,4 +225,27 @@ test("US-02 tapping the people circles in the trip header opens the participants
   await render(<Itinerary />);
   await fireEvent.press(await screen.findByRole("button", { name: "1 person" }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/trip/[id]/guests", params: { id: "t1" } });
+});
+
+const spot = { id: "p1", kind: "see", title: "Om Beach", label: "See", summary: "A beach shaped like the Om sign.", photo: null, lat: 14.5, lng: 74.3, km: 5, url: "u", source: "s" };
+
+test("US-05 a trip with no plans shows the places to visit near its destination, and Add puts one on Day 1", async () => {
+  mockNearby.mockResolvedValue({ ok: true, places: [spot], guide: "Gokarna" });
+  mockCreate.mockResolvedValue({ ok: true });
+  mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [] });
+  await render(<Itinerary />);
+  expect(await screen.findByText("Places to visit near Goa")).toBeTruthy();
+  expect(await screen.findByText("Om Beach")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Add a plan" })).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Add to Day 1" }));
+  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ tripId: "t1", title: "Om Beach", day: "2026-12-01", location: expect.objectContaining({ place: { lat: 14.5, lng: 74.3, name: "Om Beach" } }) }));
+  expect(await screen.findByLabelText("Om Beach added")).toBeTruthy();
+});
+
+test("US-05 a trip that already has plans does not show the suggestions", async () => {
+  mockNearby.mockClear();
+  load({});
+  await render(<Itinerary />);
+  await screen.findByText("Lunch");
+  expect(mockNearby).not.toHaveBeenCalled();
 });

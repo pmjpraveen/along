@@ -9,10 +9,10 @@ const flat = (el: { props: { style?: unknown } }) => {
 };
 const labelOf = (name: string) => screen.getByText(name);
 
-test("primary is the black button with a white label, 16px corners, 56 tall and no border colour", async () => {
+test("primary is the black button with a white label, pill corners, 56 tall and no border colour", async () => {
   await render(<Button label="Save" onPress={jest.fn()} />);
   const st = flat(screen.getByRole("button", { name: "Save" }));
-  expect(st).toMatchObject({ backgroundColor: color.brandBlack, borderRadius: 16, minHeight: 56 });
+  expect(st).toMatchObject({ backgroundColor: color.brandBlack, borderRadius: 9999, minHeight: 56 });
   expect(st.borderColor).toBe("transparent");
   expect(flat(labelOf("Save"))).toMatchObject({ color: color.paper, fontSize: 16, lineHeight: 24 });
 });

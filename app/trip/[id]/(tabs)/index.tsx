@@ -2,7 +2,7 @@ import { useFocusEffect, useGlobalSearchParams, useRouter } from "expo-router";
 import { Skeleton } from "../../../../src/components/Skeleton";
 import { TripMenu } from "../../../../src/components/TripMenu";
 import { ChevronLeft, MoreHorizontal, Pencil, Trash2 } from "../../../../src/icons";
-import { useCallback, useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Image } from "expo-image";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
@@ -24,6 +24,7 @@ import { Badge } from "../../../../src/components/Badge";
 import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { DateField } from "../../../../src/components/DateField";
 import { ReorderList } from "../../../../src/components/ReorderList";
+import { SuggestedPlaces } from "../../../../src/components/SuggestedPlaces";
 import { PlanThumb } from "../../../../src/components/PlanThumb";
 import { DayMap } from "../../../../src/components/DayMap";
 import { groupByDay, Item, reorderDay as reorderItems, tripDays } from "../../../../src/domain/itinerary";
@@ -96,13 +97,16 @@ export default function Trip() {
   // The header appears once its colour, cover and people have all come back, so it does not pop in piece by piece.
   const [extras, setExtras] = useState({ look: false, people: false });
   const load = useCallback(async () => {
-    loadTripStatus(id).then((t) => { if (t.ok) { setCover(t.coverUrl); setPainting(t.paintingUrl); setBand(CARD_COLORS[t.cardColor] ?? null); } }).finally(() => setExtras((e) => ({ ...e, look: true })));
+    loadTripStatus(id).then((t) => { if (t.ok) { setDestination(t.destination); setCover(t.coverUrl); setPainting(t.paintingUrl); setBand(CARD_COLORS[t.cardColor] ?? null); } }).finally(() => setExtras((e) => ({ ...e, look: true })));
     listMembers(id).then((r) => { if (r.ok) setMembers(r.members); }).finally(() => setExtras((e) => ({ ...e, people: true })));
     setState(await loadItinerary(id));
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const pull = usePullToRefresh(load);
 
+  // A trip with no plans yet shows the places to visit near its destination; once it has been seen empty the list stays, so several can be added.
+  const [destination, setDestination] = useState("");
+  const [suggest, setSuggest] = useState(false);
   const [moving, setMoving] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
   const move = async (itemId: string, version: number, day: string) => {
@@ -138,6 +142,7 @@ export default function Trip() {
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   const ok = state?.ok ? state : null;
+  useEffect(() => { if (ok && ok.items.length === 0) setSuggest(true); }, [ok]);
   const grouped = useMemo(() => (ok ? groupByDay(ok.items) : []), [ok]);
   const days = useMemo(() => (ok ? tripDays(ok.trip.start_date, ok.trip.end_date, grouped.map((d) => d.date)) : []), [ok, grouped]);
   const dayItems = (d: string): Item[] => grouped.find((g) => g.date === d)?.items ?? [];
@@ -224,6 +229,7 @@ export default function Trip() {
             <PrimaryButton label="Add a plan" onPress={() => add(ok.trip.start_date)} />
           </View>
         )}
+        {suggest && ok && destination !== "" && <SuggestedPlaces tripId={id} destination={destination} day={ok.trip.start_date} dayLabel="Day 1" onAdded={load} />}
         {ok && ok.items.length > 0 && (
           <View style={s.days}>
             {moveError && <View style={s.pad}><Alert variant="negative">{moveError}</Alert></View>}
