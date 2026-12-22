@@ -166,7 +166,8 @@ test("every trip day has a heading with its date and weekday, with its plans und
   expect(screen.getByText("Day 3 : 3rd Dec, Thursday")).toBeTruthy();
   expect(screen.getByText("12:30 PM")).toBeTruthy();
   expect(screen.getByText("Sunset")).toBeTruthy();
-  expect(screen.getByText("Nothing planned for this day yet.")).toBeTruthy();
+  expect(screen.queryByText("Nothing planned for this day yet.")).toBeNull();
+  expect(screen.getAllByRole("button", { name: "Add a plan" })).toHaveLength(1);   // the empty Day 2 is just one button
 });
 
 test("the top has Back, the people on the trip and three dots that open the trip options: settings, share trip, end trip and delete trip for the owner", async () => {
@@ -236,7 +237,7 @@ test("US-05 a trip with no plans shows the places to visit near its destination,
   await render(<Itinerary />);
   expect(await screen.findByText("Places to visit near Goa")).toBeTruthy();
   expect(await screen.findByText("Om Beach")).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Add a plan" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Add a plan" })).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Add to Day 1" }));
   expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ tripId: "t1", title: "Om Beach", day: "2026-12-01", location: expect.objectContaining({ place: { lat: 14.5, lng: 74.3, name: "Om Beach" } }) }));
   expect(await screen.findByLabelText("Om Beach added")).toBeTruthy();
@@ -248,4 +249,11 @@ test("US-05 a trip that already has plans does not show the suggestions", async 
   await render(<Itinerary />);
   await screen.findByText("Lunch");
   expect(mockNearby).not.toHaveBeenCalled();
+});
+
+test("US-05 when there are no places to suggest, the empty trip keeps its Add a plan button", async () => {
+  mockNearby.mockResolvedValue({ ok: true, places: [], guide: null });
+  mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [] });
+  await render(<Itinerary />);
+  expect(await screen.findByRole("button", { name: "Add a plan" })).toBeTruthy();
 });

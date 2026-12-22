@@ -107,6 +107,7 @@ export default function Trip() {
   // A trip with no plans yet shows the places to visit near its destination; once it has been seen empty the list stays, so several can be added.
   const [destination, setDestination] = useState("");
   const [suggest, setSuggest] = useState(false);
+  const [listed, setListed] = useState<boolean | null>(null);   // null while the suggestions load, then whether there are any
   const [moving, setMoving] = useState<string | null>(null);
   const [moveError, setMoveError] = useState<string | null>(null);
   const move = async (itemId: string, version: number, day: string) => {
@@ -223,13 +224,13 @@ export default function Trip() {
           </View>
         ) : null}
         {state === null && <View style={s.pad}><Skeleton label="Loading plans" variant="planRows" /></View>}
-        {ok && ok.items.length === 0 && (
+        {ok && ok.items.length === 0 && (extras.look && destination === "" ? true : listed === false) && (
           <View style={[s.pad, s.gap]}>
             <Text maxFontSizeMultiplier={1.4} style={s.text}>No plans yet. Add the first thing your group will do.</Text>
             <PrimaryButton label="Add a plan" onPress={() => add(ok.trip.start_date)} />
           </View>
         )}
-        {suggest && ok && destination !== "" && <SuggestedPlaces tripId={id} destination={destination} day={ok.trip.start_date} dayLabel="Day 1" onAdded={load} />}
+        {suggest && ok && destination !== "" && <SuggestedPlaces tripId={id} destination={destination} day={ok.trip.start_date} dayLabel="Day 1" onAdded={load} onShown={setListed} />}
         {ok && ok.items.length > 0 && (
           <View style={s.days}>
             {moveError && <View style={s.pad}><Alert variant="negative">{moveError}</Alert></View>}
@@ -240,10 +241,7 @@ export default function Trip() {
                 <StickyDay key={d} title={`Day ${n + 1} : ${dayHeading(d)}`} scrollY={scrollY} pinY={navH} offset={sheetTop + radius.sheet}>
                   <View style={s.dayBody}>
                   {list.length === 0 ? (
-                    <View style={s.gap}>
-                      <Text maxFontSizeMultiplier={1.4} style={s.text}>Nothing planned for this day yet.</Text>
-                      <PrimaryButton label="Add a plan" onPress={() => add(d)} />
-                    </View>
+                    <PrimaryButton label="Add a plan" onPress={() => add(d)} />
                   ) : (
                     <>
                       {pins.length >= 2 && <View style={s.dayMap}><DayMap stops={pins} routeUrl={dayRouteUrl(list.map((i) => ({ place: placeOf(i), text: i.location_text })))} onTouching={holdPage} /></View>}
