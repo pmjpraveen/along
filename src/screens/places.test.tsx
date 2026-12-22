@@ -19,7 +19,7 @@ beforeEach(() => { jest.clearAllMocks(); mockCreate.mockResolvedValue({ ok: true
 test("US-04 a nearby place is added to the chosen day with its map position, and only once", async () => {
   await render(<Places />);
   expect(await screen.findByText("Mahabaleshwar Temple")).toBeTruthy();
-  await fireEvent.press(screen.getByRole("button", { name: "Day 2, 25 Dec" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Day 2, 25 Dec" }));
   const add = screen.getByRole("button", { name: "Add to 25 Dec" });
   await fireEvent.press(add);
   await fireEvent.press(add);
@@ -41,7 +41,7 @@ test("US-04 a trip with several places lets you look for places to visit near ea
   await render(<Places />);
   await screen.findByText("Mahabaleshwar Temple");
   expect(mockNearby).toHaveBeenLastCalledWith("Gokarna, India", "see");
-  await fireEvent.press(screen.getByRole("button", { name: "Places near Yana, India" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Places near Yana, India" }));
   await waitFor(() => expect(mockNearby).toHaveBeenLastCalledWith("Yana, India", "see"));
 });
 
@@ -50,7 +50,7 @@ test("US-04 the Restaurants tab asks for places to eat near the same place, and 
     ? { ok: true, places: [{ id: "8", kind: "eat", label: "Place to eat", source: "Wikivoyage", title: "Woodlands", summary: "Vegetarian thalis", photo: null, lat: 13.3, lng: 74.7, km: 0.4, url: "https://www.openstreetmap.org/node/8" }] }
     : sights()));
   await render(<Places />);
-  await fireEvent.press(await screen.findByRole("button", { name: "Restaurants" }));
+  await fireEvent.press(await screen.findByRole("tab", { name: "Restaurants" }));
   expect(await screen.findByText("Woodlands")).toBeTruthy();
   expect(mockNearby).toHaveBeenLastCalledWith("Gokarna, India", "eat");
   await fireEvent.press(screen.getByRole("button", { name: /^Add to/ }));

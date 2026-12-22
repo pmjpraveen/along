@@ -7,7 +7,7 @@ import type { Nearby } from "../domain/nearbyPlaces";
 import { haptic } from "../haptics";
 import { Check, Compass } from "../icons";
 import { toast } from "../stores/toast";
-import { color, radius, space, type, track } from "../theme/tokens";
+import { color, mix, radius, space, splitColors, type, track } from "../theme/tokens";
 import { Alert } from "./Alert";
 import { TextButton } from "./Buttons";
 import { Pressable } from "./Pressable";
@@ -52,46 +52,54 @@ export function SuggestedPlaces({ tripId, destination, day, dayLabel, onAdded, o
       <View style={s.list}>
         {error && <><Alert variant="negative">{error}</Alert><TextButton label="Try again" onPress={() => setReload((n) => n + 1)} /></>}
         {!error && places === null && <Skeleton label="Finding places to visit" variant="list" />}
-        {places?.map((p) => (
-          <View key={p.id} style={s.item}>
-            <View style={s.head}>
-              <Text maxFontSizeMultiplier={1.3} style={s.meta}>{p.km === null ? p.label : p.km < 1 ? "Under 1 km away" : `${p.km} km away`}</Text>
-              {added.has(p.id)
-                ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={16} color={color.obsidian} strokeWidth={3} /><Text maxFontSizeMultiplier={1.3} style={s.doneText}>Added</Text></View>
-                : <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${dayLabel}`} accessibilityHint={p.title} disabled={adding !== null} onPress={() => add(p)} hitSlop={space.s8} style={s.add}>
-                    <Text maxFontSizeMultiplier={1.3} style={s.addText}>{adding === p.id ? "Adding…" : `Add to ${dayLabel}`}</Text>
-                  </Pressable>}
-            </View>
-            <View style={s.card}>
-              {p.photo ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo }} contentFit="cover" style={s.photo} />
-                : <View style={[s.photo, s.noPhoto]}><Compass size={28} color={color.charcoal} strokeWidth={1.75} /></View>}
-              <View style={s.text}>
-                <Text maxFontSizeMultiplier={1.4} style={s.title}>{p.title}</Text>
-                {!!p.summary && <Text numberOfLines={4} maxFontSizeMultiplier={1.4} style={s.summary}>{p.summary}</Text>}
+        {places?.map((p, i) => {
+          const photo = !!p.photo;
+          const tint = mix(splitColors[i % splitColors.length], "#ffffff", 0.82);
+          return (
+            <View key={p.id} style={s.item}>
+              <View style={[s.hero, !photo && { backgroundColor: tint }]}>
+                {photo
+                  ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo as string }} contentFit="cover" style={s.fill} />
+                  : <View style={s.fill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Compass size={72} color={color.paper} strokeWidth={1.25} style={s.bigIcon} /></View>}
+                {photo && <View pointerEvents="none" style={s.shade} />}
+                <View style={s.chips}>
+                  <View style={s.glass}><Text maxFontSizeMultiplier={1.3} style={s.glassText}>{p.km === null ? p.label : p.km < 1 ? "Under 1 km away" : `${p.km} km away`}</Text></View>
+                  {added.has(p.id)
+                    ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={16} color={color.obsidian} strokeWidth={3} /><Text maxFontSizeMultiplier={1.3} style={s.doneText}>Added</Text></View>
+                    : <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${dayLabel}`} accessibilityHint={p.title} disabled={adding !== null} onPress={() => add(p)} hitSlop={space.s8} style={s.add}>
+                        <Text maxFontSizeMultiplier={1.3} style={s.addText}>{adding === p.id ? "Adding…" : `Add to ${dayLabel}`}</Text>
+                      </Pressable>}
+                </View>
+                <Text maxFontSizeMultiplier={1.4} style={[s.title, photo ? s.titleOnPhoto : s.titleOnTint]}>{p.title}</Text>
               </View>
+              {!!p.summary && <Text numberOfLines={3} maxFontSizeMultiplier={1.4} style={s.summary}>{p.summary}</Text>}
             </View>
-          </View>
-        ))}
+          );
+        })}
       </View>
     </View>
   );
 }
 
-// The same card as a plan in the itinerary: a grey card with a line on top, and the white card inside it.
+// Photo-led cards: the picture fills the top with the distance and the Add button laid over it, the name sits on the picture, and a short summary
+// follows. A place without a photo gets a tinted panel instead, so every card keeps the same shape.
 const s = StyleSheet.create({
   heading: { ...type.label, fontSize: 22, lineHeight: 28, letterSpacing: track(22), color: color.obsidian, paddingHorizontal: space.s20, paddingVertical: space.s12 },
-  list: { gap: space.s8, paddingHorizontal: space.s20 },
-  item: { borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.softGrey, padding: space.s4 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingRight: space.s8 },
-  meta: { ...type.fieldMessage, color: color.obsidian, paddingHorizontal: space.s12, paddingVertical: space.s8 },
-  add: { minHeight: 32, paddingHorizontal: space.s12, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
+  list: { gap: space.s16, paddingHorizontal: space.s20 },
+  item: { overflow: "hidden", borderRadius: radius.xLarge, borderCurve: "continuous", backgroundColor: color.paper, borderWidth: 1, borderColor: color.softGrey, boxShadow: "0 12px 24px -16px rgba(0,0,0,0.25)" },
+  hero: { height: 220, justifyContent: "space-between", padding: space.s12 },
+  fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  bigIcon: { opacity: 0.9 },
+  shade: { position: "absolute", left: 0, right: 0, bottom: 0, height: 130, experimental_backgroundImage: "linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.62))" },
+  chips: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s8 },
+  glass: { flexShrink: 1, minHeight: 32, paddingHorizontal: space.s12, borderRadius: radius.pill, backgroundColor: "rgba(0,0,0,0.42)", justifyContent: "center" },
+  glassText: { ...type.fieldMessage, color: color.paper },
+  add: { minHeight: 36, paddingHorizontal: space.s16, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
   addText: { ...type.buttonSmall, color: color.obsidian },
-  done: { flexDirection: "row", alignItems: "center", gap: space.s4, minHeight: 32, paddingHorizontal: space.s8 },
+  done: { flexDirection: "row", alignItems: "center", gap: space.s4, minHeight: 36, paddingHorizontal: space.s12, borderRadius: radius.pill, backgroundColor: color.paper },
   doneText: { ...type.buttonSmall, color: color.obsidian },
-  card: { flexDirection: "row", gap: space.s12, padding: space.s16, overflow: "hidden", borderRadius: radius.card + space.s4, borderCurve: "continuous", backgroundColor: color.paper },
-  photo: { width: 88, height: 88, borderRadius: radius.input, borderCurve: "continuous" },
-  noPhoto: { backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  text: { flex: 1, gap: space.s4 },
-  title: { ...type.label, fontSize: 17, letterSpacing: track(17), color: color.obsidian },
-  summary: { ...type.fieldMessage, color: color.charcoal },
+  title: { ...type.label, fontSize: 22, lineHeight: 28, letterSpacing: track(22) },
+  titleOnPhoto: { color: color.paper, textShadowColor: "rgba(0,0,0,0.35)", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 },
+  titleOnTint: { color: color.obsidian },
+  summary: { ...type.fieldMessage, color: color.charcoal, padding: space.s16 },
 });

@@ -7,6 +7,8 @@ import { loadNearby } from "../../../src/api/nearbyPlaces";
 import { loadTripStatus } from "../../../src/api/trips";
 import { Alert } from "../../../src/components/Alert";
 import { Button } from "../../../src/components/Buttons";
+import { Chip } from "../../../src/components/Chip";
+import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { Pressable } from "../../../src/components/Pressable";
 import { Skeleton } from "../../../src/components/Skeleton";
 import { tripDays } from "../../../src/domain/itinerary";
@@ -75,30 +77,23 @@ export default function Places() {
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{kind === "see" ? "Places to visit" : "Places to eat"}</Text>
         {destination ? <Text style={s.help}>Near {destination}. Pick a day, then add the ones you like.</Text> : null}
 
-        <View style={s.tabs}>
-          {(["see", "eat"] as const).map((k) => (
-            <Pressable key={k} accessibilityRole="button" accessibilityState={{ selected: k === kind }} onPress={() => { setKind(k); setPlaces(null); }} style={[s.chip, k === kind && s.chipOn]}>
-              <Text style={[s.chipText, k === kind && s.chipTextOn]}>{k === "see" ? "Places to visit" : "Restaurants"}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <SegmentedControl accessibilityLabel="What to show" value={kind} onChange={(k) => { setKind(k); setPlaces(null); }}
+          options={[{ value: "see", label: "Places to visit" }, { value: "eat", label: "Restaurants" }]} />
         {spots.length > 1 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
-            {spots.map((p, i) => (
-              <Pressable key={p} accessibilityRole="button" accessibilityState={{ selected: i === spot }} accessibilityLabel={`Places near ${p}`} onPress={() => { setSpot(i); setPlaces(null); }} style={[s.chip, i === spot && s.chipOn]}>
-                <Text style={[s.chipText, i === spot && s.chipTextOn]}>{p.split(",")[0]}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <View style={s.group}>
+            <Text maxFontSizeMultiplier={1.3} style={s.groupLabel}>Near</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.days}>
+              {spots.map((p, i) => <Chip key={p} role="tab" label={p.split(",")[0]} accessibilityLabel={`Places near ${p}`} selected={i === spot} onPress={() => { setSpot(i); setPlaces(null); }} />)}
+            </ScrollView>
+          </View>
         )}
         {days.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
-            {days.map((d, i) => (
-              <Pressable key={d} accessibilityRole="button" accessibilityState={{ selected: d === day }} accessibilityLabel={`Day ${i + 1}, ${short(d)}`} onPress={() => setDay(d)} style={[s.chip, d === day && s.chipOn]}>
-                <Text style={[s.chipText, d === day && s.chipTextOn]}>{`Day ${i + 1}`}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <View style={s.group}>
+            <Text maxFontSizeMultiplier={1.3} style={s.groupLabel}>Add to</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.days}>
+              {days.map((d, i) => <Chip key={d} role="tab" label={`Day ${i + 1} · ${short(d)}`} accessibilityLabel={`Day ${i + 1}, ${short(d)}`} selected={d === day} onPress={() => setDay(d)} />)}
+            </ScrollView>
+          </View>
         )}
 
         {error && <><Alert variant="negative">{error}</Alert><Button label="Try again" onPress={load} type="secondaryNeutral" size="medium" /></>}
@@ -129,12 +124,10 @@ const s = StyleSheet.create({
   close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   help: { ...type.body, color: color.charcoal },
-  tabs: { flexDirection: "row", gap: space.s8 },
-  days: { gap: space.s8, paddingVertical: space.s4 },
-  chip: { minHeight: 44, paddingHorizontal: space.s16, borderRadius: radius.pill, backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  chipOn: { backgroundColor: color.brandBlack },
-  chipText: { ...type.buttonSmall, color: color.obsidian },
-  chipTextOn: { color: color.paper },
+  group: { gap: space.s4 },
+  groupLabel: { ...type.fieldMessage, color: color.slate },
+  bleed: { marginHorizontal: -space.s20 },
+  days: { gap: space.s8, paddingHorizontal: space.s20, paddingVertical: space.s8 },
   card: { flexDirection: "row", gap: space.s12, paddingVertical: space.s8 },
   photo: { width: 96, height: 96, borderRadius: radius.card, borderCurve: "continuous" },
   noPhoto: { backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
