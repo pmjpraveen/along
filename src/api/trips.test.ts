@@ -1,4 +1,4 @@
-import { completeTrip, createTrip, deleteTrip, listTrips, loadTripStatus, uploadCover } from "./trips";
+import { completeTrip, createTrip, deleteTrip, listTrips, loadTripStatus, uploadCover, uploadCoverFromUrl } from "./trips";
 
 const mockRpc = jest.fn();
 const mockUpload = jest.fn();
@@ -63,7 +63,7 @@ test("cover: stored covers are signed for display and plain https covers are use
 test("cover: a trip's status carries its destination, signed cover and chosen card colour for the header", async () => {
   mockFrom.mockReturnValue(rows({ status: "published", completed_at: null, name: "Goa", destination_name: "Goa, India", cover_url: "t1/c.jpg", card_color: 2 }));
   mockSigned.mockResolvedValue({ data: [{ path: "t1/c.jpg", signedUrl: "https://signed/c" }] });
-  expect(await loadTripStatus("t1")).toEqual({ ok: true, status: "published", completedAt: null, name: "Goa", destination: "Goa, India", coverUrl: "https://signed/c", paintingUrl: null, cardColor: 2 });
+  expect(await loadTripStatus("t1")).toEqual({ ok: true, status: "published", completedAt: null, name: "Goa", destination: "Goa, India", moreDestinations: [], coverUrl: "https://signed/c", paintingUrl: null, cardColor: 2 });
 });
 
 test("cover: a photo is uploaded into the trip's folder, then made the cover", async () => {
@@ -84,6 +84,20 @@ test("cover: a non-owner is told so, an unsupported file is refused before uploa
   expect(mockRpc).not.toHaveBeenCalled();
   mockUpload.mockClear();
   expect((await uploadCover("t1", "file:///x.gif", "image/gif")).ok).toBe(false);
+  expect(mockUpload).not.toHaveBeenCalled();
+});
+
+test("US-01 cover from a place photo: a downloaded image becomes the cover, and something that is not an image is refused before upload", async () => {
+  mockUpload.mockResolvedValue({ error: null });
+  mockRpc.mockResolvedValue({ error: null });
+  mockFetch.mockResolvedValue({ ok: true, headers: { get: () => "image/jpeg; charset=binary" }, arrayBuffer: async () => new ArrayBuffer(8) });
+  expect(await uploadCoverFromUrl("t1", "https://img/goa.jpg")).toEqual({ ok: true });
+  const path = mockUpload.mock.calls[0][0] as string;
+  expect(path).toMatch(/^t1\/\d+\.jpg$/);
+  expect(mockRpc).toHaveBeenCalledWith("set_trip_cover", { p_trip: "t1", p_path: path });
+  mockUpload.mockClear(); mockRpc.mockClear();
+  mockFetch.mockResolvedValue({ ok: true, headers: { get: () => "text/html" }, arrayBuffer: async () => new ArrayBuffer(8) });
+  expect((await uploadCoverFromUrl("t1", "https://img/x")).ok).toBe(false);
   expect(mockUpload).not.toHaveBeenCalled();
 });
 

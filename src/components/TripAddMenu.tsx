@@ -1,4 +1,4 @@
-import { CalendarPlus, ClipboardPaste, Plus, Receipt, UserPlus } from "../icons";
+import { CalendarPlus, ClipboardPaste, Compass, Plus, Receipt, UserPlus } from "../icons";
 import { useRef } from "react";
 import { create } from "zustand";
 import { Platform, StyleSheet, View } from "react-native";
@@ -14,7 +14,7 @@ export const useAddMenu = create<{ open: boolean; set: (o: boolean) => void }>((
 // Import plans needs its server side live (function, migration 0057, OpenRouter and YouTube keys). Set to false to hide the row.
 const SHOW_IMPORT = true;
 
-export type AddChoice = "item" | "import" | "guest" | "expense";
+export type AddChoice = "item" | "places" | "import" | "guest" | "expense";
 
 // The one "+" for a trip. On iOS it is the platform's own detached tab-bar button (see add.tsx); on Android a floating button above the
 // bar. Either opens a sheet with the things you add to a trip; choosing one closes the sheet first, then opens that form.
@@ -37,6 +37,7 @@ export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: 
       <BottomSheet visible={open} onClose={() => setOpen(false)} onClosed={closed} title="Add to trip">
         <SheetRows>
         <ListItem title="Itinerary item" subtitle="Something your group will do" leading={icon(CalendarPlus)} trailing="chevron" onPress={() => choose("item")} />
+        <ListItem title="Places to visit" subtitle="Ideas near your destination" leading={icon(Compass)} trailing="chevron" onPress={() => choose("places")} />
         {SHOW_IMPORT && <ListItem title="Import plans" subtitle="Paste an itinerary from anywhere" leading={icon(ClipboardPaste)} trailing="chevron" onPress={() => choose("import")} />}
         <ListItem title="Guest" subtitle="A friend who isn't on along yet" leading={icon(UserPlus)} trailing="chevron" onPress={() => choose("guest")} />
         {canAddExpense && <ListItem title="Expense" subtitle="Who paid, and who shares it" leading={icon(Receipt)} trailing="chevron" onPress={() => choose("expense")} />}

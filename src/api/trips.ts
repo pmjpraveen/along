@@ -9,7 +9,7 @@ export async function createTrip(d: TripDraft, currency: string, idempotencyKey:
   try {
     const { data, error } = await supabase.rpc("create_trip", {
       p_name: d.name, p_destination: d.destination, p_start: d.start, p_end: d.end,
-      p_currency: currency, p_idempotency_key: idempotencyKey,
+      p_currency: currency, p_idempotency_key: idempotencyKey, p_more_destinations: d.more ?? [],
     });
     if (error) {
       const offline = /network|fetch/i.test(error.message);
@@ -21,7 +21,7 @@ export async function createTrip(d: TripDraft, currency: string, idempotencyKey:
   }
 }
 
-export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; coverUrl: string | null; paintingUrl: string | null; cardColor: number } | { ok: false; message: string };
+export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; moreDestinations: string[]; coverUrl: string | null; paintingUrl: string | null; cardColor: number } | { ok: false; message: string };
 export type CompleteResult = { ok: true } | { ok: false; message: string };
 
 const OFFLINE = "You're offline. Check your connection and try again.";
@@ -42,10 +42,10 @@ async function signCovers(covers: (string | null)[]): Promise<Map<string, string
 
 export async function loadTripStatus(tripId: string): Promise<TripStatusResult> {
   try {
-    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, cover_url, painting_path, card_color").eq("id", tripId).single();
+    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, more_destinations, cover_url, painting_path, card_color").eq("id", tripId).single();
     if (error || !data) return { ok: false, message: isOffline(error?.message ?? "") ? OFFLINE : "Couldn't load the trip. Try again." };
     const urls = await signCovers([data.cover_url, data.painting_path]);
-    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, paintingUrl: data.painting_path ? urls.get(data.painting_path) ?? null : null, cardColor: data.card_color };
+    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, moreDestinations: (data.more_destinations as string[] | null) ?? [], coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, paintingUrl: data.painting_path ? urls.get(data.painting_path) ?? null : null, cardColor: data.card_color };
   } catch {
     return { ok: false, message: OFFLINE };
   }
@@ -96,18 +96,32 @@ export async function uploadCover(tripId: string, uri: string, mimeType: string)
   try {
     if (!EXT[mimeType]) return { ok: false, message: "Choose a JPEG, PNG, WebP or HEIC photo." };
     const img = await shrink(uri, mimeType, MAX_EDGE.cover);
-    const path = `${tripId}/${Date.now()}.${EXT[img.mimeType]}`;
-    const bytes = await (await fetch(img.uri)).arrayBuffer();
-    const up = await supabase.storage.from("covers").upload(path, bytes, { contentType: img.mimeType, upsert: true, cacheControl: LONG_CACHE });
-    if (up.error) return { ok: false, message: isOffline(up.error.message) ? OFFLINE : up.error.message.includes("row-level security") ? "Only the trip owner can change the cover." : "Couldn't upload the photo. Try again." };
-    const { error } = await supabase.rpc("set_trip_cover", { p_trip: tripId, p_path: path });
-    if (!error) return { ok: true };
-    return { ok: false, message: isOffline(error.message) ? OFFLINE : error.code === "42501" ? "Only the trip owner can change the cover." : "Couldn't set the cover. Try again." };
+    return await storeCover(tripId, await (await fetch(img.uri)).arrayBuffer(), img.mimeType);
   } catch {
     return { ok: false, message: OFFLINE };
   }
 }
 
+// The same for a photo found online for the trip's place (already sized by the source, so it is not shrunk again).
+export async function uploadCoverFromUrl(tripId: string, url: string): Promise<CompleteResult> {
+  try {
+    const res = await fetch(url);
+    const mime = (res.headers.get("content-type") ?? "").split(";")[0];
+    if (!res.ok || !EXT[mime]) return { ok: false, message: "Couldn't get a photo for this place." };
+    return await storeCover(tripId, await res.arrayBuffer(), mime);
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
+async function storeCover(tripId: string, bytes: ArrayBuffer, mime: string): Promise<CompleteResult> {
+  const path = `${tripId}/${Date.now()}.${EXT[mime]}`;
+  const up = await supabase.storage.from("covers").upload(path, bytes, { contentType: mime, upsert: true, cacheControl: LONG_CACHE });
+  if (up.error) return { ok: false, message: isOffline(up.error.message) ? OFFLINE : up.error.message.includes("row-level security") ? "Only the trip owner can change the cover." : "Couldn't upload the photo. Try again." };
+  const { error } = await supabase.rpc("set_trip_cover", { p_trip: tripId, p_path: path });
+  if (!error) return { ok: true };
+  return { ok: false, message: isOffline(error.message) ? OFFLINE : error.code === "42501" ? "Only the trip owner can change the cover." : "Couldn't set the cover. Try again." };
+}
 
 export type TripSettings = { id: string; version: number; coverUrl: string | null; name: string; destination: string; description: string; cardColor: number; start: string; end: string; currency: string; status: "draft" | "published" | "completed" | "archived"; hasMoney: boolean; isOwner: boolean; currencies: { code: string; name: string }[] };
 export type SettingsResult = { ok: true; settings: TripSettings } | { ok: false; message: string };

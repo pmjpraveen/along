@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import CreateTrip from "../../app/create-trip";
 
 const mockCreate = jest.fn();
@@ -7,12 +7,17 @@ jest.mock("../components/DateRangeField", () => {
   const { TextInput } = require("react-native");
   return { DateRangeField: ({ label, start, end, onChange }: any) => <TextInput accessibilityLabel={label} value={`${start}|${end}`} onChangeText={(v: string) => { const [s, e] = v.split("|"); onChange({ start: s, end: e ?? "" }); }} /> };
 });
+const mockSearch = jest.fn();
+jest.mock("../api/placeSearch", () => ({ searchPlaces: (...a: unknown[]) => mockSearch(...a) }));
 const mockUploadCover = jest.fn();
 const mockPick = jest.fn();
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: (...a: unknown[]) => mockPick(...a) }));
 const mockProfile = jest.fn();
 jest.mock("../api/profile", () => ({ loadMyProfile: (...a: unknown[]) => mockProfile(...a) }));
-jest.mock("../api/trips", () => ({ createTrip: (...a: unknown[]) => mockCreate(...a), uploadCover: (...a: unknown[]) => mockUploadCover(...a) }));
+const mockUploadUrl = jest.fn();
+const mockPhoto = jest.fn();
+jest.mock("../api/placePhoto", () => ({ findPlacePhoto: (...a: unknown[]) => mockPhoto(...a) }));
+jest.mock("../api/trips", () => ({ createTrip: (...a: unknown[]) => mockCreate(...a), uploadCover: (...a: unknown[]) => mockUploadCover(...a), uploadCoverFromUrl: (...a: unknown[]) => mockUploadUrl(...a) }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace, back: jest.fn() }) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 
@@ -22,7 +27,7 @@ const fill = async (name: string, start = "2099-12-01", end = "2099-12-05") => {
   await fireEvent.changeText(screen.getByLabelText("Duration"), `${start}|${end}`);
 };
 const submit = async () => fireEvent.press(screen.getByRole("button", { name: "Create trip" }));
-beforeEach(() => { jest.clearAllMocks(); mockProfile.mockResolvedValue({ currency: null }); });
+beforeEach(() => { jest.clearAllMocks(); mockProfile.mockResolvedValue({ currency: null }); mockPhoto.mockResolvedValue(null); });
 
 test("US-01 a blank name shows an inline error and creates nothing", async () => {
   await render(<CreateTrip />);
@@ -81,4 +86,66 @@ test("a new trip starts in my preferred currency, or INR when I have none", asyn
   await submit();
   await waitFor(() => expect(mockCreate).toHaveBeenCalled());
   expect(mockCreate.mock.calls[0][1]).toBe("USD");
+});
+
+test("US-01 the Location search stays on top: each place picked becomes a chip below it, the first is the main destination, and a chip can be removed", async () => {
+  jest.useFakeTimers();
+  const all = [{ id: "1", title: "Gokarna", subtitle: "Kumta, Karnataka, India", lat: 14.5, lng: 74.3 }, { id: "2", title: "Yana", subtitle: "Kumta, Karnataka, India", lat: 14.6, lng: 74.5 }];
+  mockSearch.mockImplementation(async (q: string) => ({ ok: true, places: all.filter((p) => p.title.startsWith(q)) }));
+  mockCreate.mockResolvedValue({ ok: true, tripId: "t9" });
+  await render(<CreateTrip />);
+  await fireEvent.changeText(screen.getByLabelText("Trip name"), "Coast");
+  await fireEvent.changeText(screen.getByLabelText("Duration"), "2099-12-01|2099-12-05");
+  const pick = async (text: string, name: RegExp) => {
+    await fireEvent.changeText(screen.getByLabelText("Location"), text);
+    await act(async () => { jest.advanceTimersByTime(800); });
+    await fireEvent.press(await screen.findByRole("button", { name }));
+  };
+  await pick("Gokarna", /^Gokarna, /);
+  expect(screen.getByLabelText("Location").props.value).toBe("");
+  await pick("Yana", /^Yana, /);
+  expect(screen.getByRole("button", { name: "Remove Gokarna, India, main destination" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Remove Yana, India" })).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Remove Gokarna, India, main destination" }));
+  await submit();
+  await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
+  expect(mockCreate.mock.calls[0][0]).toMatchObject({ destination: "Yana, India", more: [] });
+  jest.useRealTimers();
+});
+
+test("US-01 the first place picked gets a suggested photo as the trip cover, a photo the user chooses wins, and no photo is fine", async () => {
+  jest.useFakeTimers();
+  mockSearch.mockResolvedValue({ ok: true, places: [{ id: "1", title: "Gokarna", subtitle: "Kumta, Karnataka, India", lat: 14.5, lng: 74.3 }] });
+  mockPhoto.mockResolvedValue("https://img/gokarna.jpg");
+  mockCreate.mockResolvedValue({ ok: true, tripId: "t9" });
+  await render(<CreateTrip />);
+  await fireEvent.changeText(screen.getByLabelText("Trip name"), "Coast");
+  await fireEvent.changeText(screen.getByLabelText("Duration"), "2099-12-01|2099-12-05");
+  await fireEvent.changeText(screen.getByLabelText("Location"), "Gokarna");
+  await act(async () => { jest.advanceTimersByTime(800); });
+  await fireEvent.press(await screen.findByRole("button", { name: /^Gokarna, / }));
+  expect(await screen.findByText(/A photo of Gokarna from Wikipedia/)).toBeTruthy();
+  expect(mockPhoto).toHaveBeenCalledWith("Gokarna, India", expect.anything());
+  await submit();
+  await waitFor(() => expect(mockUploadUrl).toHaveBeenCalledWith("t9", "https://img/gokarna.jpg"));
+  expect(mockUploadCover).not.toHaveBeenCalled();
+  jest.useRealTimers();
+});
+
+test("US-01 a photo the user picks is used instead of the suggested one", async () => {
+  jest.useFakeTimers();
+  mockSearch.mockResolvedValue({ ok: true, places: [{ id: "1", title: "Gokarna", subtitle: "Kumta, Karnataka, India", lat: 14.5, lng: 74.3 }] });
+  mockPhoto.mockResolvedValue("https://img/gokarna.jpg");
+  mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///mine.jpg", mimeType: "image/jpeg" }] });
+  mockCreate.mockResolvedValue({ ok: true, tripId: "t9" });
+  await render(<CreateTrip />);
+  await fill("Coast");
+  await fireEvent.changeText(screen.getByLabelText("Location"), "Gokarna");
+  await act(async () => { jest.advanceTimersByTime(800); });
+  await fireEvent.press(await screen.findByRole("button", { name: /^Gokarna, / }));
+  await fireEvent.press(await screen.findByRole("button", { name: "Change image" }));
+  await submit();
+  await waitFor(() => expect(mockUploadCover).toHaveBeenCalledWith("t9", "file:///mine.jpg", "image/jpeg"));
+  expect(mockUploadUrl).not.toHaveBeenCalled();
+  jest.useRealTimers();
 });

@@ -1,5 +1,5 @@
-export type TripDraft = { name: string; destination: string; start: string; end: string };
-export type TripErrors = Partial<Record<keyof TripDraft, string>>;
+export type TripDraft = { name: string; destination: string; start: string; end: string; more?: string[] };   // more: other places on the trip, after the main destination
+export type TripErrors = Partial<Record<Exclude<keyof TripDraft, "more">, string>>;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const validDate = (s: string) => ISO.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
