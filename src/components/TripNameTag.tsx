@@ -39,7 +39,7 @@ export function TripNameTag({ name, maxWidth, tilt, small }: { name: string; max
 const s = StyleSheet.create({
   wrap: { alignItems: "center" },
   tag: { maxWidth: "100%", borderCurve: "continuous", backgroundColor: color.brandBlack },
-  text: { fontFamily: font.medium, textAlign: "center", color: color.paper },
+  text: { fontFamily: font.semibold, textAlign: "center", color: color.paper },
   shrink: { flexShrink: 1 },
   measure: { position: "absolute", opacity: 0 },
 });

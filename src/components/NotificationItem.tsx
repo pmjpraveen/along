@@ -29,6 +29,6 @@ const s = StyleSheet.create({
   pressed: { backgroundColor: color.neutralWash },
   text: { flex: 1, gap: space.s8, alignItems: "flex-start" },
   line: { ...type.fieldValue, color: color.charcoal },
-  bold: { fontFamily: font.medium, color: color.obsidian },
+  bold: { fontFamily: font.semibold, color: color.obsidian },
   time: { ...type.fieldMessage, color: color.slate, fontVariant: ["tabular-nums"] },
 });

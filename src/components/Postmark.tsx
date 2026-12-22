@@ -4,7 +4,7 @@ import { font } from "../theme/tokens";
 // A postmark: a double ring with a dotted ring inside it and the town and date across the middle, and five wavy lines running off to the right that
 // cancel the stamp beside it. One ink, drawn as vectors.
 export function Postmark({ city, date, width, ink }: { city: string; date: string; width: number; ink: string }) {
-  const t = { fontFamily: font.medium, fill: ink, textAnchor: "middle" } as const;
+  const t = { fontFamily: font.semibold, fill: ink, textAnchor: "middle" } as const;
   return (
     <Svg width={width} height={(width * 56) / 130} viewBox="0 0 130 56" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <G fill="none" stroke={ink} strokeLinecap="round">

@@ -68,6 +68,6 @@ const s = StyleSheet.create({
   blur: { position: "absolute", left: 0, right: 0 },
   row: { height: ITEM, flexDirection: "row", alignItems: "center", gap: space.s12 },
   arrow: { width: 32, alignItems: "center" },
-  name: { flex: 1, fontFamily: font.medium, color: color.charcoal },
+  name: { flex: 1, fontFamily: font.semibold, color: color.charcoal },
   nameOn: { color: color.brandBlack },
 });

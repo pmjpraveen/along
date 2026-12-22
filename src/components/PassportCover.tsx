@@ -39,7 +39,7 @@ export function PassportCover({ w: width, h: height, base }: Props) {
   const logoW = 112;
   const title = (fill: string, dx = 0, dy = 0) => (
     <>
-      <SvgText x={cx + dx} y={py + dy} fontSize={20} fontFamily={font.medium} letterSpacing={5} textAnchor="middle" fill={fill}>PASSPORT</SvgText>
+      <SvgText x={cx + dx} y={py + dy} fontSize={20} fontFamily={font.semibold} letterSpacing={5} textAnchor="middle" fill={fill}>PASSPORT</SvgText>
       <G transform={`translate(${cx - logoW / 2 + dx} ${ty + dy}) scale(${logoW / LOGO_W_UNITS})`}><LogoPaths fill={fill} /></G>
     </>
   );

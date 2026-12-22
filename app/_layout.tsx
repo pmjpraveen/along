@@ -23,11 +23,11 @@ startConnectivity();
 export default function Layout() {
   const status = useSession((s) => s.status);
   const [fontsLoaded, fontError] = useFonts({
-    "GeistSans-Light": require("../assets/fonts/GeistSans-Light.ttf"),
-    "GeistSans-Regular": require("../assets/fonts/GeistSans-Regular.ttf"),
-    "GeistSans-Medium": require("../assets/fonts/GeistSans-Medium.ttf"),
+    "Manrope-SemiBold": require("@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf"),
+    "Manrope-Regular": require("@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf"),
+    "Manrope-Medium": require("@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf"),
     Caveat_700Bold: require("@expo-google-fonts/caveat/700Bold/Caveat_700Bold.ttf"),   // the recap postcard's handwriting
-    MrsSaintDelafield: require("@expo-google-fonts/mrs-saint-delafield/400Regular/MrsSaintDelafield_400Regular.ttf"),   // the passport's handwritten signature (the one place text is not Geist)
+    MrsSaintDelafield: require("@expo-google-fonts/mrs-saint-delafield/400Regular/MrsSaintDelafield_400Regular.ttf"),   // the passport's handwritten signature (the one place text is not Manrope)
   });
   const ready = status !== "loading" && (fontsLoaded || !!fontError);
   const [splashDone, setSplashDone] = useState(false);

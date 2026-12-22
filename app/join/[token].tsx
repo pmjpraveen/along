@@ -93,7 +93,7 @@ const s = StyleSheet.create({
   gap: { gap: space.s8 },
   card: { alignItems: "center", gap: space.s8, padding: space.s24, borderRadius: radius.sheet, borderCurve: "continuous" },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
-  dateText: { fontFamily: font.medium, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
   place: { ...type.fieldValue, color: color.brandBlack },
   note: { ...type.fieldMessage, color: color.charcoal, textAlign: "center" },
   body: { ...type.fieldValue, color: color.charcoal },

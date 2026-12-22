@@ -119,7 +119,7 @@ const s = StyleSheet.create({
   rangeRow: { flexDirection: "row" },
   rangeCell: { flex: 1, height: 44, alignItems: "center", justifyContent: "center" },
   band: { backgroundColor: color.dateFill },
-  bandText: { color: color.paper, fontFamily: font.medium },
+  bandText: { color: color.paper, fontFamily: font.semibold },
   capLeft: { borderTopLeftRadius: 22, borderBottomLeftRadius: 22, borderCurve: "continuous" },
   capRight: { borderTopRightRadius: 22, borderBottomRightRadius: 22, borderCurve: "continuous" },
   capBoth: { borderRadius: 22, borderCurve: "continuous" },

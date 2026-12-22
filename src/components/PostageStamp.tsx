@@ -17,7 +17,7 @@ const holes = [
 export function PostageStamp({ tripId, destination, start, end, width }: { tripId: string; destination: string; start: string; end: string; width: number }) {
   const uid = useRef(++uids).current;
   const p = postageSpec({ tripId, destination, start, end });
-  const text = { fontFamily: font.medium, fill: PAPER, textAnchor: "middle" } as const;
+  const text = { fontFamily: font.semibold, fill: PAPER, textAnchor: "middle" } as const;
   return (
     <Svg width={width * 1.08} height={width * 1.28} viewBox="-4 -4 108 128" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Defs>
@@ -33,7 +33,7 @@ export function PostageStamp({ tripId, destination, start, end, width }: { tripI
       <Line x1={22} y1={29} x2={78} y2={29} stroke={PAPER} strokeWidth={0.7} />
       <Illustration id={motifFor(destination)} x={20} y={34} w={60} h={48} ink={PAPER} mask={`postage${uid}`} />
       <Line x1={22} y1={88} x2={78} y2={88} stroke={PAPER} strokeWidth={0.7} />
-      <SvgText x={50} y={103} fontSize={10} letterSpacing={0.6} textAnchor="middle" fontFamily={font.medium} fill={PAPER}>{p.value}</SvgText>
+      <SvgText x={50} y={103} fontSize={10} letterSpacing={0.6} textAnchor="middle" fontFamily={font.semibold} fill={PAPER}>{p.value}</SvgText>
     </Svg>
   );
 }

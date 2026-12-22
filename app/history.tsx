@@ -102,7 +102,7 @@ const s = StyleSheet.create({
   stampBottom: { bottom: -2 },
   meta: { alignItems: "center", gap: space.s8, alignSelf: "stretch" },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
-  dateText: { fontFamily: font.medium, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
-  place: { fontFamily: font.medium, fontSize: 12, letterSpacing: track(12), lineHeight: 16, textAlign: "center", color: color.obsidian },
+  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  place: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, textAlign: "center", color: color.obsidian },
   body: { ...type.fieldValue, color: color.charcoal },
 });

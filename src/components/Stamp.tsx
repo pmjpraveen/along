@@ -75,7 +75,7 @@ export function Stamp({ destination, date, kind, shape, onPress, ink = color.for
   const top = TOP[shape];
   const up = LIFT[shape];
   // The lettering is fattened with a thin stroke: the sample is set in heavy type, and ink that has spread reads heavier than the clean font.
-  const text = { fontFamily: font.medium, fill: ink, stroke: ink, strokeWidth: 0.25, textAnchor: "middle" } as const;
+  const text = { fontFamily: font.semibold, fill: ink, stroke: ink, strokeWidth: 0.25, textAnchor: "middle" } as const;
 
   const content = (
     <G>

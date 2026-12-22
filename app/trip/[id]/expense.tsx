@@ -111,7 +111,7 @@ const s = StyleSheet.create({
   label: { ...type.fieldValue, color: color.slate },
   value: { ...type.fieldValue, color: color.obsidian },
   split: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
-  section: { ...type.fieldValue, fontFamily: font.medium, color: color.obsidian },
+  section: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian },
   person: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 64, paddingVertical: space.s12, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
   personText: { flex: 1, gap: 2 },
   name: { ...type.label, fontSize: 17, letterSpacing: track(17), color: color.obsidian },

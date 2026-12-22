@@ -286,7 +286,7 @@ const s = StyleSheet.create({
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },   // the white border is on the photo itself
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
-  dateText: { fontFamily: font.medium, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
   summary: { ...type.fieldValue, color: color.charcoal },
   bar: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 4, paddingHorizontal: space.s20, paddingTop: space.s16, paddingBottom: space.s12, backgroundColor: color.paper },
   edge: { position: "absolute", left: 0, right: 0, bottom: 0, height: 1, backgroundColor: color.borderNeutral },

@@ -172,7 +172,7 @@ const s = StyleSheet.create({
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
-  dateText: { fontFamily: font.medium, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
   placeText: { ...type.fieldValue, color: color.brandBlack },
   badge: { alignSelf: "center" },
   place: { flexDirection: "row", alignItems: "center", gap: space.s4 },

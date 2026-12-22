@@ -180,10 +180,10 @@ export function FlipCard({ side, front, back, width, reduced }: { side: "front" 
 
 const s = StyleSheet.create({
   card: { overflow: "hidden", shadowColor: "#000", shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 8 },
-  head: { fontFamily: font.medium, color: postcardArt.red },
-  sub: { fontFamily: font.regular, color: color.charcoal },
-  body: { fontFamily: font.regular, color: INK },
-  value: { fontFamily: font.medium, color: color.brandBlack, fontVariant: ["tabular-nums"] },
+  head: { fontFamily: font.semibold, color: postcardArt.red },
+  sub: { fontFamily: font.medium, color: color.charcoal },
+  body: { fontFamily: font.medium, color: INK },
+  value: { fontFamily: font.semibold, color: color.brandBlack, fontVariant: ["tabular-nums"] },
   // The handwriting font's letters lean past their own box, so the text gets room on both sides and above and below or the first and last letters are cut off.
   hand: { fontFamily: handwritingFont, color: INK, paddingHorizontal: 10, marginHorizontal: -10 },
   line: { flexDirection: "row", alignItems: "center", borderBottomWidth: 1 },

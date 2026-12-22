@@ -103,7 +103,7 @@ const s = StyleSheet.create({
   item: { flexDirection: "row", alignItems: "flex-start", gap: space.s16, paddingVertical: space.s16, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
   text: { flex: 1, gap: space.s8, alignItems: "flex-start" },
   line: { ...type.fieldValue, color: color.charcoal },
-  bold: { fontFamily: font.medium, color: color.obsidian },
+  bold: { fontFamily: font.semibold, color: color.obsidian },
   time: { ...type.fieldMessage, color: color.slate, fontVariant: ["tabular-nums"] },
   body: { ...type.fieldValue, color: color.charcoal },
 });
