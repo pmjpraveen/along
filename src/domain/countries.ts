@@ -8,6 +8,12 @@ export const countryName = (code: string | null): string => COUNTRIES.find((c) =
 // The currency a country uses (ISO 4217), or null for none (Antarctica). Every code is in the currencies table.
 export const currencyOf = (code: string): string | null => COUNTRY_DATA.find((c) => c[0] === code)?.[3] ?? null;
 
+// The country to start the picker on: the region of the phone's locale ("en-IN" -> IN) when we know it, else the first country.
+export const defaultCountry = (locale: string | null | undefined): string => {
+  const region = /[-_]([A-Za-z]{2})\b/.exec(locale ?? "")?.[1]?.toUpperCase();
+  return region && COUNTRIES.some((c) => c.code === region) ? region : COUNTRIES[0].code;
+};
+
 // The flag for a code, made of the two regional-indicator letters ("IN" -> the Indian flag).
 export const flagOf = (code: string): string => [...code.toUpperCase()].map((c) => String.fromCodePoint(0x1f1e6 + c.charCodeAt(0) - 65)).join("");
 

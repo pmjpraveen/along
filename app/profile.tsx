@@ -23,7 +23,8 @@ import { toast } from "../src/stores/toast";
 import { useProfile } from "../src/stores/profile";
 import { appVersionLabel } from "../src/appVersion";
 import { matches } from "../src/domain/search";
-import { COUNTRIES, countryName, currencyOf, flagOf, PASSPORTS } from "../src/domain/countries";
+import { Flag } from "../src/components/Flag";
+import { COUNTRIES, countryName, currencyOf, PASSPORTS } from "../src/domain/countries";
 import { NotificationType, TYPE_LABEL, TYPES } from "../src/domain/notifications";
 import { TextButton } from "../src/components/Buttons";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -235,7 +236,7 @@ export default function Profile() {
       <BottomSheet visible={sheet === "country"} onClose={() => setSheet(null)} title="Country" tall header={<SearchField placeholder="Search countries" value={query} onChangeText={setQuery} />}>
         <SheetRows>
           {COUNTRIES.filter((c) => matches(deferred, c.name)).map((c) => (
-            <ListItem key={c.code} title={c.name} leading={<Text style={s.flag}>{flagOf(c.code)}</Text>} trailing="radio" checked={c.code === me?.country} onPress={() => pickCountry(c.code)} />
+            <ListItem key={c.code} title={c.name} leading={<View style={s.flag}><Flag code={c.code} width={32} /></View>} trailing="radio" checked={c.code === me?.country} onPress={() => pickCountry(c.code)} />
           ))}
         </SheetRows>
       </BottomSheet>
@@ -293,7 +294,7 @@ const s = StyleSheet.create({
   list: { borderRadius: radius.sheet, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  flag: { fontSize: 28, letterSpacing: track(28), width: 40, textAlign: "center" },
+  flag: { width: 40, alignItems: "center" },
   body: { ...type.fieldValue, color: color.charcoal },
   version: { ...type.fieldMessage, color: color.charcoal, textAlign: "center", marginTop: space.s8 },
 });

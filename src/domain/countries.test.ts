@@ -26,3 +26,13 @@ test("a country's currency is its own (or null for Antarctica)", () => {
   expect(currencyOf("TH")).toBe("THB");
   expect(currencyOf("AQ")).toBeNull();
 });
+
+import { defaultCountry } from "./countries";
+
+test("US-01 the country picker starts on the phone's region, or the first country when unknown", () => {
+  expect(defaultCountry("en-IN")).toBe("IN");
+  expect(defaultCountry("pt_br")).toBe("BR");
+  expect(defaultCountry("en")).toBe("AF");
+  expect(defaultCountry("en-ZZ")).toBe("AF");
+  expect(defaultCountry(null)).toBe("AF");
+});

@@ -53,6 +53,8 @@ export default function Home() {
   useFocusEffect(useCallback(() => { loadMyProfile().then((p) => { if (p) setMe(p); }); }, [setMe]));
   useMyNotificationsRealtime(() => { unreadCount().then(setUnread); });
   const pull = usePullToRefresh(() => Promise.all([listTrips().then(setTrips), unreadCount().then(setUnread)]));
+  // First time in: the name and country are asked before anything else (a person who has a country has done this).
+  if (me && !me.country) return <Redirect href="/onboarding" />;
   if (pending) return <Redirect href={{ pathname: "/join/[token]", params: { token: pending } }} />;
 
   const firstName = name?.trim().split(/\s+/)[0];

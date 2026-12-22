@@ -42,6 +42,7 @@ export default function Layout() {
       {ready && <Stack screenOptions={{ headerShown: false }}>
         <Stack.Protected guard={status === "in"}>
           <Stack.Screen name="index" />
+          <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="history" />

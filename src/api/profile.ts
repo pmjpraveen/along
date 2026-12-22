@@ -48,6 +48,16 @@ type Result = { ok: true } | { ok: false; message: string };
 const OFFLINE = "You're offline. Check your connection and try again.";
 const isOffline = (m: string) => /network|fetch/i.test(m);
 
+export async function setMyName(name: string): Promise<Result> {
+  try {
+    const { error } = await supabase.rpc("set_my_name", { p_name: name });
+    if (!error) return { ok: true };
+    return { ok: false, message: isOffline(error.message) ? OFFLINE : "Couldn't save your name. Try again." };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
 export async function setMyCountry(code: string | null): Promise<Result> {
   try {
     const { error } = await supabase.rpc("set_my_country", { p_country: code });

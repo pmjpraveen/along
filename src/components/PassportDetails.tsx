@@ -3,7 +3,8 @@ import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 import { cachedSource } from "../imageSource";
 import Svg, { Circle } from "react-native-svg";
-import { countryName, flagOf, PASSPORTS } from "../domain/countries";
+import { Flag } from "./Flag";
+import { countryName, PASSPORTS } from "../domain/countries";
 import { initialsOf } from "../domain/initials";
 import { MRZ_WIDTH, mrzLines, passportNumber } from "../domain/passportDetails";
 import { longDate } from "../domain/trip";
@@ -48,7 +49,7 @@ export function PassportDetails({ holder, trips, w, h, spineBelow = false, onPho
       <PageRings w={w} h={h} />
       <View style={s.head}>
         <Text maxFontSizeMultiplier={1.2} style={s.title}>PASSPORT</Text>
-        {holder?.country ? <Text style={s.flag}>{flagOf(holder.country)}</Text> : null}
+        {holder?.country ? <Flag code={holder.country} width={28} /> : null}
       </View>
       <View style={s.body}>
         <View style={s.photo}>
@@ -88,7 +89,6 @@ const s = StyleSheet.create({
   spineBelow: { paddingTop: 16, paddingBottom: 14 + 14 },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { fontFamily: font.medium, fontSize: 12, letterSpacing: 3.5, color: color.slate },
-  flag: { fontSize: 20 },
   body: { flexDirection: "row", gap: 18, marginTop: 14 },
   photo: { width: 112, height: 142, borderRadius: 3, borderWidth: 1, borderColor: "rgba(60,40,10,0.25)", backgroundColor: "#e6e0d3", overflow: "hidden", alignItems: "center", justifyContent: "center" },
   photoImg: { width: 112, height: 142 },

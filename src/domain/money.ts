@@ -13,7 +13,7 @@ export function parseMinor(text: string, exponent: number): number | null {
 // The phone's JS engine may not know a currency's symbol (it then gives the code), so the common ones are listed here.
 const SYMBOLS: Record<string, string> = { INR: "₹", USD: "$", EUR: "€", GBP: "£", JPY: "¥", CNY: "¥", AUD: "A$", CAD: "C$", SGD: "S$", AED: "AED ", THB: "฿", KRW: "₩", CHF: "CHF ", NZD: "NZ$", IDR: "Rp", VND: "₫", MYR: "RM", PHP: "₱" };
 
-function symbol(code: string): string {
+export function currencySymbol(code: string): string {
   if (SYMBOLS[code]) return SYMBOLS[code];
   try {
     return new Intl.NumberFormat("en", { style: "currency", currency: code, currencyDisplay: "narrowSymbol" })
@@ -29,7 +29,7 @@ export function formatMinor(minor: number, exponent: number, code: string): stri
   const abs = String(Math.abs(minor)).padStart(exponent + 1, "0");
   const whole = abs.slice(0, abs.length - exponent).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const frac = exponent ? `.${abs.slice(abs.length - exponent)}` : "";
-  return `${sign}${symbol(code)}${whole}${frac}`;
+  return `${sign}${currencySymbol(code)}${whole}${frac}`;
 }
 
 // The amount split for display: "₹8,533.05" -> { prefix: "₹", whole: "8,533", frac: ".05" } (frac is "" for zero-decimal currencies).
