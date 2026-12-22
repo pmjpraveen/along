@@ -1,4 +1,4 @@
-import { dayHeading, time12, compactDate, formatDate, CARD_COLORS, formatRange, ongoingFirst, toIso, validateTrip } from "./trip";
+import { nextUpFirst, tripCountdown, dayHeading, time12, compactDate, formatDate, CARD_COLORS, formatRange, ongoingFirst, toIso, validateTrip } from "./trip";
 
 const ok = { name: "Goa", destination: "Goa, India", start: "2026-12-01", end: "2026-12-05" };
 
@@ -72,4 +72,18 @@ test("time12 shows a 12-hour clock with AM and PM, noon and midnight included", 
   expect(time12("12:30")).toBe("12:30 PM");
   expect(time12("00:05")).toBe("12:05 AM");
   expect(time12("23:59:00")).toBe("11:59 PM");
+});
+
+test("US-HOME a Home card says how far off the trip is, or which day it is on", () => {
+  expect(tripCountdown("2026-12-24", "2026-12-26", "upcoming", "2026-12-22")).toBe("Starts in 2 days");
+  expect(tripCountdown("2026-12-24", "2026-12-26", "upcoming", "2026-12-23")).toBe("Starts tomorrow");
+  expect(tripCountdown("2026-12-24", "2026-12-26", "active", "2026-12-25")).toBe("Day 2 of 3");
+  expect(tripCountdown("2026-12-24", "2026-12-26", "upcoming", "2026-12-24")).toBe("Day 1 of 3");
+  expect(tripCountdown("2026-12-24", "2026-12-26", "draft", "2026-12-20")).toBe("Draft");
+});
+
+test("US-HOME the trip happening now comes first, then the soonest start", () => {
+  const ids = nextUpFirst([{ id: "c", phase: "upcoming", start_date: "2027-02-01" }, { id: "b", phase: "upcoming", start_date: "2026-12-24" }, { id: "a", phase: "active", start_date: "2026-12-20" }]).map((t) => t.id);
+  expect(ids).toEqual(["a", "b", "c"]);
+  expect(tripCountdown("2026-12-20", "2026-12-21", "active", "2026-12-25")).toBe("Ongoing");
 });

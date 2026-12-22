@@ -1,4 +1,5 @@
 import type { TripDraft } from "../domain/trip";
+import { signAvatars } from "./profile";
 import { supabase } from "./supabase";
 import { LONG_CACHE, MAX_EDGE, shrink } from "../imageSource";
 
@@ -73,8 +74,20 @@ export async function stampForTrip(tripId: string): Promise<{ destination: strin
   }
 }
 
-export type TripCard = { id: string; name: string; destination_name: string; start_date: string; end_date: string; coverUrl: string | null; cardColor: number; phase: "draft" | "upcoming" | "active" | "completed" | "archived" };
+export type TripCard = { id: string; name: string; destination_name: string; start_date: string; end_date: string; coverUrl: string | null; cardColor: number; members: { name: string; uri: string | null; guest: boolean }[]; phase: "draft" | "upcoming" | "active" | "completed" | "archived" };
 export type TripListResult = { ok: true; trips: TripCard[] } | { ok: false; message: string };
+
+// Who is on each trip, for the faces on a Home card. Never fails the list: without them the card just shows no faces.
+async function tripPeople(ids: string[]): Promise<Map<string, TripCard["members"]>> {
+  const out = new Map<string, TripCard["members"]>();
+  if (!ids.length) return out;
+  try {
+    const { data } = await supabase.from("trip_members").select("trip_id, display_name, membership_type, avatar_url").in("trip_id", ids).neq("status", "removed").order("created_at");
+    const urls = await signAvatars((data ?? []).map((m) => m.avatar_url));
+    for (const m of data ?? []) out.set(m.trip_id, [...(out.get(m.trip_id) ?? []), { name: m.display_name, uri: urls.get(m.avatar_url) ?? null, guest: m.membership_type === "guest" }]);
+  } catch { /* faces are optional */ }
+  return out;
+}
 
 // Every trip I am in, with where it stands (upcoming, active, completed) derived on the server from its dates and status.
 export async function listTrips(): Promise<TripListResult> {
@@ -82,7 +95,8 @@ export async function listTrips(): Promise<TripListResult> {
     const { data, error } = await supabase.from("trip_phase").select("id, name, destination_name, start_date, end_date, phase, cover_url, card_color").order("start_date", { ascending: false });
     if (error) return { ok: false, message: isOffline(error.message) ? OFFLINE : "Couldn't load your trips. Try again." };
     const urls = await signCovers((data ?? []).map((t) => t.cover_url));
-    return { ok: true, trips: (data ?? []).map(({ cover_url, card_color, ...t }) => ({ ...t, cardColor: card_color, coverUrl: cover_url ? urls.get(cover_url) ?? null : null })) as TripCard[] };
+    const people = await tripPeople((data ?? []).map((t) => t.id));
+    return { ok: true, trips: (data ?? []).map(({ cover_url, card_color, ...t }) => ({ ...t, cardColor: card_color, coverUrl: cover_url ? urls.get(cover_url) ?? null : null, members: people.get(t.id) ?? [] })) as TripCard[] };
   } catch {
     return { ok: false, message: OFFLINE };
   }

@@ -3,13 +3,13 @@ import { Image, StyleSheet, View } from "react-native";
 import { cachedSource } from "../imageSource";
 import { color, radius } from "../theme/tokens";
 
-type Props = { uri: string | null; destination: string; ratio?: number; ring?: boolean };
+type Props = { uri: string | null; destination: string; ratio?: number; ring?: boolean; corner?: number };
 
 // The trip's own photo, in a rounded mask. With no photo yet it shows the app's default travel illustration, so a trip never looks empty.
 const DEFAULT_COVER = require("../../assets/illustrations/default-cover.jpg");
 // `ring` draws a white border on the photo itself (not on a layer behind it), for photos that sit on a coloured background.
-export function TripCover({ uri, destination, ratio = 16 / 9, ring }: Props) {
-  const box = [s.box, ring && s.ring, { aspectRatio: ratio }];
+export function TripCover({ uri, destination, ratio = 16 / 9, ring, corner }: Props) {
+  const box = [s.box, ring && s.ring, { aspectRatio: ratio }, corner !== undefined && { borderRadius: corner }];
   return uri ? (
     <CachedImage accessible accessibilityRole="image" accessibilityLabel={`Cover photo of ${destination}`} accessibilityIgnoresInvertColors source={cachedSource(uri)} cachePolicy="disk" style={box} />
   ) : (

@@ -13,21 +13,38 @@ import { Alert } from "../src/components/Alert";
 import { ProgressiveBlur } from "../src/components/ProgressiveBlur";
 import { UpdateBanner } from "../src/components/UpdateBanner";
 import { useAppUpdate } from "../src/hooks/useAppUpdate";
-import { Avatar } from "../src/components/Avatar";
-import { Badge, BadgeVariant } from "../src/components/Badge";
+import { Avatar, AvatarGroup } from "../src/components/Avatar";
+import { BlurView } from "expo-blur";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { useReduceTransparency } from "../src/hooks/useReduceTransparency";
 import { Button, TextButton } from "../src/components/Buttons";
 import { TripCover } from "../src/components/TripCover";
-import { TripNameTag } from "../src/components/TripNameTag";
-import { formatRange, ongoingFirst } from "../src/domain/trip";
+import { formatRange, nextUpFirst, toIso, tripCountdown } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
 import { useMyNotificationsRealtime } from "../src/hooks/useTripRealtime";
 import { useSession } from "../src/stores/session";
 import { color, font, radius, space, type, track } from "../src/theme/tokens";
 
 const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
-const PHASE_BADGE: Record<TripCard["phase"], BadgeVariant> = { draft: "info", upcoming: "info", active: "neutral", completed: "info", archived: "info" };
 const NO_TRIPS = require("../assets/illustrations/no-trips.png");
 const GAP = space.s12;
+const HERO_RATIO = 0.78;   // the next trip's photo is taller than wide
+
+// A small frosted chip over a photo (a flat dark tint with Reduce Transparency on).
+function GlassChip({ text, style }: { text: string; style: object }) {
+  const solid = useReduceTransparency();
+  return (
+    <View style={[s.chip, style]}>
+      {solid ? null : <BlurView pointerEvents="none" intensity={40} tint="dark" style={StyleSheet.absoluteFill} />}
+      <Text maxFontSizeMultiplier={1.3} style={s.chipText}>{text}</Text>
+    </View>
+  );
+}
+
+function BlurFill() {
+  const solid = useReduceTransparency();
+  return solid ? null : <BlurView pointerEvents="none" intensity={40} tint="dark" style={StyleSheet.absoluteFill} />;
+}
 
 // Home: a greeting with notifications and profile on top, then the trips I'm planning (history sits beside the title), and the one primary
 // action pinned at the bottom. Sign-in leaves invite links waiting; this sends me back to them.
@@ -58,11 +75,13 @@ export default function Home() {
   if (pending) return <Redirect href={{ pathname: "/join/[token]", params: { token: pending } }} />;
 
   const firstName = name?.trim().split(/\s+/)[0];
-  const planning = trips?.ok ? ongoingFirst(trips.trips.filter((t) => t.phase !== "completed" && t.phase !== "archived")) : [];
+  const planning = trips?.ok ? nextUpFirst(trips.trips.filter((t) => t.phase !== "completed" && t.phase !== "archived")) : [];
   // Nothing left to plan: either no trips at all, or every trip is finished.
   const empty = trips?.ok === true && planning.length === 0;
   const update = useAppUpdate();
   const hasFinished = trips?.ok === true && trips.trips.length > 0;
+  const today = toIso(new Date());
+  const [next, ...others] = planning;
   const tile = (width - space.s20 * 2 - GAP) / 2;   // one column of the two
 
   return (
@@ -85,7 +104,7 @@ export default function Home() {
         {update && <UpdateBanner storeUrl={update.storeUrl} />}
 
         {!empty && (        <View style={s.sectionRow}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Planning</Text>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Next up</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Trip history" onPress={() => router.push("/history")} style={s.roundSmall} hitSlop={space.s8}>
             <History size={18} color={color.brandBlack} strokeWidth={1.75} />
           </Pressable>
@@ -110,29 +129,54 @@ export default function Home() {
             </View>
           </View>
         ) : (
-          <View style={s.grid}>
-            {planning.map((t, i) => (
-              <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`${t.name}, ${t.destination_name}, ${formatRange(t.start_date, t.end_date)}, ${PHASE[t.phase]}`} style={{ width: tile, gap: space.s8 }}
-                onPress={() => router.push({ pathname: "/trip/[id]", params: { id: t.id } })}>
-                <View>
-                  <TripCover uri={t.coverUrl} destination={t.destination_name} ratio={1} />
-                  <View style={s.badge}><Badge variant={PHASE_BADGE[t.phase]} label={PHASE[t.phase]} /></View>
+          <>
+            <Pressable accessibilityRole="button" accessibilityLabel={`${next.name}, ${next.destination_name}, ${formatRange(next.start_date, next.end_date)}, ${tripCountdown(next.start_date, next.end_date, next.phase, today)}`} style={s.hero}
+              onPress={() => router.push({ pathname: "/trip/[id]", params: { id: next.id } })}>
+              <TripCover uri={next.coverUrl} destination={next.destination_name} ratio={HERO_RATIO} corner={radius.xLarge} />
+              <Svg pointerEvents="none" style={s.heroShade} width="100%" height="45%" preserveAspectRatio="none">
+                <Defs><LinearGradient id="heroShade" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#000" stopOpacity="0" /><Stop offset="1" stopColor="#000" stopOpacity="0.6" /></LinearGradient></Defs>
+                <Rect width="100%" height="100%" fill="url(#heroShade)" />
+              </Svg>
+              <GlassChip text={tripCountdown(next.start_date, next.end_date, next.phase, today)} style={s.chipTop} />
+              {next.members.length > 0 && (
+                <View style={s.faces}>
+                  <BlurFill />
+                  <AvatarGroup people={next.members} size={32} max={1} onPhoto />
                 </View>
-                <View style={s.meta}>
-                  <View style={s.datePill}><Text maxFontSizeMultiplier={1.3} style={s.dateText}>{formatRange(t.start_date, t.end_date)}</Text></View>
-                  <TripNameTag key={t.name} name={t.name} maxWidth={tile} tilt={i % 2 === 0 ? -2 : 2} />
-                  <Text maxFontSizeMultiplier={1.3} style={s.place}>{t.destination_name}</Text>
+              )}
+              <View style={s.heroText}>
+                <Text maxFontSizeMultiplier={1.3} style={s.heroName}>{next.name}</Text>
+                <Text maxFontSizeMultiplier={1.3} style={s.heroDates}>{formatRange(next.start_date, next.end_date)}</Text>
+              </View>
+            </Pressable>
+            {others.length > 0 && (
+              <>
+                <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={[s.section, s.planning]}>Planning</Text>
+                <View style={s.grid}>
+                  {others.map((t) => (
+                    <Pressable key={t.id} accessibilityRole="button" accessibilityLabel={`${t.name}, ${t.destination_name}, ${formatRange(t.start_date, t.end_date)}, ${tripCountdown(t.start_date, t.end_date, t.phase, today)}`} style={{ width: tile, gap: space.s8 }}
+                      onPress={() => router.push({ pathname: "/trip/[id]", params: { id: t.id } })}>
+                      <View>
+                        <TripCover uri={t.coverUrl} destination={t.destination_name} ratio={1} corner={radius.tile} />
+                        <GlassChip text={tripCountdown(t.start_date, t.end_date, t.phase, today)} style={s.chipTile} />
+                      </View>
+                      <View style={s.meta}>
+                        <Text numberOfLines={2} maxFontSizeMultiplier={1.3} style={s.tileName}>{t.name}</Text>
+                        <Text maxFontSizeMultiplier={1.3} style={s.tileDates}>{formatRange(t.start_date, t.end_date)}</Text>
+                      </View>
+                    </Pressable>
+                  ))}
                 </View>
-              </Pressable>
-            ))}
-          </View>
+              </>
+            )}
+          </>
         )}
 
       </ScrollView>
       {!empty && trips?.ok && (
       <>
       {/* The one primary action stays in reach however many trips there are. */}
-      {/* The bar floats over the list; a blur that thins out toward the top lets it melt into the page. */}
+      {/* The bar floats over the list; a blur that thins out toward the top lets it melt into the page. It starts just above the button, so it stays clear of the cards above. */}
       <View pointerEvents="box-none" style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
         <ProgressiveBlur edge="bottom" />
         <Button label="Start new trip" shine={shine} onPress={() => router.push("/create-trip")} />
@@ -156,13 +200,22 @@ const s = StyleSheet.create({
   dot: { position: "absolute", top: 8, right: 10, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },
-  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: GAP, rowGap: space.s32 },
-  badge: { position: "absolute", bottom: space.s12, left: space.s12, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper },
-  meta: { alignItems: "center", gap: space.s8 },
-  datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous", backgroundColor: color.neutralSolid },
-  dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.charcoal, fontVariant: ["tabular-nums"] },
-  place: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, textAlign: "center", color: color.obsidian },
-  footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.s20, paddingTop: space.s48 },
+  hero: { borderRadius: radius.xLarge, borderCurve: "continuous", overflow: "hidden" },
+  heroShade: { position: "absolute", left: 0, right: 0, bottom: 0 },
+  heroText: { position: "absolute", left: space.s24, right: space.s24, bottom: space.s24, gap: space.s4 },
+  heroName: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.paper },
+  heroDates: { ...type.fieldValue, color: color.paper },
+  planning: { marginTop: space.s16 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: GAP, rowGap: space.s24 },
+  chip: { position: "absolute", overflow: "hidden", borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.glass, paddingHorizontal: space.s16, height: 40, justifyContent: "center" },
+  chipTop: { top: space.s16, left: space.s16 },
+  faces: { position: "absolute", top: space.s16, right: space.s16, height: 40, padding: space.s4, overflow: "hidden", borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.glass, alignItems: "center", justifyContent: "center" },
+  chipTile: { top: space.s8, left: space.s8, paddingHorizontal: space.s12, height: 32 },
+  chipText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, letterSpacing: track(14), color: color.paper },
+  meta: { gap: space.s4 },
+  tileName: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22, letterSpacing: track(16), color: color.obsidian },
+  tileDates: { fontFamily: font.medium, fontSize: 13, lineHeight: 18, letterSpacing: track(13), color: color.slate },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.s20, paddingTop: space.s24 },
   blurStep: { position: "absolute", left: 0, right: 0, bottom: 0 },
   gap: { gap: space.s8 },
   contentEmpty: { flexGrow: 1 },

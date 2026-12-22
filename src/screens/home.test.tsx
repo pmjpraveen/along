@@ -20,7 +20,7 @@ jest.mock("expo-router", () => ({
 }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 
-const trip = (o: object) => ({ id: "t1", name: "Goa with the gang", destination_name: "Goa, India", start_date: "2026-09-25", end_date: "2026-10-02", phase: "active", coverUrl: null, ...o });
+const trip = (o: object) => ({ id: "t1", name: "Goa with the gang", destination_name: "Goa, India", start_date: "2026-09-25", end_date: "2026-10-02", phase: "active", coverUrl: null, members: [], ...o });
 beforeEach(() => { jest.clearAllMocks(); mockUpdate = null; mockCountry = "IN"; useProfile.setState({ me: null }); useSession.setState({ status: "in", pendingInvite: null }); });
 
 test("Home greets me, lists trips I'm planning with their status and short dates, and keeps finished trips in History", async () => {
@@ -30,10 +30,16 @@ test("Home greets me, lists trips I'm planning with their status and short dates
   expect(await screen.findByText("Asha")).toBeTruthy();
   expect(screen.getByText("Ongoing")).toBeTruthy();
   expect(screen.getByText("25 Sep - 2 Oct")).toBeTruthy();
-  expect(screen.getByText("Goa, India")).toBeTruthy();
   expect(screen.queryByText("Ooty weekend")).toBeNull();
   await fireEvent.press(screen.getByRole("button", { name: "Goa with the gang, Goa, India, 25 Sep - 2 Oct, Ongoing" }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/trip/[id]", params: { id: "t1" } });
+});
+
+test("US-HOME the next trip card shows who is going: the first face and how many more", async () => {
+  mockList.mockResolvedValue({ ok: true, trips: [trip({ members: [{ name: "Asha", uri: null, guest: false }, { name: "Ben", uri: null, guest: false }, { name: "Cy", uri: null, guest: true }] })] });
+  await render(<Home />);
+  await screen.findByText("Goa with the gang");
+  expect(screen.getByText("+2")).toBeTruthy();
 });
 
 test("notifications, profile and history are one tap from the top of Home", async () => {

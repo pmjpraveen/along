@@ -53,12 +53,11 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
         return n(5).map((i) => <Row key={i} style={s.rowBetween}><Bar w="45%" /><Box h={31} r={radius.pill} style={{ width: 51 }} /></Row>);
       case "guestRows":   // avatar, name, and the Invite button
         return n(4).map((i) => <Row key={i}><Dot /><Bar w="40%" style={s.grow} /><Box h={30} r={radius.card} style={{ width: 72 }} /></Row>);
-      case "tiles":   // Home: square cover, date pill, name tag, place
-        return <View style={s.tiles}>{n(4).map((i) => (
-          <View key={i} style={{ width: tile, gap: space.s8, alignItems: "center" }}>
-            <Box h={tile} r={radius.tile} style={{ alignSelf: "stretch" }}><Bar w={84} h={32} style={{ ...on, position: "absolute", left: space.s12, bottom: space.s12 }} /></Box>
-            <Bar w={96} h={20} style={{ borderRadius: 6 }} /><Bar w="80%" h={28} style={{ borderRadius: 8 }} /><Bar w="50%" h={14} />
-          </View>))}</View>;
+      case "tiles":   // Home: the next trip as one big card, then two smaller trips
+        return <View style={s.tiles}>
+          <Box h={tile * 2 + space.s32} r={radius.xLarge} style={{ width: "100%" }} />
+          {n(2).map((i) => (<View key={i} style={{ width: tile, gap: space.s8 }}><Box h={tile} r={radius.tile} /><Bar w="70%" h={18} /><Bar w="45%" h={14} /></View>))}
+        </View>;
       case "cards":   // History: a wide card with the date pill, name tag and place
         return n(3).map((i) => (
           <Box key={i} h={168} r={radius.tile} style={s.cardCenter}><Bar w={96} h={20} style={{ ...on, borderRadius: 6 }} /><Bar w="70%" h={30} style={{ ...on, borderRadius: 8 }} /><Bar w="40%" h={14} style={on} /></Box>));

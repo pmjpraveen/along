@@ -49,5 +49,23 @@ export function ongoingFirst<T extends { phase: string }>(trips: T[]): T[] {
   return [...trips.filter((t) => t.phase === "active"), ...trips.filter((t) => t.phase !== "active")];
 }
 
+// Home's order: trips happening now first, then the rest by start date, soonest first, so the first one is the "next up" trip.
+export function nextUpFirst<T extends { phase: string; start_date: string }>(trips: T[]): T[] {
+  return [...trips].sort((a, b) => Number(b.phase === "active") - Number(a.phase === "active") || a.start_date.localeCompare(b.start_date));
+}
+
 // The six colours a completed trip's card can take (from the design). The database gives each trip one when it is created; a trip stores its index, 0 to 5.
 export const CARD_COLORS = ["#ffc091", "#e5ebff", "#ebe0d9", "#d9e0ab", "#def6ff", "#fff27b"] as const;
+
+// The short line on a Home card: where the trip stands today (both dates and today are ISO, "2026-12-24").
+export function tripCountdown(start: string, end: string, phase: string, today: string): string {
+  const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  if (phase === "draft") return "Draft";
+  const until = day(start) - day(today);
+  const inRange = until <= 0 && day(end) >= day(today);
+  if (inRange) return `Day ${Math.round(day(today) - day(start)) + 1} of ${Math.round(day(end) - day(start)) + 1}`;
+  if (phase === "active") return "Ongoing";
+  if (until === 1) return "Starts tomorrow";
+  if (until > 1) return `Starts in ${Math.round(until)} days`;
+  return "Upcoming";
+}
