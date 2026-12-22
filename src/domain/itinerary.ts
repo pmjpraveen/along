@@ -23,6 +23,16 @@ export function groupByDay(items: Item[]): Day[] {
   }));
 }
 
+// One day rearranged (ids = every plan of that day in the wanted order). The day's time slots, in their current order with untimed ones
+// last, go to the plans in the new order, so the day still reads by time. The server does the same in reorder_itinerary_day.
+export function reorderDay(items: Item[], ids: string[]): Item[] {
+  const want = new Set(ids);
+  const day = items.filter((i) => want.has(i.id));
+  const slots = groupByDay(day).flatMap((d) => d.items).map((i) => ({ start_time: i.start_time, end_time: i.end_time }));
+  const next = new Map(ids.map((id, k) => [id, { ...slots[k], sort_order: k }]));
+  return items.map((i) => (next.has(i.id) ? { ...i, ...next.get(i.id)! } : i));
+}
+
 // Every day of the trip (start to end, ISO dates) plus any day that has an item outside those dates, ascending, so the day chips
 // cover empty days too. ponytail: a range over 90 days is cut to 90; a longer trip would need horizontal paging.
 export function tripDays(start: string, end: string, extra: string[] = []): string[] {

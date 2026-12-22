@@ -54,7 +54,7 @@ type Person = { name: string; uri?: string | null; guest?: boolean };
 
 // Overlapping avatars, then a "+N" circle for the rest ("text with numbers" in the design system). With `onPress` the whole group is a button
 // (it opens the people list); the touch area is at least 44pt tall.
-export function AvatarGroup({ people, size = 40, max = 3, onPress, onPhoto }: { people: Person[]; size?: AvatarSize; max?: number; onPress?: () => void; onPhoto?: boolean }) {
+export function AvatarGroup({ people, size = 40, max = 3, onPress, onPhoto, dark }: { people: Person[]; size?: AvatarSize; max?: number; onPress?: () => void; onPhoto?: boolean; dark?: boolean }) {
   const shown = people.slice(0, max);
   const more = people.length - shown.length;
   const label = `${people.length} ${people.length === 1 ? "person" : "people"}`;
@@ -68,7 +68,7 @@ export function AvatarGroup({ people, size = 40, max = 3, onPress, onPhoto }: { 
       {more > 0 && (
         <View style={[s.ring, onPhoto && s.bare, { borderRadius: size, borderCurve: "continuous", marginLeft: -Math.round(size * 0.2) }]}>
           <View style={[s.circle, { width: size, height: size }, onPhoto && s.clear]}>
-            <Text maxFontSizeMultiplier={1.2} style={[s.initials, onPhoto && { color: color.paper }, { fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>+{more}</Text>
+            <Text maxFontSizeMultiplier={1.2} style={[s.initials, onPhoto && { color: dark ? color.obsidian : color.paper }, { fontSize: Math.round(size * 0.4), lineHeight: Math.round(size * 0.5) }]}>+{more}</Text>
           </View>
         </View>
       )}

@@ -1,4 +1,4 @@
-import { createItem, deleteItem, moveItem, updateItem } from "./itinerary";
+import { createItem, deleteItem, moveItem, reorderDay, updateItem } from "./itinerary";
 
 const mockRpc = jest.fn();
 jest.mock("./supabase", () => ({ supabase: { rpc: (...a: unknown[]) => mockRpc(...a) } }));
@@ -74,4 +74,12 @@ test("US-03 a stale edit is flagged, a refused edit says who can edit, and being
   expect(await updateItem({ id: "i1", version: 1, title: "x", day: "2026-12-03", startTime: null })).toEqual({ ok: false, message: "Only the person who added this plan or the trip owner can edit it." });
   mockRpc.mockRejectedValueOnce(new Error("network"));
   expect(await updateItem({ id: "i1", version: 1, title: "x", day: "2026-12-03", startTime: null })).toMatchObject({ ok: false });
+});
+
+test("US-04 rearranging sends the day's plans in the new order, and a stale list is reported", async () => {
+  mockRpc.mockResolvedValue({ error: null });
+  expect(await reorderDay("t1", "2026-12-02", ["b", "a"])).toEqual({ ok: true });
+  expect(mockRpc).toHaveBeenCalledWith("reorder_itinerary_day", { p_trip: "t1", p_day: "2026-12-02", p_ids: ["b", "a"] });
+  mockRpc.mockResolvedValue({ error: { message: "stale_order", code: "P0001" } });
+  expect(await reorderDay("t1", "2026-12-02", ["b"])).toMatchObject({ ok: false, stale: true });
 });

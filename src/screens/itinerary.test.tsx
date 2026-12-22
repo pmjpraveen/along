@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { useToast } from "../stores/toast";
 import Itinerary from "../../app/trip/[id]/(tabs)/index";
@@ -32,6 +33,27 @@ const base = {
 beforeEach(() => { mockLoad.mockReset(); mockMove.mockReset(); mockRole = "owner"; });
 const load = (item: object) => mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [{ ...base, ...item }] });
 
+const tapLunch = async (over: object) => {
+  const open = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  open.mockClear();
+  load(over);
+  await render(<Itinerary />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Lunch" }));
+  return open;
+};
+
+test("US-05 tapping a plan with a pin opens that pin in Maps", async () => {
+  expect(await tapLunch({ latitude: 15.5, longitude: 73.8, formatted_address: "Baga" })).toHaveBeenCalledWith("https://www.google.com/maps/search/?api=1&query=15.5,73.8");
+});
+
+test("US-05 tapping a plan with only place text searches that text in Maps", async () => {
+  expect(await tapLunch({ location_text: "Fish Curry Place, Goa" })).toHaveBeenCalledWith("https://www.google.com/maps/search/?api=1&query=Fish%20Curry%20Place%2C%20Goa");
+});
+
+test("US-05 tapping a plan with no place opens nothing", async () => {
+  expect(await tapLunch({})).not.toHaveBeenCalled();
+});
+
 test("3.4 the location is not written on the card, whether it is plain text, a resolved place or a link that never resolved", async () => {
   load({ location_text: "Fish Curry Place, Goa" });
   await render(<Itinerary />);
@@ -63,7 +85,7 @@ test("3.5 moving an item sends the new day with the version I saw, then reloads 
   load({ version: 3 });
   mockMove.mockResolvedValue({ ok: true });
   await render(<Itinerary />);
-  await fireEvent(await screen.findByRole("button", { name: "Lunch" }), "longPress");
+  await fireEvent.press(await screen.findByRole("button", { name: "Options for Lunch" }));
   await fireEvent.press(screen.getByRole("button", { name: "New day for Lunch" }));
   await waitFor(() => expect(mockMove).toHaveBeenCalledWith("i1", "2026-12-04", 3));
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(2));
@@ -73,7 +95,7 @@ test("3.5 a rejected move shows the reason and reloads so the user sees the curr
   load({});
   mockMove.mockResolvedValue({ ok: false, stale: true, message: "Someone else just changed this item. It's been refreshed. Try again." });
   await render(<Itinerary />);
-  await fireEvent(await screen.findByRole("button", { name: "Lunch" }), "longPress");
+  await fireEvent.press(await screen.findByRole("button", { name: "Options for Lunch" }));
   await fireEvent.press(screen.getByRole("button", { name: "New day for Lunch" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/Someone else just changed/);
   expect(mockLoad).toHaveBeenCalledTimes(2);
@@ -93,7 +115,7 @@ test("Delete plan deletes at once with no confirmation, reloads, and the Plan de
   mockDelete.mockResolvedValue({ ok: true });
   mockRestore.mockResolvedValue({ ok: true });
   await render(<Itinerary />);
-  await fireEvent(await screen.findByRole("button", { name: "Lunch" }), "longPress");
+  await fireEvent.press(await screen.findByRole("button", { name: "Options for Lunch" }));
   await fireEvent.press(screen.getByRole("button", { name: "Delete plan" }));
   await waitFor(() => expect(mockDelete).toHaveBeenCalledWith("i1"));
   expect(mockDelete).toHaveBeenCalledTimes(1);
@@ -111,7 +133,7 @@ test("a refused delete shows the reason and offers no Undo", async () => {
   useToast.setState({ message: "", action: undefined });
   mockDelete.mockResolvedValue({ ok: false, message: "Only the person who added this plan or the trip owner can delete it." });
   await render(<Itinerary />);
-  await fireEvent(await screen.findByRole("button", { name: "Lunch" }), "longPress");
+  await fireEvent.press(await screen.findByRole("button", { name: "Options for Lunch" }));
   await fireEvent.press(screen.getByRole("button", { name: "Delete plan" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/Only the person who added/);
   expect(useToast.getState().action).toBeUndefined();

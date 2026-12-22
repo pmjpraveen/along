@@ -1,4 +1,4 @@
-import { groupByDay, Item, tripDays, validateItem } from "./itinerary";
+import { groupByDay, Item, reorderDay, tripDays, validateItem } from "./itinerary";
 
 test("tripDays lists every trip day including empty ones, plus days with items outside the range, ascending and without duplicates", () => {
   expect(tripDays("2026-12-01", "2026-12-03")).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"]);
@@ -32,4 +32,13 @@ test("US-03 an item outside the trip dates still groups on its own date", () => 
 test("US-03 title and date are required", () => {
   expect(validateItem({ title: " ", day: "" })).toEqual({ title: "Give this a title.", day: "Pick a date." });
   expect(validateItem({ title: "Beach", day: "2026-12-02" })).toEqual({});
+});
+
+test("US-04 rearranging a day hands its time slots to the plans in the new order", () => {
+  const it = (id: string, start: string | null, sort: number): Item => ({ id, version: 1, title: id, type: "activity", day_date: "2026-12-02", start_time: start, end_time: null, sort_order: sort, is_outside_trip_range: false, participants: [], location_text: null, location_url: null, latitude: null, longitude: null, formatted_address: null });
+  const other = { ...it("z", "09:00", 0), day_date: "2026-12-03" };
+  const out = reorderDay([it("a", "08:00", 0), it("b", "10:00", 1), it("c", null, 2), other], ["c", "a", "b"]);
+  const day = groupByDay(out.filter((i) => i.day_date === "2026-12-02")).flatMap((d) => d.items);
+  expect(day.map((i) => `${i.id}@${i.start_time}`)).toEqual(["c@08:00", "a@10:00", "b@null"]);
+  expect(out.find((i) => i.id === "z")).toEqual(other);
 });

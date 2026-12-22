@@ -84,6 +84,19 @@ export async function moveItem(itemId: string, day: string, version: number): Pr
   }
 }
 
+// Saves one day's new order. The server hands the day's time slots to the plans in this order, and refuses a list that is not the day's plans right now.
+export async function reorderDay(tripId: string, day: string, ids: string[]): Promise<MoveResult> {
+  try {
+    const { error } = await supabase.rpc("reorder_itinerary_day", { p_trip: tripId, p_day: day, p_ids: ids });
+    if (!error) return { ok: true };
+    if (isOffline(error.message)) return { ok: false, message: OFFLINE };
+    if (error.message === "stale_order") return { ok: false, stale: true, message: "The plans on this day just changed. It's been refreshed. Try again." };
+    return { ok: false, message: error.code === "42501" ? "Only the person who added a plan or the trip owner can move it." : "Couldn't rearrange the plans. Try again." };
+  } catch {
+    return { ok: false, message: OFFLINE };
+  }
+}
+
 export type DeleteItemResult = { ok: true } | { ok: false; message: string };
 
 // Deletes a plan. The person who added it or the trip owner can; the server refuses anyone else.
