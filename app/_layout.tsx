@@ -9,6 +9,7 @@ import { Toast } from "../src/components/Toast";
 import { StatusBarScrim } from "../src/components/StatusBarScrim";
 import { startConnectivity } from "../src/offline/connectivity";
 import { startSync } from "../src/offline/sync";
+import { countOpenAndMaybeAsk } from "../src/review";
 import { initSession, useSession } from "../src/stores/session";
 import { useProfile } from "../src/stores/profile";
 
@@ -35,6 +36,13 @@ export default function Layout() {
   const endSplash = useCallback(() => setSplashDone(true), []);
   // The offline queue only runs while signed in, so a queued expense is never sent (or rejected) without a session.
   useEffect(() => { if (status === "in") startSync(); else if (status === "out") useProfile.getState().set(null); }, [status]);
+
+  // Once the person is in and the opening animation is over, count this open; from the 3rd the phone's rating sheet appears a moment later.
+  useEffect(() => {
+    if (status !== "in" || !splashDone) return;
+    const t = setTimeout(() => { countOpenAndMaybeAsk(); }, 4000);
+    return () => clearTimeout(t);
+  }, [status, splashDone]);
 
   return (
     <View style={{ flex: 1 }}>
