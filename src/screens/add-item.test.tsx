@@ -9,8 +9,10 @@ const mockBack = jest.fn();
 jest.mock("../api/location", () => ({ resolveLocation: async (t: string) => t.includes("google") ? { text: t, url: t, place: { lat: 1, lng: 2, name: "Spot" } } : { text: t, url: null, place: null } }));
 jest.mock("../components/MapPreview", () => ({ MapPreview: ({ place }: { place: { name: string } }) => { const { Text } = require("react-native"); return <Text>{`Map of ${place.name}`}</Text>; } }));
 const mockSearch = jest.fn();
+const mockCascade = jest.fn(async (..._a: unknown[]) => ({ ok: true, changed: 0 }));
 jest.mock("../api/placeSearch", () => ({ searchPlaces: (...a: unknown[]) => mockSearch(...a) }));
 jest.mock("../api/itinerary", () => ({ createItem: (...a: unknown[]) => mockCreate(...a), updateItem: (...a: unknown[]) => mockUpdate(...a),
+  cascadeDayTimes: (...a: unknown[]) => mockCascade(...a),
   loadItinerary: async () => ({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-03" }, items: mockItems }) }));
 jest.mock("../components/DateField", () => ({ DateField: () => null }));
 jest.mock("../components/TimeField", () => ({ TimeField: () => null }));
@@ -146,6 +148,7 @@ test("US-03 editing a plan opens the form filled in, and Save sends every field 
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
   expect(mockCreate).not.toHaveBeenCalled();
+  expect(mockCascade).toHaveBeenCalledWith("t1", "2026-12-03", "i1");   // US-04 the day's later plans follow
   expect(mockUpdate).toHaveBeenCalledWith({ id: "i1", version: 3, title: "Beach sunset", day: "2026-12-03", startTime: "10:00",
     location: { text: "Baga", url: null, place: { lat: 15.55, lng: 73.75, name: "Baga" } }, description: "Bring sunscreen" });
 });

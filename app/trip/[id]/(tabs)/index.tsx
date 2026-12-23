@@ -9,7 +9,7 @@ import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from
 import { Pressable } from "../../../../src/components/Pressable";
 import Animated, { Extrapolation, interpolate, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, type SharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { deleteItem, ItineraryResult, loadItinerary, moveItem, reorderDay, restoreItem } from "../../../../src/api/itinerary";
+import { cascadeDayTimes, deleteItem, ItineraryResult, loadItinerary, moveItem, reorderDay, restoreItem } from "../../../../src/api/itinerary";
 import { listMembers, Member } from "../../../../src/api/members";
 import { loadTripStatus } from "../../../../src/api/trips";
 import { toast } from "../../../../src/stores/toast";
@@ -125,7 +125,7 @@ export default function Trip() {
     setState((s) => (s?.ok ? { ...s, items: reorderItems(s.items, ids) } : s));
     haptic.tap();
     const r = await reorderDay(id, day, ids);
-    if (!r.ok) { haptic.warn(); setMoveError(r.message); }
+    if (!r.ok) { haptic.warn(); setMoveError(r.message); } else await cascadeDayTimes(id, day);   // then the later plans' times follow the new order by distance
     await load();
   };
   // Deleting a plan is instant and can be undone: a plan is only hidden, so the toast offers to bring it straight back (no "are you sure").

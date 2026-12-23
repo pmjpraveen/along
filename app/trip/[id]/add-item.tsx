@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createItem, loadItinerary, updateItem } from "../../../src/api/itinerary";
+import { cascadeDayTimes, createItem, loadItinerary, updateItem } from "../../../src/api/itinerary";
 import { resolveLocation, ResolvedLocation } from "../../../src/api/location";
 import { Alert } from "../../../src/components/Alert";
 import { Button, glossFill } from "../../../src/components/Buttons";
@@ -96,6 +96,7 @@ export default function AddItem() {
     const r = itemId
       ? await updateItem({ id: itemId, version, title, day: date, startTime: time, location: loc ?? undefined, description: message })
       : await createItem({ tripId: id, title, type: "activity", day: date, startTime: time, participantIds: [], location: loc ?? undefined, description: message });
+    if (r.ok && itemId) await cascadeDayTimes(id, date, itemId);   // the day's later plans follow the first one's new time or place
     setBusy(false);
     if (r.ok) { haptic.success(); toast(itemId ? "Plan updated" : "Plan added"); router.back(); }
     else setFormError(r.message);
