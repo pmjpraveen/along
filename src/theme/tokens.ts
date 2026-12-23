@@ -25,7 +25,7 @@ export const product = {
 // Button fills for the hovered (pointer) and pressed (finger down) states, by button type.
 export const buttonState = {
   primary: { hover: "#383838", pressed: "#000000" },
-  secondary: { hover: "#e9e9e9", pressed: "#dcdcdc" },
+  secondary: { hover: "#ebe6e3", pressed: "#e0dad6" },
   destructive: { hover: "#fdf2f2", pressed: "#fbe2e2" },
   tertiary: { hover: "#f4f4f4", pressed: "#e8e8e8" },
 } as const;
@@ -37,7 +37,7 @@ export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
   forestInk: core.forestGreen,
   brandBlack: "#222222", scrim: "rgba(0,0,0,0.25)", glass: "rgba(34,34,34,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
-   dateFill: "#222222", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f2f2f2", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
+   dateFill: "#222222", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: secondary.darkGold, updateGold: "#ffcc3d", alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
   // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.

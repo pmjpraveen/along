@@ -1,13 +1,14 @@
+import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Linking, Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import { Button } from "./Buttons";
 import { haptic } from "../haptics";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { X } from "../icons";
 import { motion } from "../theme/motion";
 import { color, radius, space, type } from "../theme/tokens";
-import { Button } from "./Buttons";
 import { Pressable } from "./Pressable";
 
 // "Update required": a card that slides up over Home while this install is behind the store. The purple along tile on top, a short line, and one
@@ -29,7 +30,8 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
     <Modal transparent visible={open} animationType="none" onRequestClose={close} accessibilityViewIsModal>
       <View style={s.root}>
         <Animated.View style={[s.scrim, scrim]}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={close} style={s.fill} />
+          <BlurView pointerEvents="none" intensity={30} tint="default" style={s.fill} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={close} style={s.over} />
         </Animated.View>
         <Animated.View style={[s.card, card]}>
           <View style={s.hero}>
@@ -54,7 +56,8 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
 const s = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.scrim },
-  fill: { flex: 1 },
+  fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  over: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   card: { marginHorizontal: space.s8, marginBottom: space.s8, overflow: "hidden", borderRadius: 56, borderCurve: "continuous", backgroundColor: color.paper },
   hero: { aspectRatio: 2, backgroundColor: color.obsidian },
   image: { width: "100%", height: "100%" },
@@ -62,5 +65,5 @@ const s = StyleSheet.create({
   text: { gap: space.s8, paddingHorizontal: space.s20, paddingTop: space.s16 },
   title: { ...type.label, fontSize: 22, lineHeight: 28, color: color.obsidian },
   body: { ...type.fieldValue, color: color.obsidian },
-  action: { padding: space.s16 + 2 },   // the button's 2px outer ring sits outside its box, so 16 to the ring
+  action: { padding: space.s16 + 2 },
 });

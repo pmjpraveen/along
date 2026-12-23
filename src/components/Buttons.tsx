@@ -15,7 +15,7 @@ type Props = {
   shine?: number;   // a glint sweeps across the button this many times when it appears (0 or unset: none)
 };
 
-// The app's button: five types x three sizes x active/disabled, all pill-shaped. The primary one is the website's glossy black pill: a lit
+// The app's button: five types x three sizes x active/disabled, all pill-shaped. The primary one is the glossy maroon pill: a lit
 // top edge, a thin dark rim and a soft drop shadow, with a brighter fill on hover and a darker one on press.
 //   primary    #222222 fill, white label                 secondary / secondaryNeutral   #f2f2f2 fill, #222222 label
 //   destructive  white fill, red 1px border and label    tertiary                       no fill, underlined #222222 label
@@ -30,7 +30,7 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
     disabled && disabledBox[kind],
   ];
   const hugs = size !== "large";
-  const glossy = kind === "primary" && !disabled;   // the website's glossy black pill
+  const glossy = kind === "primary" && !disabled;   // the glossy maroon pill
   const labelStyle = [
     size === "small" ? type_.small : type_.large,
     { color: disabled ? (kind === "tertiary" ? color.borderNeutral : color.pebble) : kind === "destructive" ? color.alarmRed : kind === "primary" ? color.paper : color.brandBlack },
@@ -53,9 +53,9 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
 }
 
 const GLOSS = {
-  rest: "linear-gradient(#333333, #151515 55%, #0b0b0b)",
-  hover: "linear-gradient(#454545, #272727 55%, #1c1c1c)",
-  pressed: "linear-gradient(#222222, #0c0c0c 55%, #000000)",
+  rest: "linear-gradient(#5f0a20, #4a0a1b 55%, #36070f)",
+  hover: "linear-gradient(#72102a, #5a1023 55%, #430b17)",
+  pressed: "linear-gradient(#4a0818, #38060f 55%, #26040a)",
 } as const;
 
 const stateKey = (k: ButtonType) => (k === "secondaryNeutral" ? "secondary" : k);
@@ -70,7 +70,7 @@ const type_ = { large: type.buttonLarge, small: type.buttonSmall };
 
 const s = StyleSheet.create({
   base: { alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 1, borderColor: "transparent" },
-  gloss: { boxShadow: "inset 0 1px 1px rgba(255,255,255,0.28), inset 0 -2px 4px rgba(255,255,255,0.08), 0 0 0 2px #2c2c2c, 0 10px 20px -8px rgba(0,0,0,0.55)" },
+  gloss: { boxShadow: "inset 0 1px 1px rgba(255,205,215,0.3), inset 0 -2px 4px rgba(255,205,215,0.08), 0 0 0 1.5px #5b2a37" },
   // Focus: a 2px ring 2px outside the button.
   ring: { position: "absolute", top: -4, left: -4, right: -4, bottom: -4, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 2, borderColor: color.brandBlack },
   clipFill: { ...StyleSheet.absoluteFill as object, overflow: "hidden", borderRadius: radius.pill },
