@@ -1,4 +1,4 @@
-import { BedDouble, Car, Compass, Fuel, Receipt, ShoppingBag, ShoppingBasket, Ticket, Utensils } from "../icons";
+import { BedDouble, Car, Compass, Fuel, Receipt, ShoppingBag, ShoppingBasket, Ticket, Utensils } from "../glyphs";
 import { StyleSheet, View } from "react-native";
 import { color, radius } from "../theme/tokens";
 

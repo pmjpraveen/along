@@ -29,5 +29,5 @@ const s = StyleSheet.create({
   thin: { borderWidth: 1, borderColor: color.inputBorder, paddingHorizontal: space.s16 },
   focus: { borderWidth: 3, borderColor: color.brandBlack, paddingHorizontal: 14 },
   input: { flex: 1, height: 48, paddingVertical: 0, ...valueType, color: color.obsidian },
-  clear: { width: 24, height: 24, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  clear: { width: 24, height: 24, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
 });

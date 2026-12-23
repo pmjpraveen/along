@@ -21,21 +21,21 @@ export default function TripTabs() {
         labelStyle={{ default: { color: color.iconInk }, selected: { color: color.brandBlack } }}>
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Label>Trip</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "map", selected: "map.fill" }} md="map" />
+          <NativeTabs.Trigger.Icon src={{ default: require("../../../../assets/tab-icons/trip.png"), selected: require("../../../../assets/tab-icons/trip-selected.png") }} />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="expenses">
           <NativeTabs.Trigger.Label>Expenses</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "creditcard", selected: "creditcard.fill" }} md="payments" />
+          <NativeTabs.Trigger.Icon src={{ default: require("../../../../assets/tab-icons/expenses.png"), selected: require("../../../../assets/tab-icons/expenses-selected.png") }} />
         </NativeTabs.Trigger>
         <NativeTabs.Trigger name="activity">
           <NativeTabs.Trigger.Label>Activity</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={{ default: "clock", selected: "clock.fill" }} md="history" />
+          <NativeTabs.Trigger.Icon src={{ default: require("../../../../assets/tab-icons/activity.png"), selected: require("../../../../assets/tab-icons/activity-selected.png") }} />
         </NativeTabs.Trigger>
         {/* iOS: the "search" role draws a separate round button beside the bar; the "+" below sits exactly over it. */}
         {Platform.OS === "ios" && (
           <NativeTabs.Trigger name="add" role="search">
             <NativeTabs.Trigger.Label>Add</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon sf="plus" />
+            <NativeTabs.Trigger.Icon src={require("../../../../assets/tab-icons/add.png")} />
           </NativeTabs.Trigger>
         )}
       </NativeTabs>

@@ -86,5 +86,5 @@ const s = StyleSheet.create({
   cardText: { ...type.fieldMessage, color: color.charcoal },
   title: { ...type.buttonLarge, color: color.obsidian },
   onRed: { color: color.paper },
-  dismiss: { width: 24, height: 24, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.softGrey },
+  dismiss: { width: 24, height: 24, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.buttonGrey },
 });

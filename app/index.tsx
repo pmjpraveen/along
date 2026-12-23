@@ -26,7 +26,7 @@ import { useSession } from "../src/stores/session";
 import { color, font, radius, space, type, track } from "../src/theme/tokens";
 
 const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
-const NO_TRIPS = require("../assets/illustrations/no-trips.png");
+const NO_TRIPS = require("../assets/illustrations/first-trip.webp");
 const GAP = space.s12;
 const HERO_RATIO = 0.78;   // the next trip's photo is taller than wide
 
@@ -97,7 +97,7 @@ export default function Home() {
             {unread > 0 && <View style={s.dot} />}
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Profile and travel passport" onPress={() => router.push("/profile")} hitSlop={space.s4}>
-            <Avatar name={name ?? ""} uri={me?.avatarUrl} size={40} />
+            <Avatar name={name ?? ""} uri={me?.avatarUrl} size={48} />
           </Pressable>
         </View>
 
@@ -120,9 +120,11 @@ export default function Home() {
           </View>
         ) : empty ? (
           <View style={s.empty}>
-            <Image accessible accessibilityRole="image" accessibilityLabel="A traveller sitting on a bag, reading a map" accessibilityIgnoresInvertColors source={NO_TRIPS} style={s.emptyImage} resizeMode="contain" />
-            <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>No trips planned</Text>
-            <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Pick a place, invite your friends and start planning."}</Text>
+            <View style={s.emptyCenter}>
+              <Image accessible accessibilityRole="image" accessibilityLabel="A suitcase packed with travel essentials" accessibilityIgnoresInvertColors source={NO_TRIPS} style={s.emptyImage} resizeMode="contain" />
+              <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>{hasFinished ? "No trips planned" : "Plan your first trip"}</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Plan new trip now with your friends"}</Text>
+            </View>
             <View style={s.emptyAction}>
               <Button label="Start new trip" shine={shine} onPress={() => router.push("/create-trip")} />
               {hasFinished && <Button label="See completed trips" type="secondary" onPress={() => router.push("/history")} />}
@@ -195,8 +197,8 @@ const s = StyleSheet.create({
   greeting: { flex: 1 },
   hi: { ...type.fieldMessage, color: color.obsidian },
   name: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.obsidian },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   dot: { position: "absolute", top: 8, right: 10, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },
@@ -219,8 +221,9 @@ const s = StyleSheet.create({
   blurStep: { position: "absolute", left: 0, right: 0, bottom: 0 },
   gap: { gap: space.s8 },
   contentEmpty: { flexGrow: 1 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.s8 },
-  emptyImage: { width: 150, height: 150, marginBottom: space.s4 },
+  empty: { flex: 1 },
+  emptyCenter: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.s8 },
+  emptyImage: { width: 250, height: 286, marginBottom: space.s16 },
   emptyTitle: { ...type.sheetTitle, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.obsidian },
   emptyBody: { ...type.fieldValue, textAlign: "center", color: color.slate },
   emptyAction: { alignSelf: "stretch", marginTop: space.s16, gap: space.s12 },
