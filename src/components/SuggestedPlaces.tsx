@@ -60,12 +60,12 @@ export function SuggestedPlaces({ tripId, destination, day, dayLabel, onAdded, o
               <View style={[s.hero, !photo && { backgroundColor: tint }]}>
                 {photo
                   ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo as string }} contentFit="cover" style={s.fill} />
-                  : <View style={s.fill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Compass size={72} color={color.paper} strokeWidth={1.25} style={s.bigIcon} /></View>}
+                  : <View style={s.fill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Compass size={22} color={color.paper} strokeWidth={1.25} style={s.bigIcon} /></View>}
                 {photo && <View pointerEvents="none" style={s.shade} />}
                 <View style={s.chips}>
                   <View style={s.glass}><Text maxFontSizeMultiplier={1.3} style={s.glassText}>{p.km === null ? p.label : p.km < 1 ? "Under 1 km away" : `${p.km} km away`}</Text></View>
                   {added.has(p.id)
-                    ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={16} color={color.obsidian} strokeWidth={3} /><Text maxFontSizeMultiplier={1.3} style={s.doneText}>Added</Text></View>
+                    ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={22} color={color.obsidian} strokeWidth={3} /><Text maxFontSizeMultiplier={1.3} style={s.doneText}>Added</Text></View>
                     : <Pressable accessibilityRole="button" accessibilityLabel={`Add to ${dayLabel}`} accessibilityHint={p.title} disabled={adding !== null} onPress={() => add(p)} hitSlop={space.s8} style={s.add}>
                         <Text maxFontSizeMultiplier={1.3} style={s.addText}>{adding === p.id ? "Adding…" : `Add to ${dayLabel}`}</Text>
                       </Pressable>}

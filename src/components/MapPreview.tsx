@@ -25,7 +25,7 @@ export function MapPreview({ place, address }: { place: Place; address?: string 
         {width > 0 && tilesFor(place, width, HEIGHT).map((t) => (
           <Image key={t.key} testID="map-tile" source={{ uri: t.uri, headers: HEADERS }} cachePolicy="memory-disk" transition={0} accessible={false} style={[s.tile, { left: t.left, top: t.top }]} />
         ))}
-        <View pointerEvents="none" style={s.pin}><MapPin size={16} color={color.paper} strokeWidth={2} /></View>
+        <View pointerEvents="none" style={s.pin}><MapPin size={22} color={color.paper} strokeWidth={2} /></View>
         <Pressable accessibilityRole="link" accessibilityLabel="Map data from OpenStreetMap contributors" hitSlop={8} dip={false}
           onPress={() => Linking.openURL(COPYRIGHT)} style={s.credit}>
           <Text maxFontSizeMultiplier={1.2} style={s.creditText}>© OpenStreetMap contributors</Text>

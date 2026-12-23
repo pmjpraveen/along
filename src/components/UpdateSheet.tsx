@@ -37,7 +37,7 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
           <View style={s.hero}>
             <Image accessibilityIgnoresInvertColors source={require("../../assets/images/update-hero.jpg")} contentFit="cover" style={s.image} />
             <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={close} hitSlop={space.s8} style={s.back}>
-              <X size={20} color={color.paper} strokeWidth={2} />
+              <X size={22} color={color.paper} strokeWidth={2} />
             </Pressable>
           </View>
           <View accessibilityRole="alert" style={s.text}>

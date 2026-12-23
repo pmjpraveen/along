@@ -86,7 +86,7 @@ export default function CreateTrip() {
           </View>
         ) : (
           <Pressable accessibilityRole="button" accessibilityLabel="Add image" onPress={pickCover} style={s.cover}>
-            <View style={s.coverIcon}><ImageIcon size={24} color={color.forestInk} strokeWidth={1.75} /></View>
+            <View style={s.coverIcon}><ImageIcon size={22} color={color.forestInk} strokeWidth={1.75} /></View>
             <Text maxFontSizeMultiplier={1.3} style={s.coverText}>Add Image</Text>
           </Pressable>
         )}
@@ -113,7 +113,7 @@ export default function CreateTrip() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.brandBlack, marginBottom: space.s4 },
   cover: { minHeight: 154, borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.cream, alignItems: "center", justifyContent: "center", gap: space.s12, overflow: "hidden" },
   thumb: { width: 104, height: 104, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.neutralWash },

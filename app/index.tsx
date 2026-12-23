@@ -93,7 +93,7 @@ export default function Home() {
             {me ? <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.name}>{firstName || "traveller"}</Text> : <Skeleton label="Loading your name" variant="greetingName" />}
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => router.push("/notifications")} style={s.round}>
-            <Bell size={20} color={color.brandBlack} strokeWidth={1.75} />
+            <Bell size={22} color={color.brandBlack} strokeWidth={1.75} />
             {unread > 0 && <View style={s.dot} />}
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Profile and travel passport" onPress={() => router.push("/profile")} hitSlop={space.s4}>
@@ -106,7 +106,7 @@ export default function Home() {
         {!empty && (        <View style={s.sectionRow}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Next up</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Trip history" onPress={() => router.push("/history")} style={s.roundSmall} hitSlop={space.s8}>
-            <History size={18} color={color.brandBlack} strokeWidth={1.75} />
+            <History size={22} color={color.brandBlack} strokeWidth={1.75} />
           </Pressable>
         </View>
         )}
@@ -199,7 +199,7 @@ const s = StyleSheet.create({
   name: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.obsidian },
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
-  dot: { position: "absolute", top: 8, right: 10, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
+  dot: { position: "absolute", top: 11, right: 15, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },
   hero: { borderRadius: radius.xLarge, borderCurve: "continuous", overflow: "hidden" },

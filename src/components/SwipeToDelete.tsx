@@ -14,7 +14,7 @@ export function SwipeToDelete({ children, label, onDelete }: { children: ReactNo
     <ReanimatedSwipeable ref={ref} overshootRight={false} rightThreshold={40}
       renderRightActions={() => (
         <Pressable accessibilityRole="button" accessibilityLabel={label} dip={false} onPress={() => { onDelete(); ref.current?.close(); }} style={s.button}>
-          <Trash2 size={18} color={color.paper} strokeWidth={1.75} />
+          <Trash2 size={22} color={color.paper} strokeWidth={1.75} />
           <Text maxFontSizeMultiplier={1.3} style={s.text}>Delete</Text>
         </Pressable>
       )}>

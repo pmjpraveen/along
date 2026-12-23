@@ -21,7 +21,7 @@ import { AvatarGroup } from "../../../../src/components/Avatar";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useReduceTransparency } from "../../../../src/hooks/useReduceTransparency";
 import { Badge } from "../../../../src/components/Badge";
-import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
+import { PrimaryButton, TextButton, glossFill } from "../../../../src/components/Buttons";
 import { DateField } from "../../../../src/components/DateField";
 import { ReorderList } from "../../../../src/components/ReorderList";
 import { SuggestedPlaces } from "../../../../src/components/SuggestedPlaces";
@@ -253,7 +253,7 @@ export default function Trip() {
                             {canManage(i) && (
                               <Pressable accessibilityRole="button" accessibilityLabel={`Options for ${i.title}`} accessibilityState={{ expanded: moving === i.id }} hitSlop={space.s8}
                                 onPress={() => setMoving(moving === i.id ? null : i.id)} style={s.more}>
-                                <MoreHorizontal size={18} color={color.iconInk} strokeWidth={2} />
+                                <MoreHorizontal size={22} color={color.iconInk} strokeWidth={2} />
                                 </Pressable>
                             )}
                           </View>
@@ -276,10 +276,10 @@ export default function Trip() {
                               <View style={[s.move]}>
                                 <DateField compact dark label={`New day for ${i.title}`} value={i.day_date} min={ok.trip.start_date} max={ok.trip.end_date} onChange={(day) => move(i.id, i.version, day)} />
                                 <Pressable accessibilityRole="button" accessibilityLabel="Edit plan" onPress={() => edit(i)} hitSlop={space.s4} style={s.edit}>
-                                  <Pencil size={18} color={color.paper} strokeWidth={1.75} />
+                                  <Pencil size={22} color={color.paper} strokeWidth={1.75} />
                                 </Pressable>
                                 <Pressable accessibilityRole="button" accessibilityLabel="Delete plan" onPress={() => removePlan(i)} hitSlop={space.s4} style={s.trash}>
-                                  <Trash2 size={18} color={color.paper} strokeWidth={1.75} />
+                                  <Trash2 size={22} color={color.paper} strokeWidth={1.75} />
                                 </Pressable>
                               </View>
                             )}
@@ -323,7 +323,7 @@ const s = StyleSheet.create({
   navWhite: { backgroundColor: color.paper, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
   glassFill: { backgroundColor: color.glass },
   iconLayer: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
-  roundLight: { backgroundColor: color.softGrey },
+  roundLight: { backgroundColor: color.buttonGrey },
   pad: { paddingHorizontal: space.s20, paddingTop: space.s24 },
   dayBody: { gap: space.s16, paddingHorizontal: space.s20 },
   dayHead: { zIndex: 2, paddingHorizontal: space.s20, paddingVertical: space.s12, backgroundColor: color.paper },
@@ -349,7 +349,7 @@ const s = StyleSheet.create({
   head4Open: { paddingBottom: 0 },   // the panel below brings its own 8pt
   move: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end", gap: space.s8, paddingTop: space.s8, paddingHorizontal: space.s8, paddingBottom: space.s16 },   // pushed to the right, 8pt from the card's edges
   more: { width: 32, height: 32, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
-  edit: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.brandBlack, alignItems: "center", justifyContent: "center" },
+  edit: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", ...glossFill, alignItems: "center", justifyContent: "center" },
   trash: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed, alignItems: "center", justifyContent: "center" },
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.s8 },
   itemTitle: { ...type.label, flex: 1, fontSize: 17, letterSpacing: track(17), color: color.obsidian },

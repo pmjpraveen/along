@@ -212,7 +212,7 @@ export default function AddExpense() {
               <Pressable accessibilityRole="button" accessibilityLabel={`${payer?.isMe || !payer ? "You" : payer.name} paid. Change who paid`} onPress={() => setPickingPayer(true)} style={s.paidBy}>
                 <Avatar name={payer?.name ?? ""} uri={payer?.uri} guest={payer?.guest} tint={splitColors[Math.max(splitPeople.findIndex((m) => m.id === payerId), 0) % splitColors.length]} size={32} />
                 <Text maxFontSizeMultiplier={1.3} style={s.paidText}>Paid by {payer?.isMe || !payer ? "you" : payer.name}</Text>
-                <ChevronDown size={18} color={color.iconInk} strokeWidth={2} />
+                <ChevronDown size={22} color={color.iconInk} strokeWidth={2} />
               </Pressable>
             )}
 
@@ -300,7 +300,7 @@ export default function AddExpense() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   hero: { alignItems: "center", gap: space.s4, paddingTop: space.s8 },
   heroLabel: { ...type.fieldValue, color: color.charcoal },

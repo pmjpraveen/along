@@ -30,7 +30,7 @@ function AllSettled() {
   const badge = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2), transform: [{ scale: from + (1 - from) * p.value }] }));
   return (
     <View accessible accessibilityLiveRegion="polite" style={s.settled}>
-      <Animated.View style={[s.badge, badge]}><Check size={20} color={color.iconInk} strokeWidth={2} /></Animated.View>
+      <Animated.View style={[s.badge, badge]}><Check size={22} color={color.iconInk} strokeWidth={2} /></Animated.View>
       <Text maxFontSizeMultiplier={1.4} style={s.line}>Everyone's settled up</Text>
     </View>
   );
@@ -109,7 +109,7 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
                     <View style={s.ring}><Avatar name={nameOf(x[other])} uri={person(x[other])?.avatarUrl} guest={person(x[other])?.guest} size={32} /></View>
                     <Text maxFontSizeMultiplier={1.4} style={s.rowName}>{name}</Text>
                     <Text maxFontSizeMultiplier={1.4} style={s.rowAmount}>{money(x.amountMinor)}</Text>
-                    {canSettle(x) && <ChevronRight size={18} color={color.slate} strokeWidth={2} />}
+                    {canSettle(x) && <ChevronRight size={22} color={color.slate} strokeWidth={2} />}
                   </>
                 );
                 // Where I can record the payment, tapping the person does it too (the same as the button).
@@ -134,7 +134,7 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
                     <Text maxFontSizeMultiplier={1.4} style={s.statusLabel}>{r.net > 0 ? "Gets back" : r.net < 0 ? "Owes" : "Settled up"}</Text>
                     {r.net !== 0 && <Text maxFontSizeMultiplier={1.4} style={s.statusAmount}>{money(Math.abs(r.net))}</Text>}
                   </View>
-                  <View style={isOpen && s.flip}><ChevronDown size={20} color={color.slate} strokeWidth={2} /></View>
+                  <View style={isOpen && s.flip}><ChevronDown size={22} color={color.slate} strokeWidth={2} /></View>
                 </View>
                 {!isOpen && (   // an open card gives the same two numbers in its breakdown below
                 <View style={s.stats}>
@@ -182,7 +182,7 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
       </BottomSheet>
 
       <View style={s.export}>
-        <Button label={exporting ? "Making PDF…" : "Export as PDF"} type="secondaryNeutral" size="large" disabled={exporting} icon={<FileText size={20} color={color.brandBlack} strokeWidth={2} />}
+        <Button label={exporting ? "Making PDF…" : "Export as PDF"} type="secondaryNeutral" size="large" disabled={exporting} icon={<FileText size={22} color={color.brandBlack} strokeWidth={2} />}
           onPress={async () => {
             setExporting(true);
             const r = await exportBalancesPdf({ tripName: state.tripName ?? "Trip", currency: state.currency, rows: state.rows, transfers: state.transfers }, new Date());

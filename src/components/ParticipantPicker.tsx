@@ -24,7 +24,7 @@ export function ParticipantPicker({ members, selected, onChange, amounts }: Prop
             <Text maxFontSizeMultiplier={1.4} style={s.name}>{m.display_name}</Text>
             {guest && <Badge label="Guest" align="center" />}
             {on && amounts?.[m.id] && <Text maxFontSizeMultiplier={1.3} style={s.amount}>{amounts[m.id]}</Text>}
-            <View style={[s.box, on && s.boxOn]}>{on && <Check size={16} color={color.paper} strokeWidth={3} />}</View>
+            <View style={[s.box, on && s.boxOn]}>{on && <Check size={22} color={color.paper} strokeWidth={3} />}</View>
           </Pressable>
         );
       })}

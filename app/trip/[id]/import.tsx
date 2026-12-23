@@ -100,7 +100,7 @@ export default function ImportPlans() {
                 <View key={d.key}>
                   {(i === 0 || all[i - 1].day !== d.day) && <Text accessibilityRole="header" style={s.day}>{short(d.day)}</Text>}
                   <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: d.on }} accessibilityLabel={`${d.title}${d.time ? `, ${d.time}` : ""}`} onPress={() => { haptic.tap(); toggle(d.key); }} style={s.row}>
-                    <View style={[s.box, d.on && s.boxOn]}>{d.on && <Check size={16} color={color.paper} strokeWidth={3} />}</View>
+                    <View style={[s.box, d.on && s.boxOn]}>{d.on && <Check size={22} color={color.paper} strokeWidth={3} />}</View>
                     <View style={s.rowText}>
                       <Text style={s.title}>{d.title}</Text>
                       {(d.time || d.place) && <Text style={s.meta}>{[d.time, d.place].filter(Boolean).join(" · ")}</Text>}
@@ -126,7 +126,7 @@ export default function ImportPlans() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   help: { ...type.body, color: color.charcoal },
   list: { gap: space.s4 },

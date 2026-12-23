@@ -6,6 +6,7 @@ import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, radius } from "../theme/tokens";
 import { BottomSheet, SheetRows } from "./BottomSheet";
+import { glossFill } from "./Buttons";
 import { ListItem } from "./ListItem";
 
 // Open state lives in a store so the iOS native "+" tab (a separate screen) can open the sheet that the layout renders.
@@ -31,7 +32,7 @@ export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: 
     <>
       {Platform.OS !== "ios" && (
         <Pressable accessibilityRole="button" accessibilityLabel="Add to trip" onPress={() => setOpen(true)} style={({ pressed }) => [s.plus, { bottom: bottom + 84 }, pressed && s.pressed]}>
-          <Plus size={28} color={color.paper} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          <Plus size={22} color={color.paper} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </Pressable>
       )}
       <BottomSheet visible={open} onClose={() => setOpen(false)} onClosed={closed} title="Add to trip">
@@ -48,7 +49,7 @@ export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: 
 }
 
 const s = StyleSheet.create({
-  plus: { position: "absolute", right: 20, width: 56, height: 56, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.brandBlack, alignItems: "center", justifyContent: "center" },
+  plus: { position: "absolute", right: 20, width: 56, height: 56, borderRadius: radius.pill, borderCurve: "continuous", ...glossFill, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.8 },
   icon: { width: 44, height: 44, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
 });

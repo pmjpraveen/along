@@ -101,7 +101,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
           <GestureDetector gesture={drag}>
             <View>
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={dismiss} hitSlop={space.s8} style={s.close}>
-                <X size={20} color={color.iconInk} strokeWidth={2} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                <X size={22} color={color.iconInk} strokeWidth={2} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
               </Pressable>
               <View style={s.titleBlock}>
                 <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.title}>{title}</Text>
@@ -130,7 +130,7 @@ const s = StyleSheet.create({
   scrimFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   scrim: { flex: 1, backgroundColor: color.scrim },
   sheet: { maxHeight: "90%", backgroundColor: color.paper, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: "continuous", overflow: "hidden" },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.softGrey, marginLeft: space.s20, marginTop: space.s20 },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.buttonGrey, marginLeft: space.s20, marginTop: space.s20 },
   tall: { height: "90%" },
   titleBlock: { paddingHorizontal: space.s20, paddingTop: space.s16, paddingBottom: space.s8, gap: space.s8 },
   pinned: { paddingHorizontal: space.s20, paddingBottom: space.s8 },

@@ -141,7 +141,7 @@ export default function AddItem() {
               style={{ minHeight: 140, paddingBottom: 56 }} status={dictation.error ? "error" : undefined} />
             {dictation.available && <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? "Stop dictating" : "Dictate message"} accessibilityState={{ selected: dictation.listening }}
               onPress={() => { haptic.tap(); dictation.toggle(); }} style={[s.mic, dictation.listening && s.micOn]}>
-              {dictation.listening ? <Square size={18} color={color.paper} strokeWidth={2} /> : <Mic size={20} color={color.iconInk} strokeWidth={1.75} />}
+              {dictation.listening ? <Square size={22} color={color.paper} strokeWidth={2} /> : <Mic size={22} color={color.iconInk} strokeWidth={1.75} />}
             </Pressable>}
           </View>
           {dictation.error && <FieldMessage status="error">{dictation.error}</FieldMessage>}

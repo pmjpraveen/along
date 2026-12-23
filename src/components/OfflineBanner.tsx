@@ -63,7 +63,7 @@ export function OfflineBanner() {
   if (!shown) return null;
   return (
     <Animated.View accessible accessibilityRole="text" accessibilityLiveRegion="polite" style={[s.bar, { paddingBottom: bottom + space.s8 }, style]}>
-      {shown.online ? <Check size={18} color={color.paper} strokeWidth={2} /> : <WifiOff size={18} color={color.paper} strokeWidth={1.75} />}
+      {shown.online ? <Check size={22} color={color.paper} strokeWidth={2} /> : <WifiOff size={22} color={color.paper} strokeWidth={1.75} />}
       <Text maxFontSizeMultiplier={1.3} style={s.text}>{shown.text}</Text>
     </Animated.View>
   );

@@ -66,7 +66,7 @@ export function Alert({ variant = "neutral", title, children, actionLabel, onAct
       </View>
       {onDismiss && !critical && (
         <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" onPress={onDismiss} hitSlop={12} style={s.dismiss}>
-          <X size={14} color={color.iconInk} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+          <X size={22} color={color.iconInk} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </Pressable>
       )}
     </View>

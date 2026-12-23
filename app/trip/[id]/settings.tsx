@@ -179,7 +179,7 @@ export default function TripSettings() {
               <Pressable accessibilityRole="button" accessibilityLabel={`Trip dates, ${formatDate(form?.start ?? x.start)} to ${formatDate(form?.end ?? x.end)}`} disabled={!editable}
                 onPress={() => { setRange({ start: form?.start ?? x.start, end: form?.end ?? x.end }); setDatesOpen(true); }} style={[s.pick, !editable && s.pickOff]}>
                 <Text maxFontSizeMultiplier={1.4} style={[s.pickValue, s.pickFlex]}>{formatRange(form?.start ?? x.start, form?.end ?? x.end)}</Text>
-                {editable && <ChevronRight size={20} color={color.brandBlack} strokeWidth={1.75} />}
+                {editable && <ChevronRight size={22} color={color.brandBlack} strokeWidth={1.75} />}
               </Pressable>
             </View>
 
@@ -188,7 +188,7 @@ export default function TripSettings() {
               <Pressable accessibilityRole="button" accessibilityLabel={`Trip currency, ${form?.currency ?? x.currency}${x.hasMoney ? ", locked once expenses are added" : ""}`} disabled={!canPickCurrency}
                 onPress={() => { setQuery(""); setPicker(true); }} style={[s.pick, !canPickCurrency && s.pickOff]}>
                 <Text maxFontSizeMultiplier={1.4} style={[s.pickValue, s.pickFlex]}>{currencyName ? `${form?.currency ?? x.currency} · ${currencyName}` : (form?.currency ?? x.currency)}</Text>
-                {canPickCurrency && <ChevronRight size={20} color={color.brandBlack} strokeWidth={1.75} />}
+                {canPickCurrency && <ChevronRight size={22} color={color.brandBlack} strokeWidth={1.75} />}
               </Pressable>
               {x.hasMoney && <Text maxFontSizeMultiplier={1.4} style={s.hint}>Locked once expenses are added, so amounts always stay in one currency.</Text>}
             </View>

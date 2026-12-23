@@ -57,7 +57,7 @@ const PATHS = {
 } as const;
 
 type Props = Omit<SvgProps, "width" | "height" | "color" | "fill"> & { size?: number; color?: string; strokeWidth?: number; fill?: string };
-const make = (name: keyof typeof PATHS) => ({ size = 24, color = "#222222", strokeWidth = 1.75, fill = "none", ...rest }: Props) => (
+const make = (name: keyof typeof PATHS) => ({ size = 22, color = "#222222", strokeWidth = 1.75, fill = "none", ...rest }: Props) => (
   <SvgXml {...rest} width={size} height={size} color={color}
     xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`} />
 );

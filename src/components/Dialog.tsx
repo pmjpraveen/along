@@ -76,7 +76,7 @@ export function Dialog({ visible, onClose, title, subheader, body, children, act
             <View style={s.head}>
               <Text accessibilityRole="header" style={s.title}>{title}</Text>
               <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={dismiss} hitSlop={space.s8} style={s.close}>
-                <X size={16} color={color.iconInk} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                <X size={22} color={color.iconInk} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
               </Pressable>
             </View>
             {(subheader || body) && (
@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: color.paper, borderRadius: radius.sheet, borderCurve: "continuous", padding: space.s20, gap: space.s16 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   title: { ...type.sheetTitle, flex: 1, fontSize: 22, lineHeight: 28, letterSpacing: track(22), color: color.brandBlack },
-  close: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.softGrey },
+  close: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.buttonGrey },
   copy: { gap: space.s8 },
   actions: { gap: space.s8, marginTop: space.s8 },
   subheader: { ...type.label, color: color.brandBlack },

@@ -106,7 +106,7 @@ export default function Summary() {
               </View>
               <View accessibilityRole="header" accessibilityLabel={sm.name}><TripNameTag name={sm.name} maxWidth={width - space.s20 * 2} tilt={-2} /></View>
               <View style={s.place}>
-                <MapPin size={16} color={color.brandBlack} strokeWidth={1.75} />
+                <MapPin size={22} color={color.brandBlack} strokeWidth={1.75} />
                 <Text maxFontSizeMultiplier={1.4} style={s.placeText}>{sm.destination_name}</Text>
               </View>
               {(sm.status === "completed" || sm.status === "archived") && <View style={s.badge}><Badge variant="success" label="Completed" /></View>}
@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.s20, gap: space.s16, overflow: "hidden" },
   stamp: { position: "absolute", opacity: 0.55 },
   content: { paddingHorizontal: space.s20, paddingTop: space.s24, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },

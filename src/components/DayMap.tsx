@@ -86,9 +86,9 @@ export function DayMap({ stops, routeUrl, onTouching }: { stops: Place[]; routeU
         )}
         </View>
         <View style={s.zoom}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => zoom(1)} style={s.zoomBtn}><Plus size={20} color={color.brandBlack} strokeWidth={2} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" onPress={() => zoom(1)} style={s.zoomBtn}><Plus size={22} color={color.brandBlack} strokeWidth={2} /></Pressable>
           <View style={s.zoomRule} />
-          <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => zoom(-1)} style={s.zoomBtn}><Minus size={20} color={color.brandBlack} strokeWidth={2} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Zoom out" onPress={() => zoom(-1)} style={s.zoomBtn}><Minus size={22} color={color.brandBlack} strokeWidth={2} /></Pressable>
         </View>
         {routeUrl && (
           <Pressable accessibilityRole="link" accessibilityLabel="Open this day in Maps" hitSlop={6} onPress={() => Linking.openURL(routeUrl)} style={s.open}>

@@ -43,7 +43,7 @@ export function Avatar({ name = "", uri, size = 40, icon, guest = false, selecte
       )}
       {selected && (
         <View style={[s.chip, s.check, { width: chip, height: chip, borderRadius: chip / 2 , borderCurve: "continuous"}]}>
-          <Check size={Math.round(chip * 0.7)} color={color.paper} strokeWidth={3} />
+          <Check size={22} color={color.paper} strokeWidth={3} />
         </View>
       )}
       {notification && <View testID="avatar-notification" style={[s.dot, { width: dot, height: dot, borderRadius: dot / 2 , borderCurve: "continuous"}]} />}

@@ -10,13 +10,13 @@ export function SearchField({ value, onChangeText, placeholder }: { value: strin
   const [focused, setFocused] = useState(false);
   return (
     <View style={[s.field, focused ? s.focus : s.thin]}>
-      <Search size={20} color={color.iconInk} strokeWidth={1.75} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+      <Search size={22} color={color.iconInk} strokeWidth={1.75} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       <TextInput accessibilityLabel="Search" value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={color.pebble}
         autoCorrect={false} autoCapitalize="none" returnKeyType="search" maxFontSizeMultiplier={1.4}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} style={s.input} />
       {value.length > 0 && (
         <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChangeText("")} hitSlop={space.s8} style={s.clear}>
-          <X size={14} color={color.iconInk} strokeWidth={2.5} />
+          <X size={22} color={color.iconInk} strokeWidth={2.5} />
         </Pressable>
       )}
     </View>
