@@ -1,0 +1,73 @@
+import { BlurView } from "expo-blur";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Plus } from "../icons";
+import { color, font, radius, shadow, space } from "../theme/tokens";
+import { glossFill } from "./Buttons";
+import { Pressable } from "./Pressable";
+import { useAddMenu } from "./TripAddMenu";
+
+const TABS = [
+  { name: "index", label: "Trip", icon: require("../../assets/tab-icons/trip.png"), on: require("../../assets/tab-icons/trip-selected.png") },
+  { name: "expenses", label: "Expenses", icon: require("../../assets/tab-icons/expenses.png"), on: require("../../assets/tab-icons/expenses-selected.png") },
+  { name: "activity", label: "Activity", icon: require("../../assets/tab-icons/activity.png"), on: require("../../assets/tab-icons/activity-selected.png") },
+] as const;
+
+type Props = {
+  state: { index: number; routes: { key: string; name: string }[] };
+  navigation: { emit: (e: { type: "tabPress"; target: string; canPreventDefault: true }) => { defaultPrevented: boolean }; navigate: (name: string) => void };
+};
+
+// The trip's bottom bar: one row with equal side margins. A pill with the three tabs fills the width, and the round "+" (everything you add to
+// the trip) sits at its end at the same height, so the two line up. It floats over the page, which scrolls underneath.
+export function TripTabBar({ state, navigation }: Props) {
+  const { bottom } = useSafeAreaInsets();
+  const setOpen = useAddMenu((s) => s.set);
+  const current = state.routes[state.index]?.name;
+  const lift = Math.max(bottom - space.s8, space.s12);
+  return (
+    <>
+    <View pointerEvents="none" style={[s.fade, { height: lift + H + space.s32 }]} />
+    <View pointerEvents="box-none" style={[s.row, { bottom: lift }]}>
+      <View style={s.pill}>
+        {Platform.OS === "ios" && <BlurView intensity={50} tint="systemChromeMaterialLight" style={StyleSheet.absoluteFill} />}
+        {TABS.map((t) => {
+          const route = state.routes.find((r) => r.name === t.name);
+          if (!route) return null;
+          const focused = current === t.name;
+          const press = () => {
+            const e = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
+            if (!focused && !e.defaultPrevented) navigation.navigate(t.name);
+          };
+          const ink = focused ? glossFill.backgroundColor : color.iconInk;
+          return (
+            <Pressable key={t.name} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: focused }} onPress={press} style={[s.tab, focused && s.tabOn]}>
+              <Image source={focused ? t.on : t.icon} style={[s.icon, { tintColor: ink }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+              <Text maxFontSizeMultiplier={1.2} style={[s.label, { color: ink }]}>{t.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel="Add to trip" onPress={() => setOpen(true)} style={({ pressed }) => [s.plus, pressed && s.pressed]}>
+        <Plus size={22} color={color.paper} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+      </Pressable>
+    </View>
+    </>
+  );
+}
+
+const H = 64;
+const s = StyleSheet.create({
+  fade: { position: "absolute", left: 0, right: 0, bottom: 0, experimental_backgroundImage: `linear-gradient(to bottom, rgba(255,255,255,0), ${color.paper} 60%)` },
+  row: { position: "absolute", left: space.s16, right: space.s16, flexDirection: "row", alignItems: "center", gap: space.s12 },
+  pill: {
+    flex: 1, minHeight: H, flexDirection: "row", alignItems: "center", padding: space.s4, overflow: "hidden", borderRadius: radius.pill, borderCurve: "continuous",
+    backgroundColor: Platform.OS === "ios" ? "rgba(255,255,255,0.7)" : color.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: color.borderNeutral, ...shadow.itemLight,
+  },
+  tab: { flex: 1, minHeight: H - space.s8, alignItems: "center", justifyContent: "center", gap: space.s4, borderRadius: radius.pill, borderCurve: "continuous" },
+  tabOn: { backgroundColor: color.buttonGrey },
+  icon: { width: 25, height: 25 },
+  label: { fontFamily: font.medium, fontSize: 11, lineHeight: 14 },
+  plus: { width: H, height: H, borderRadius: radius.pill, borderCurve: "continuous", ...glossFill, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.8 },
+});

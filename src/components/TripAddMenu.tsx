@@ -1,12 +1,9 @@
 import { CalendarPlus, ClipboardPaste, Compass, Plus, Receipt, UserPlus } from "../icons";
 import { useRef } from "react";
 import { create } from "zustand";
-import { Platform, StyleSheet, View } from "react-native";
-import { Pressable } from "./Pressable";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, View } from "react-native";
 import { color, radius } from "../theme/tokens";
 import { BottomSheet, SheetRows } from "./BottomSheet";
-import { glossFill } from "./Buttons";
 import { ListItem } from "./ListItem";
 
 // Open state lives in a store so anything can open the sheet that the layout renders.
@@ -17,9 +14,8 @@ const SHOW_IMPORT = false;
 
 export type AddChoice = "item" | "places" | "import" | "guest" | "expense";
 
-// The one "+" for a trip: a round floating button above the tab bar, on iOS and Android. It opens a sheet with the things you add to a trip; choosing one closes the sheet first, then opens that form.
+// The sheet behind the trip's "+" (the button is in TripTabBar). It lists a sheet with the things you add to a trip; choosing one closes the sheet first, then opens that form.
 export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: AddChoice) => void; canAddExpense?: boolean }) {
-  const { bottom } = useSafeAreaInsets();
   const open = useAddMenu((s) => s.open);
   const setOpen = useAddMenu((s) => s.set);
   // The chosen form opens from the sheet's own "fully closed" callback, so it appears the moment the sheet is gone with no fixed wait.
@@ -29,10 +25,6 @@ export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: 
   const icon = (I: typeof Plus) => <View style={s.icon}><I size={22} color={color.iconInk} strokeWidth={1.75} /></View>;
   return (
     <>
-      {/* iOS: level with the floating bar, to its right */}
-      <Pressable accessibilityRole="button" accessibilityLabel="Add to trip" onPress={() => setOpen(true)} style={({ pressed }) => [s.plus, Platform.OS === "ios" ? { bottom: bottom - 7, right: 12, width: 48, height: 48 } : { bottom: bottom + 84 }, pressed && s.pressed]}>
-        <Plus size={22} color={color.paper} strokeWidth={2.5} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-      </Pressable>
       <BottomSheet visible={open} onClose={() => setOpen(false)} onClosed={closed} title="Add to trip">
         <SheetRows>
         <ListItem title="Itinerary item" subtitle="Something your group will do" leading={icon(CalendarPlus)} trailing="chevron" onPress={() => choose("item")} />
@@ -47,7 +39,5 @@ export function TripAddMenu({ onChoose, canAddExpense = true }: { onChoose: (c: 
 }
 
 const s = StyleSheet.create({
-  plus: { position: "absolute", right: 20, width: 56, height: 56, borderRadius: radius.pill, borderCurve: "continuous", ...glossFill, alignItems: "center", justifyContent: "center" },
-  pressed: { opacity: 0.8 },
   icon: { width: 44, height: 44, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
 });
