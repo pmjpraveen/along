@@ -1,13 +1,13 @@
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { useEffect, useState } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import { loadExpenseAccess } from "../../../../src/api/expenses";
 import { AddChoice, TripAddMenu } from "../../../../src/components/TripAddMenu";
 import { color } from "../../../../src/theme/tokens";
 
 // The trip's bottom bar is the platform's own (UITabBar on iOS, Material navigation bar on Android), with one "+" beside it for
-// everything you add: an itinerary item, a guest, an expense.
+// everything you add: an itinerary item, a guest, an expense (our own round button floating above the bar, on both platforms).
 export default function TripTabs() {
   const { id } = useGlobalSearchParams<{ id: string }>();
   const router = useRouter();
@@ -31,13 +31,6 @@ export default function TripTabs() {
           <NativeTabs.Trigger.Label>Activity</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon src={{ default: require("../../../../assets/tab-icons/activity.png"), selected: require("../../../../assets/tab-icons/activity-selected.png") }} />
         </NativeTabs.Trigger>
-        {/* iOS: the "search" role draws a separate round button beside the bar; the "+" below sits exactly over it. */}
-        {Platform.OS === "ios" && (
-          <NativeTabs.Trigger name="add" role="search">
-            <NativeTabs.Trigger.Label>Add</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon src={require("../../../../assets/tab-icons/add.png")} />
-          </NativeTabs.Trigger>
-        )}
       </NativeTabs>
       <TripAddMenu onChoose={choose} canAddExpense={canAddExpense} />
     </View>
