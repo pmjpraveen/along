@@ -51,11 +51,10 @@ export const validateItem = (d: ItemDraft): Partial<Record<keyof ItemDraft, stri
 });
 
 // ---- Travel-time schedule -------------------------------------------------------------------------------------------------------
-// A day's timed plans are pushed later only when they no longer fit: a plan starts no earlier than the one before ends (its start, when it
-// has no end) plus the time to get there, estimated from the straight-line distance (x1.3 for roads) at 40 km/h and rounded up to 5 minutes.
-// A plan that already fits keeps its time, so your gaps stay. The first timed plan keeps its time. A plan without coordinates adds no travel;
-// untimed plans are left alone; nothing goes past 23:55.
-export const ROAD_FACTOR = 1.3, SPEED_KMH = 40, STEP_MIN = 5, LAST_MIN = 23 * 60 + 55;
+// A day's timed plans follow one another: each starts when the one before ends (at least MIN_STAY_MIN after it starts) plus the time to get
+// there, estimated from the straight-line distance (x1.3 for roads) at 40 km/h and rounded up to 5 minutes. The first timed plan keeps its
+// time. A plan without coordinates adds no travel; untimed plans are left alone; nothing goes past 23:55.
+export const MIN_STAY_MIN = 30, ROAD_FACTOR = 1.3, SPEED_KMH = 40, STEP_MIN = 5, LAST_MIN = 23 * 60 + 55;
 
 export function distanceKm(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
   const rad = Math.PI / 180, dLat = (b.latitude - a.latitude) * rad, dLng = (b.longitude - a.longitude) * rad;
@@ -80,13 +79,12 @@ export function rescheduleDay(dayItems: Item[]): Item[] {
     let start = toMin(it.start_time!);
     const len = it.end_time ? Math.max(0, toMin(it.end_time) - start) : null;
     if (prev) {
-      const need = prevEnd + travelMinutes(prev, it);
-      if (need > start) start = Math.min(LAST_MIN, Math.ceil(need / STEP_MIN) * STEP_MIN);
+      start = Math.min(LAST_MIN, Math.ceil((prevEnd + travelMinutes(prev, it)) / STEP_MIN) * STEP_MIN);
     }
     const end = len == null ? null : Math.min(LAST_MIN, start + len);
     const next = { ...it, start_time: toTime(start), end_time: end == null ? null : toTime(end) };
     if (next.start_time !== it.start_time || next.end_time !== it.end_time) changed.push({ ...next, day_date: dayItems[0].day_date });
-    prev = next; prevEnd = end ?? start;
+    prev = next; prevEnd = Math.max(end ?? 0, start + MIN_STAY_MIN);
   }
   return changed;
 }

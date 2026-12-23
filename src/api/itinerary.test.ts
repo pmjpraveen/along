@@ -97,7 +97,7 @@ describe("US-04 cascadeDayTimes", () => {
     const rpc = mockRpc;
     (supabase as any).from = from;
     expect(await cascadeDayTimes("t1", "2026-12-02", "a")).toEqual({ ok: true, changed: 1 });
-    expect(rpc).toHaveBeenCalledWith("apply_itinerary_times", { p_trip: "t1", p_day: "2026-12-02", p_times: [{ id: "b", version: 3, start: "08:25:00", end: null }] });
+    expect(rpc).toHaveBeenCalledWith("apply_itinerary_times", { p_trip: "t1", p_day: "2026-12-02", p_times: [{ id: "b", version: 3, start: "08:55:00", end: null }] });
     rpc.mockClear();
     expect(await cascadeDayTimes("t1", "2026-12-02", "b")).toEqual({ ok: true, changed: 0 });   // not the day's first plan: nothing moves
     expect(rpc).not.toHaveBeenCalled();

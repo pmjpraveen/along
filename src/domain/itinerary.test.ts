@@ -50,22 +50,18 @@ describe("US-04 travel-time schedule", () => {
     expect(distanceKm({ latitude: 10, longitude: 20 }, { latitude: 10, longitude: 20 })).toBe(0);
     expect(distanceKm({ latitude: 0, longitude: 0 }, { latitude: 1, longitude: 0 })).toBeCloseTo(111.19, 1);
   });
-  it("US-04 a plan that no longer fits is pushed to the previous plan plus travel, rounded up to 5 minutes; one that fits keeps its time", () => {
-    // 0.1 degree of latitude is 11.12 km; x1.3 at 40 km/h is 21.7 -> 22 min. b at 08:10 cannot fit (08:00 + 22 = 08:22 -> 08:25); c at 10:00 fits.
-    const out = rescheduleDay([at("a", "08:00:00", 0, 0), at("b", "08:10:00", 0.1, 0), at("c", "10:00:00", 0.1, 0)]);
-    expect(out.map((i) => `${i.id}@${i.start_time}`)).toEqual(["b@08:25:00"]);
+  it("US-04 later plans follow the first by at least 30 minutes plus travel, rounded up to 5 minutes", () => {
+    // 0.1 degree of latitude is 11.12 km; x1.3 at 40 km/h is 21.7 -> 22 min. 08:00 + 30 + 22 = 08:52 -> 08:55; then 08:55 + 30 = 09:25.
+    const out = rescheduleDay([at("a", "08:00:00", 0, 0), at("b", "09:00:00", 0.1, 0), at("c", "10:00:00", 0.1, 0)]);
+    expect(out.map((i) => `${i.id}@${i.start_time}`)).toEqual(["b@08:55:00", "c@09:25:00"]);
   });
-  it("US-04 a plan with an end keeps its length, and the next one starts no earlier than that end plus travel", () => {
-    const out = rescheduleDay([at("a", "08:00:00", 0, 0, "09:30:00"), at("b", "09:00:00", 0, 0, "10:00:00"), at("c", "09:50:00", 0, 0)]);
+  it("US-04 a plan with a longer end keeps its length, and the next one starts after that end", () => {
+    const out = rescheduleDay([at("a", "08:00:00", 0, 0, "09:30:00"), at("b", "09:00:00", 0, 0, "10:00:00"), at("c", "10:00:00", 0, 0)]);
     expect(out.map((i) => `${i.id}@${i.start_time}-${i.end_time}`)).toEqual(["b@09:30:00-10:30:00", "c@10:30:00-null"]);
   });
-  it("US-04 moving the first plan earlier changes nothing; moving it later pushes only what no longer fits", () => {
-    expect(rescheduleDay([at("a", "07:00:00", 0, 0), at("b", "09:00:00", 0, 0)])).toEqual([]);
-    expect(rescheduleDay([at("a", "09:00:00", 0, 0), at("b", "09:10:00", 0.1, 0), at("c", "12:00:00", 0, 0)]).map((i) => `${i.id}@${i.start_time}`)).toEqual(["b@09:25:00"]);
-  });
   it("US-04 plans without coordinates add no travel, untimed plans are left alone, an already-correct day changes nothing", () => {
-    expect(rescheduleDay([at("a", "08:00:00", null, null, "09:00:00"), at("u", null, 5, 5), at("b", "08:30:00", null, null)]).map((i) => `${i.id}@${i.start_time}`)).toEqual(["b@09:00:00"]);
-    expect(rescheduleDay([at("a", "08:00:00", 0, 0), at("b", "09:00:00", 0, 0)])).toEqual([]);
+    expect(rescheduleDay([at("a", "08:00:00", null, null), at("u", null, 5, 5), at("b", "08:10:00", null, null)]).map((i) => `${i.id}@${i.start_time}`)).toEqual(["b@08:30:00"]);
+    expect(rescheduleDay([at("a", "08:00:00", 0, 0), at("b", "08:30:00", 0, 0)])).toEqual([]);
   });
   it("US-04 nothing is pushed past 23:55", () => {
     expect(rescheduleDay([at("a", "22:30:00", 0, 0, "23:30:00"), at("b", "23:00:00", 0, 0)]).find((i) => i.id === "b")!.start_time).toBe("23:30:00");
