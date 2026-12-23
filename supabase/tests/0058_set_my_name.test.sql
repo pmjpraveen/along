@@ -12,6 +12,7 @@ select lives_ok($$ select set_my_name('  Asha Rao ') $$, 'a person sets their ow
 select is((select display_name from users where id = '00000000-0000-0000-0000-00000000000a'), 'Asha Rao', 'it is trimmed and stored');
 select throws_ok($$ select set_my_name('   ') $$, '22023', null, 'a blank name is refused');
 select throws_ok($$ select set_my_name(repeat('x', 61)) $$, '22023', null, 'a name over 60 characters is refused');
+reset role;   -- the users table only shows a person their own row, so look as the database owner
 select is((select display_name from users where id = '00000000-0000-0000-0000-00000000000b'), 'Ben', 'and nobody else''s name changes');
 
 select * from finish();
