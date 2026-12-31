@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check, X } from "../icons";
 import { useToast } from "../stores/toast";
 import { EASE_IN_OUT, EASE_OUT, motion } from "../theme/motion";
-import { color, radius, space, type } from "../theme/tokens";
+import { color, radius, shadow, space, type } from "../theme/tokens";
 
 // Confirms a save quietly: a dark bar with a check that fades in at the top of the screen, holds, and fades out. Opacity only, announced to screen readers,
 // never blocks touches. Mounted once at the root so it survives the form closing.
@@ -48,8 +48,8 @@ export function Toast() {
 }
 
 const s = StyleSheet.create({
-  wrap: { position: "absolute", left: space.s12, right: space.s12, flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 64, paddingHorizontal: space.s20, paddingVertical: space.s16, borderRadius: radius.card, borderCurve: "continuous", backgroundColor: color.brandBlack },
+  wrap: { position: "absolute", left: space.s12, right: space.s12, flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, paddingVertical: space.s12, borderRadius: radius.input, borderCurve: "continuous", backgroundColor: color.snackbar, ...shadow.snackbar },
   disc: { width: 24, height: 24, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: color.paper },
-  text: { ...type.label, flex: 1, color: color.paper },
+  text: { ...type.fieldValue, flex: 1, color: color.paper },
   action: { ...type.label, color: color.paper },
 });

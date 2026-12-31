@@ -37,7 +37,7 @@ export const rowState = { hover: "#f4f4f4", pressed: "#ececec" } as const;
 export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
   forestInk: palette.green[900],
-  brandBlack: "#0f0f0f", scrim: "rgba(0,0,0,0.25)", glass: "rgba(15,15,15,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
+  brandBlack: "#0f0f0f", scrim: "rgba(0,0,0,0.25)", glass: "rgba(15,15,15,0.45)", toast: "rgba(0,0,0,0.85)", snackbar: "#282828",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
    dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: palette.magenta[600], mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: palette.yellow[900], updateGold: palette.yellow[300], alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
@@ -79,6 +79,7 @@ export const radius = { small: 10, pill: 9999, input: 12, card: 16, tile: 24, sh
 // Figma "item-shadow-light": drop shadow, offset (0, 6), blur 20, black at 8%. RN's shadowRadius is half the blur.
 export const shadow = {
   sheetOverMap: { boxShadow: "0 -6px 20px rgba(0,0,0,0.14)" },   // a soft lift along the top of the plans sheet where it meets the trip map
+  snackbar: { boxShadow: "0 8px 28px rgba(0,0,0,0.22)" },   // the toast's wide soft drop
   itemLight: { shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.08, elevation: 4 },
 } as const;
 

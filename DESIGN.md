@@ -61,7 +61,7 @@ Every colour is a token in `src/theme/tokens.ts`; screens never hard-code a hex.
 | Border Neutral | `rgba(14,15,12,0.12)` | `color.borderNeutral` | Hairlines: lists, dividers, round outline buttons |
 | Neutral Wash | `rgba(22,51,0,0.08)` | `color.neutralWash` | Neutral alert and card backgrounds, tracks (flattened: `color.neutralSolid` `#ecefeb` where surfaces overlap) |
 | Scrim | `rgba(0,0,0,0.25)` | `color.scrim` | The neutral dim behind every sheet and dialog |
-| Toast | `rgba(0,0,0,0.85)` | `color.toast` | Toast background, with white text |
+| Snackbar | `#282828` | `color.snackbar` | Toast background, with white text |
 | Forest Ink | `#002f14` | `color.forestInk` | Legacy brand dark, now only in a few details; new work uses Brand Black |
 | Signal Blue | `#1948a3` | `color.signalBlue` | Supporting accent for links and map moments |
 
@@ -376,7 +376,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 
 **Haptics** tick once under the finger for a different chip, a radio, a checkbox or a switch; success and warning tick on save, delete and failure. Never on scroll, never the only feedback.
 
-**Motion**: all durations, springs and easings live in `src/theme/motion.ts`. A sheet opens and closes with a settle (no bounce); only a flick earns the bouncier spring. Toasts sit at the top, full width less 12pt, on solid `color.brandBlack`: a white disc with a check (a cross when something failed), the message, and Undo on the right when there is one. They fade in 150 ms, hold 2.2 s (5 s with Undo) and fade out. The glint on the Start new trip button plays twice, the passport cover's three times, and only while the screen is in front. Animate only transform and opacity, never tween money, and honour Reduce Motion everywhere (crossfade or instant change instead of movement). The rest follows the animation rules in CLAUDE.md.
+**Motion**: all durations, springs and easings live in `src/theme/motion.ts`. A sheet opens and closes with a settle (no bounce); only a flick earns the bouncier spring. Toasts are snackbars at the top, full width less 12pt, on `color.snackbar` (`#282828`) with radius 12, 56 minimum height, 16/24 text and a wide soft shadow: a white disc with a check (a cross when something failed), the message, and Undo on the right when there is one. They fade in 150 ms, hold 2.2 s (5 s with Undo) and fade out. The glint on the Start new trip button plays twice, the passport cover's three times, and only while the screen is in front. Animate only transform and opacity, never tween money, and honour Reduce Motion everywhere (crossfade or instant change instead of movement). The rest follows the animation rules in CLAUDE.md.
 
 ## Do's and Don'ts
 
