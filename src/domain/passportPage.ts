@@ -41,10 +41,13 @@ export function overlaps(a: Box, b: Box, gap = 0): boolean {
 
 // Each stamp gets a cell of a loose grid (cells are dealt out in an order that depends on the keys) and lands somewhere inside it at a tilt that still fits, so no two ever touch while the
 // page still looks pressed by hand rather than laid out.
+export const PAGE_MARGIN = 0.07;   // the blank border round a page, as a share of its shorter side, that no stamp reaches
+
 export function scatter(keys: string[], w: number, h: number, sizes: number[], ratio = 170 / 150): Spot[] {
   const cols = keys.length > 2 ? Math.ceil(Math.sqrt(keys.length)) : keys.length || 1;
   const rows = Math.ceil(keys.length / cols) || 1;
-  const cw = w / cols, ch = h / rows;
+  const edge = Math.min(w, h) * PAGE_MARGIN;
+  const cw = (w - 2 * edge) / cols, ch = (h - 2 * edge) / rows;
   const order = keys.map((_, i) => i).sort((a, b) => hashSeed(`${keys[a]}|cell`) - hashSeed(`${keys[b]}|cell`));
   return keys.map((key, n) => {
     const size = Math.min(sizes[n], cw - 4, (ch - 4) / ratio);   // a stamp is never bigger than its cell
@@ -63,6 +66,6 @@ export function scatter(keys: string[], w: number, h: number, sizes: number[], r
     const a = (Math.abs(rot) * Math.PI) / 180;
     const hw = (Math.cos(a) * size + Math.sin(a) * sh) / 2;
     const hh = (Math.sin(a) * size + Math.cos(a) * sh) / 2;
-    return { x: cx + hw + r() * Math.max(0, cw - 2 * hw), y: cy + hh + r() * Math.max(0, ch - 2 * hh), rot, size };
+    return { x: edge + cx + hw + r() * Math.max(0, cw - 2 * hw), y: edge + cy + hh + r() * Math.max(0, ch - 2 * hh), rot, size };
   });
 }

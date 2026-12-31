@@ -1,4 +1,4 @@
-import { MAX_TILT, overlaps, placement, scatter } from "./passportPage";
+import { MAX_TILT, overlaps, PAGE_MARGIN, placement, scatter } from "./passportPage";
 
 test("a stamp's placement is always the same for the same trip, stays within a small tilt and nudge", () => {
   expect(placement("goa", 1)).toEqual(placement("goa", 1));
@@ -26,6 +26,19 @@ test("US-31 four stamps on a page land at different places and angles, never rev
         expect(overlaps({ ...spots[i], w: spots[i].size, h: spots[i].size * 170 / 150 }, { ...spots[j], w: spots[j].size, h: spots[j].size * 170 / 150 })).toBe(false);
       }
       expect(new Set(spots.map((s) => Math.round(s.rot))).size).toBeGreaterThan(1);
+    }
+  }
+});
+
+test("US-32 a stamp never reaches the edge of its page", () => {
+  const keys = ["a", "b", "c", "d"];
+  for (const [w, h] of [[480, 320], [500, 340], [300, 200]]) {
+    const edge = Math.min(w, h) * PAGE_MARGIN;
+    for (const s of scatter(keys, w, h, [200, 200, 200, 200])) {
+      const a = (Math.abs(s.rot) * Math.PI) / 180;
+      const hw = (Math.cos(a) * s.size + Math.sin(a) * s.size * (170 / 150)) / 2;
+      const hh = (Math.sin(a) * s.size + Math.cos(a) * s.size * (170 / 150)) / 2;
+      expect(Math.min(s.x - hw, s.y - hh, w - s.x - hw, h - s.y - hh)).toBeGreaterThanOrEqual(edge - 0.001);
     }
   }
 });
