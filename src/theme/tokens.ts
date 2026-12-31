@@ -1,16 +1,17 @@
-// Colours come from the Figma design system (Wise UI Kit, "colours" page) in its own three groups, with the Figma variable
-// names in the comments. Screens use the flat `color` below, which is built from these groups so there is one source.
+// Colours: the neutrals are written out here, everything with a hue points at a shade of `palette`.
 
-// Core colours
-export const core = {
-  brightGreen: "#9fe870",   // core/bright green
-  forestGreen: "#163300",   // core/forest green
-} as const;
-
-// Secondary colours
-export const secondary = {
-  brightYellow: "#ffeb69", brightBlue: "#a0e1e1",   // secondary/bright *: the warning and neutral badge tints
-  darkGold: "#3a341c",                               // secondary/dark gold: the warning badge label
+// The full colour ramps, 900 (darkest) to 50 (palest), for new work to pick from. Every non-neutral colour in the app comes from here.
+export const palette = {
+  magenta: { 900: "#50003f", 800: "#891869", 700: "#a91a90", 600: "#ca26a5", 500: "#e142bc", 400: "#f877d2", 300: "#fface5", 200: "#ffcef2", 100: "#fedff3", 50: "#feeff9" },
+  purple: { 900: "#3a1659", 800: "#633495", 700: "#7c3ec3", 600: "#944de7", 500: "#a964f7", 400: "#c490f9", 300: "#ddb9ff", 200: "#ebd5ff", 100: "#f2e3ff", 50: "#f9f1ff" },
+  blue: { 900: "#002661", 800: "#1948a3", 700: "#175bcc", 600: "#266ef1", 500: "#068bee", 400: "#6daafb", 300: "#a9c9ff", 200: "#cddeff", 100: "#dee9fe", 50: "#eff4fe" },
+  teal: { 900: "#002d33", 800: "#1a535a", 700: "#016974", 600: "#007f8c", 500: "#0095a4", 400: "#01b8ca", 300: "#77d5e3", 200: "#b0e7ef", 100: "#cdeef3", 50: "#e2f8fb" },
+  green: { 900: "#002f14", 800: "#0d572d", 700: "#166c3b", 600: "#0e8345", 500: "#009a51", 400: "#06c167", 300: "#7fd99a", 200: "#b1eac2", 100: "#d3efda", 50: "#eaf6ed" },
+  lime: { 900: "#1b2d00", 800: "#365310", 700: "#3f6900", 600: "#4f7f06", 500: "#5b9500", 400: "#77b71c", 300: "#a6d467", 200: "#cae6a0", 100: "#deeec6", 50: "#eef6e3" },
+  yellow: { 900: "#392300", 800: "#6b4100", 700: "#845201", 600: "#9f6402", 500: "#b97502", 400: "#d79900", 300: "#f6bc2f", 200: "#ffd688", 100: "#fbe5b6", 50: "#fdf2dc" },
+  amber: { 900: "#3e2000", 800: "#6b4100", 700: "#904a07", 600: "#a95f03", 500: "#c46e00", 400: "#df9500", 300: "#ffb749", 200: "#ffc67c", 100: "#ffe4b7", 50: "#fff1e1" },
+  orange: { 900: "#461a00", 800: "#823006", 700: "#a33b04", 600: "#c54600", 500: "#e65300", 400: "#fc823a", 300: "#ffb48c", 200: "#ffd3bc", 100: "#fee2d4", 50: "#fff0e9" },
+  red: { 900: "#520810", 800: "#950f22", 700: "#bb032a", 600: "#de1135", 500: "#f83446", 400: "#fc7f79", 300: "#ffb2ab", 200: "#ffd2cd", 100: "#ffe1de", 50: "#fff0ee" },
 } as const;
 
 // Product colours (semantic roles)
@@ -19,14 +20,14 @@ export const product = {
   interactive: { secondary: "#868685" },                                         // placeholder text and disabled labels
   background: { screen: "#ffffff", neutral: "rgba(22,51,0,0.08)" },              // #16330014
   border: { neutral: "rgba(14,15,12,0.12)" },                                     // #0e0f0c1f
-  sentiment: { negative: "#cb272f", positive: "#2f5711", warning: "#ffd11a" },
+  sentiment: { negative: palette.red[600], positive: palette.green[700], warning: palette.yellow[300] },
 } as const;
 
 // Button fills for the hovered (pointer) and pressed (finger down) states, by button type.
 export const buttonState = {
   primary: { hover: "#383838", pressed: "#000000" },
   secondary: { hover: "#f4f4f4", pressed: "#ececec" },
-  destructive: { hover: "#fdf2f2", pressed: "#fbe2e2" },
+  destructive: { hover: palette.red[50], pressed: palette.red[100] },
   tertiary: { hover: "#f4f4f4", pressed: "#e8e8e8" },
 } as const;
 
@@ -35,37 +36,33 @@ export const rowState = { hover: "#f4f4f4", pressed: "#ececec" } as const;
 
 export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
-  forestInk: core.forestGreen,
+  forestInk: palette.green[900],
   brandBlack: "#0f0f0f", scrim: "rgba(0,0,0,0.25)", glass: "rgba(15,15,15,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
-   dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: "#d93a73", mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
+   dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: palette.magenta[600], mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
-  darkGold: secondary.darkGold, updateGold: "#ffcc3d", alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
+  darkGold: palette.yellow[900], updateGold: palette.yellow[300], alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
   // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.
   neutralSolid: "#ecefeb",
   // Not in the Figma palette.
-  signalBlue: "#0b4c72",
+  signalBlue: palette.blue[800],
 } as const;
 
 // One colour per person in the split bar. The legend under the bar names each, so colour is never the only cue.
-export const splitColors = ["#b78cff", "#ffcc3d", "#a47f8a", "#5aa9e6", "#52b788", "#ff8a65"] as const;
+export const splitColors = [palette.purple[400], palette.yellow[300], palette.magenta[300], palette.blue[400], palette.green[400], palette.orange[400]] as const;
 
 // One colour per expense category: a strong one for the icon tile and the bar, and a pale one for the row. Each is named in the legend and the row, so colour is never the only cue.
 export const categoryColors = {
-  food: { solid: "#ff8a65", pale: "#fff0ea", ink: "#c4431f" }, stay: { solid: "#ffcc3d", pale: "#fff6d6", ink: "#8a6400" }, transport: { solid: "#5aa9e6", pale: "#eaf4fd", ink: "#1c6dab" },
-  activities: { solid: "#52b788", pale: "#e8f6ee", ink: "#22734d" }, shopping: { solid: "#b78cff", pale: "#f1eafe", ink: "#6c3fc4" }, tickets: { solid: "#f48fb1", pale: "#fdeaf1", ink: "#b8336a" },
-  groceries: { solid: "#9ccc65", pale: "#f0f7e6", ink: "#4a7a1c" }, fuel: { solid: "#a47f8a", pale: "#f3ecee", ink: "#72505a" }, other: { solid: "#9aa0a6", pale: "#f2f3f4", ink: "#545b62" },
+  food: { solid: palette.orange[400], pale: palette.orange[50], ink: palette.orange[700] }, stay: { solid: palette.yellow[400], pale: palette.yellow[50], ink: palette.yellow[700] }, transport: { solid: palette.blue[400], pale: palette.blue[50], ink: palette.blue[700] },
+  activities: { solid: palette.green[400], pale: palette.green[50], ink: palette.green[700] }, shopping: { solid: palette.purple[400], pale: palette.purple[50], ink: palette.purple[700] }, tickets: { solid: palette.magenta[400], pale: palette.magenta[50], ink: palette.magenta[700] },
+  groceries: { solid: palette.lime[400], pale: palette.lime[50], ink: palette.lime[700] }, fuel: { solid: palette.teal[400], pale: palette.teal[50], ink: palette.teal[700] }, other: { solid: "#9aa0a6", pale: "#f2f3f4", ink: "#545b62" },
 } as const;
 
-// Badge tints (Figma "badges"): each status colour at low strength behind its label.
-const alpha = (hex: string, a: number) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return `rgba(${r},${g},${b},${a})`;
-};
+// Badge fills: a pale shade of each status colour behind its label.
 export const tint = {
-  error: alpha(product.sentiment.negative, 0.12),
-  success: alpha(core.brightGreen, 0.3),
-  warning: alpha(secondary.brightYellow, 0.4),
-  neutral: alpha(secondary.brightBlue, 0.22),
+  error: palette.red[100],
+  success: palette.green[100],
+  warning: palette.yellow[100],
+  neutral: palette.teal[100],
 } as const;
 
 // Blends two #rrggbb colours: t = 0 is a, t = 1 is b. Used to draw gradients as thin strips.
@@ -73,7 +70,7 @@ export const mix = (a: string, b: string, t: number) =>
   "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 
 // One colour per day's route on the trip map, the first the pin pink. Each pin also carries its day or stop number, so colour is never the only cue.
-export const routeColors = ["#d93a73", "#6f00b1", "#0b6fa4", "#2f7a1f", "#b35c00", "#0f0f0f"] as const;
+export const routeColors = [palette.magenta[600], palette.purple[700], palette.blue[700], palette.green[700], palette.amber[600], "#0f0f0f"] as const;
 
 export const space = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24, s32: 32, s40: 40, s48: 48, s64: 64 } as const;
 
@@ -113,11 +110,11 @@ export const pillOn = (card: string) => mix(card, "#000000", 0.105);
 
 // The passport cover's embossing and its colour before a country is chosen, the opening animation and the confetti: brand art, so named here
 // rather than scattered through screens.
-export const passportArt = { gold: "#e8cf8a", defaultCover: "#1f6f78", goldFrame: "rgba(232,207,138,0.35)" } as const;
+export const passportArt = { gold: "#e8cf8a", defaultCover: palette.teal[700], goldFrame: "rgba(232,207,138,0.35)" } as const;
 // The recap postcard: its airmail border, its headings and its paper.
-export const postcardArt = { red: "#d8433a", blue: "#2f55a4", cream: "#fffaf0" } as const;
+export const postcardArt = { red: palette.red[600], blue: palette.blue[700], cream: "#fffaf0" } as const;
 export const splashArt = { background: "#0f0f0f", ink: "#ffffff" } as const;
-export const confettiColors = ["#ffcc3d", "#ffad00", "#ff4b00", "#de005a", "#6f00b1", "#002385"] as const;
+export const confettiColors = [palette.yellow[300], palette.amber[400], palette.orange[500], palette.magenta[600], palette.purple[700], palette.blue[800]] as const;
 
 // Every round icon button on a page or sheet (back, close, history, options): white with a thin outline. Buttons over photos and maps stay glass.
 export const iconButtonFill = { backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline } as const;

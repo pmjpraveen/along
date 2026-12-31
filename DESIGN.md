@@ -34,7 +34,7 @@ The app moved from the green look to a neutral one. Where a section further down
 - Avatars: `#f4f4f4` circle, `#444444` initials.
 
 **Trip cards and colours**
-- Six card colours, stored on every trip as an index 0 to 5 and given when the trip is created, in turn per owner: `#ffc091`, `#e5ebff`, `#ebe0d9`, `#d9e0ab`, `#def6ff`, `#fff27b` (`CARD_COLORS`). The owner can change it in Trip settings.
+- Six card colours, stored on every trip as an index 0 to 5 and given when the trip is created, in turn per owner: `#ffd3bc`, `#dee9fe`, `#ffe4b7`, `#cae6a0`, `#cdeef3`, `#ffd688` (`CARD_COLORS`). The owner can change it in Trip settings.
 - Home and the Completed trips cards: photo, a date pill (the card colour darkened about 10%), the trip name on a tilted `#0f0f0f` tag (wrapped lines merge into one shape, two lines at most), and the place. Completed cards add a faint arrival stamp (top right) and departure stamp (bottom left), each cut off by the card's edge.
 - Trip page: the trip's colour is a band behind the header. The navigation row stays pinned on the band, the details fold away under it as you scroll, and "Plans" tucks away so only the day chips stay pinned. Plan cards are `#f4f4f4`; a map preview sits 8pt in from the card's left, right and bottom.
 
@@ -62,19 +62,19 @@ Every colour is a token in `src/theme/tokens.ts`; screens never hard-code a hex.
 | Neutral Wash | `rgba(22,51,0,0.08)` | `color.neutralWash` | Neutral alert and card backgrounds, tracks (flattened: `color.neutralSolid` `#ecefeb` where surfaces overlap) |
 | Scrim | `rgba(0,0,0,0.25)` | `color.scrim` | The neutral dim behind every sheet and dialog |
 | Toast | `rgba(0,0,0,0.85)` | `color.toast` | Toast background, with white text |
-| Forest Ink | `#163300` | `color.forestInk` | Legacy brand dark, now only in a few details; new work uses Brand Black |
-| Signal Blue | `#0b4c72` | `color.signalBlue` | Supporting accent for links and map moments |
+| Forest Ink | `#002f14` | `color.forestInk` | Legacy brand dark, now only in a few details; new work uses Brand Black |
+| Signal Blue | `#1948a3` | `color.signalBlue` | Supporting accent for links and map moments |
 
 ### Status
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Alarm Red | `#cb272f` | `color.alarmRed` | Errors and destructive actions only, always with an icon and words. Never decorative, never a money-sign colour |
-| Positive | `#2f5711` | `color.positive` | Success icon and notices |
-| Warning | `#ffd11a` | `color.warning` | Warning icon; the glyph on it is dark |
-| Dark Gold | `#3a341c` | `color.darkGold` | Label text on the warning badge |
+| Alarm Red | `#de1135` | `color.alarmRed` | Errors and destructive actions only, always with an icon and words. Never decorative, never a money-sign colour |
+| Positive | `#166c3b` | `color.positive` | Success icon and notices |
+| Warning | `#f6bc2f` | `color.warning` | Warning icon; the glyph on it is dark |
+| Dark Gold | `#392300` | `color.darkGold` | Label text on the warning badge |
 
-Badge tints (`tint.*`): error is red at 12%, success is Bright Green at 30%, warning is Bright Yellow `#ffeb69` at 40%, neutral is Bright Blue `#a0e1e1` at 22%.
+Badge fills (`tint.*`): the 100 shade of red (error), green (success), yellow (warning) and teal (neutral).
 
 ### Interaction fills
 
@@ -82,7 +82,7 @@ Badge tints (`tint.*`): error is red at 12%, success is Bright Green at 30%, war
 |-------|-------|---------|
 | Primary (gradient, not a flat token) | `#5e5e5e` → `#333333` → `#0f0f0f` | `#404040` → `#1c1c1c` → `#000000` |
 | `buttonState.secondary` (and secondary-neutral) | `#f4f4f4` | `#ececec` |
-| `buttonState.destructive` | `#fdf2f2` | `#fbe2e2` |
+| `buttonState.destructive` | `#fff0ee` | `#ffe1de` |
 | `buttonState.tertiary` | `#f4f4f4` | `#e8e8e8` |
 | `rowState` (list rows) | `#f4f4f4` | `#ececec` |
 
@@ -92,20 +92,35 @@ Hover only shows with a pointer (iPad, Android with a mouse, web); a finger only
 
 ### Trip card colours
 
-Six, stored on every trip as an index 0 to 5 (`CARD_COLORS` in `src/domain/trip.ts`): `#ffc091`, `#e5ebff`, `#ebe0d9`, `#d9e0ab`, `#def6ff`, `#fff27b`. A date pill uses the card colour darkened by about 10% (`mix(card, "#000000", 0.105)`), and gradients are drawn as thin strips with `mix(a, b, t)`.
+Six, stored on every trip as an index 0 to 5 (`CARD_COLORS` in `src/domain/trip.ts`): `#ffd3bc`, `#dee9fe`, `#ffe4b7`, `#cae6a0`, `#cdeef3`, `#ffd688`. A date pill uses the card colour darkened by about 10% (`mix(card, "#000000", 0.105)`), and gradients are drawn as thin strips with `mix(a, b, t)`.
+
+### Palette ramps
+
+Ten hues, 900 (darkest) to 50 (palest): `palette` in `src/theme/tokens.ts`. Every non-neutral colour in the app is one of these; neutrals are listed separately. Passport covers, stamps' gold and other printed art, and other companies' logos, keep their own colours.
+
+| Hue | 900 | 800 | 700 | 600 | 500 | 400 | 300 | 200 | 100 | 50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| magenta | #50003f | #891869 | #a91a90 | #ca26a5 | #e142bc | #f877d2 | #fface5 | #ffcef2 | #fedff3 | #feeff9 |
+| purple | #3a1659 | #633495 | #7c3ec3 | #944de7 | #a964f7 | #c490f9 | #ddb9ff | #ebd5ff | #f2e3ff | #f9f1ff |
+| blue | #002661 | #1948a3 | #175bcc | #266ef1 | #068bee | #6daafb | #a9c9ff | #cddeff | #dee9fe | #eff4fe |
+| teal | #002d33 | #1a535a | #016974 | #007f8c | #0095a4 | #01b8ca | #77d5e3 | #b0e7ef | #cdeef3 | #e2f8fb |
+| green | #002f14 | #0d572d | #166c3b | #0e8345 | #009a51 | #06c167 | #7fd99a | #b1eac2 | #d3efda | #eaf6ed |
+| lime | #1b2d00 | #365310 | #3f6900 | #4f7f06 | #5b9500 | #77b71c | #a6d467 | #cae6a0 | #deeec6 | #eef6e3 |
+| yellow | #392300 | #6b4100 | #845201 | #9f6402 | #b97502 | #d79900 | #f6bc2f | #ffd688 | #fbe5b6 | #fdf2dc |
+| amber | #3e2000 | #6b4100 | #904a07 | #a95f03 | #c46e00 | #df9500 | #ffb749 | #ffc67c | #ffe4b7 | #fff1e1 |
+| orange | #461a00 | #823006 | #a33b04 | #c54600 | #e65300 | #fc823a | #ffb48c | #ffd3bc | #fee2d4 | #fff0e9 |
+| red | #520810 | #950f22 | #bb032a | #de1135 | #f83446 | #fc7f79 | #ffb2ab | #ffd2cd | #ffe1de | #fff0ee |
 
 ### Figma colour variables (source of truth)
-Imported from the Wise UI Kit "colours" page. `src/theme/tokens.ts` exports what the app uses as `core`, `secondary` and `product`, and `src/theme/tokens.test.ts` fails if any value drifts.
+Neutrals are imported from the Wise UI Kit "colours" page and hues come from the palette ramps. `src/theme/tokens.ts` exports them as `product`, and `src/theme/tokens.test.ts` fails if any value drifts.
 
 | Group | Figma variable | Value |
 |-------|----------------|-------|
-| Core | `core/bright green` `core/forest green` | `#9fe870` `#163300` |
-| Secondary | `secondary/bright yellow` `bright blue` `dark gold` | `#ffeb69` `#a0e1e1` `#3a341c` |
 | Product content | `primary` `secondary` `tertiary` | `#0f0f0f` `rgba(15,15,15,0.5)` `rgba(15,15,15,0.5)` |
 | Product interactive | `secondary` | `#868685` |
-| Product background | `screen` `neutral` | `#ffffff` `#16330014` |
+| Product background | `screen` `neutral` | `#ffffff` `#002f1414` |
 | Product border | `neutral` | `#0e0f0c1f` |
-| Product sentiment | `negative` `positive` `warning` | `#cb272f` `#2f5711` `#ffd11a` |
+| Product sentiment | `negative` `positive` `warning` | `#de1135` `#166c3b` `#f6bc2f` |
 
 ### Contrast (approximate)
 
@@ -249,7 +264,7 @@ White card, `radius.small` (10), 16 vertical padding, `shadow.itemLight` (offset
 | with link | Same card, ending in a small underlined tertiary link |
 | critical banner | Card (radius 10) filled Alarm Red, white icon (white disc, red mark), semibold 16/24 white title, 16/24 white text, a small white button with a red label. No dismiss: it stays until the problem is dealt with |
 
-- **Icons:** neutral (Charcoal "i"), positive (`#2f5711` check), negative (red cross), warning (yellow, Obsidian mark). They are the Figma vector paths, so shape as well as colour tells them apart.
+- **Icons:** neutral (Charcoal "i"), positive (`#166c3b` check), negative (red cross), warning (yellow, Obsidian mark). They are the Figma vector paths, so shape as well as colour tells them apart.
 - **Dismiss:** a 24pt circular control at the top right of the card kinds, with a 48pt touch area.
 - **Announcing:** negative, warning and critical are announced as alerts; neutral and positive are quiet notices.
 - **In use:** load and form errors are negative pills; a queued expense the server refused is a critical banner with Discard.
@@ -454,7 +469,7 @@ export const color = {
   iconInk: '#444444', dateFill: '#444444',
   pebble: '#868685', paper: '#ffffff',
   softGrey: '#f4f4f4', buttonGrey: '#f2f2f2', inputBorder: '#d0d0d0',
-  cream: '#f8f4ed', alarmRed: '#cb272f', positive: '#2f5711', warning: '#ffd11a',
+  cream: '#f8f4ed', alarmRed: '#de1135', positive: '#166c3b', warning: '#f6bc2f',
   neutralWash: 'rgba(22, 51, 0, 0.08)', borderNeutral: 'rgba(14, 15, 12, 0.12)',
   scrim: 'rgba(0, 0, 0, 0.25)', toast: 'rgba(0, 0, 0, 0.85)',
 } as const;

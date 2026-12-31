@@ -37,6 +37,6 @@ test("each card is the trip's own colour: the same trip always shows the colour 
     walk(card);
     return colours;
   };
-  expect(bg("Orange one")).toContain("#ffc091");
-  expect(bg("Yellow one")).toContain("#fff27b");
+  expect(bg("Orange one")).toContain("#ffd3bc");
+  expect(bg("Yellow one")).toContain("#ffd688");
 });

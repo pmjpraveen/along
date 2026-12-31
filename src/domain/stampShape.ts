@@ -6,7 +6,7 @@ export const SHAPES = ["rect", "chamfer", "arch", "hexagon", "oval", "circle"] a
 export type StampShape = (typeof SHAPES)[number];
 export type StampKind = "arrival" | "departure";
 
-export const STAMP_INKS = ["#1c3f8f", "#1f7a5a", "#a3402a", "#6b2a7a", "#8c1f2a", "#b8581c", "#2a4a8a"] as const;   // blue, green, brick, purple, crimson, orange, navy
+export const STAMP_INKS = ["#1948a3", "#016974", "#a33b04", "#633495", "#950f22", "#c54600", "#175bcc"] as const;   // blue, green, brick, purple, crimson, orange, navy
 
 // Every stamp has its own shape (a trip's arrival and departure never match) and its own size, as when stamps are pressed by different officers with different stamps.
 export const shapeFor = (seed: string, kind: StampKind): StampShape => {

@@ -55,7 +55,7 @@ export function nextUpFirst<T extends { phase: string; start_date: string }>(tri
 }
 
 // The six colours a completed trip's card can take (from the design). The database gives each trip one when it is created; a trip stores its index, 0 to 5.
-export const CARD_COLORS = ["#ffc091", "#e5ebff", "#ebe0d9", "#d9e0ab", "#def6ff", "#fff27b"] as const;
+export const CARD_COLORS = ["#ffd3bc", "#dee9fe", "#ffe4b7", "#cae6a0", "#cdeef3", "#ffd688"] as const;
 
 // The short line on a Home card: where the trip stands today (both dates and today are ISO, "2026-12-24").
 export function tripCountdown(start: string, end: string, phase: string, today: string): string {
