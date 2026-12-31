@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../../src/api/balances";
 import { deleteExpense, ExpensesResult, listExpenses, loadExpenseAccess } from "../../../../src/api/expenses";
 import { Alert } from "../../../../src/components/Alert";
-import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
+import { Button, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { CategoryIcon } from "../../../../src/components/CategoryIcon";
 import { short } from "../../../../src/domain/trip";
 import { groupByDay } from "../../../../src/domain/expenseDays";
@@ -26,7 +26,7 @@ import { formatMinor } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { categoryColors, color, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { categoryColors, color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
 
@@ -175,7 +175,7 @@ export default function Expenses() {
                   })}
             </View>);
         }
-        items.push(<TextButton key="export" label="Export expenses" onPress={() => setExporting(true)} />);
+        items.push(<Button key="export" label="Export expenses" type="secondaryNeutral" size="medium" align="center" onPress={() => setExporting(true)} />);
       }
     }
   }
@@ -210,23 +210,23 @@ const s = StyleSheet.create({
   emptyBody: { ...type.fieldValue, textAlign: "center", color: color.slate },
   emptyAction: { alignSelf: "stretch", marginTop: space.s24 },
   gap16: { gap: space.s16 },
-  divider: { height: 1, marginHorizontal: space.s20, backgroundColor: color.borderNeutral },   // inset, like the guest list
-  dayRows: { marginHorizontal: -space.s20, marginTop: -space.s16 },   // up against the day band above, cancelling the page gap; rows run edge to edge so a swiped row and its Delete button use the full width
+  divider: { height: 1, marginHorizontal: space.s16, backgroundColor: color.borderNeutral },   // inset, like the guest list
+  dayRows: { marginTop: -space.s16, borderWidth: 1, borderColor: color.outline, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },   // the day's card, up against its heading; a swiped row is clipped to it
   // The day band, a sticky header. React Native gives a sticky header's own style to a wrapper and replaces the header's style with a plain flex: 1, so
   // the band holds only its colour and size, and one inner view that fills it holds the row (that is what centres the texts vertically). It has no
   // margin (a negative one would crop it); the day's rows pull themselves up against it instead.
-  dayBand: { minHeight: 48, marginLeft: -space.s20, paddingHorizontal: space.s20, backgroundColor: color.softGrey },
+  dayBand: { minHeight: 48, marginLeft: -space.s20, paddingHorizontal: space.s20, backgroundColor: color.paper },
   dayInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
-  dayTitle: { ...type.fieldValue, flex: 1, lineHeight: 24, color: color.charcoal, fontVariant: ["tabular-nums"] },   // the same style as the total
+  dayTitle: { ...type.fieldValue, fontFamily: font.semibold, flex: 1, lineHeight: 24, color: color.obsidian, fontVariant: ["tabular-nums"] },   // the same style as the total
   dayTotal: { ...type.fieldValue, lineHeight: 24, textAlign: "right", color: color.charcoal, fontVariant: ["tabular-nums"] },
-  summary: { gap: space.s4, padding: space.s20, borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.softGrey },
+  summary: { gap: space.s4, padding: space.s20, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
   inner: { gap: space.s4 },
   innerLabel: { ...type.fieldValue, color: color.charcoal },
   total: { ...type.display, fontSize: 44, lineHeight: 52, letterSpacing: track(44), color: color.obsidian, fontVariant: ["tabular-nums"] },
   balance: { ...type.label, color: color.obsidian },
   section: { ...type.fieldValue, color: color.charcoal, marginTop: space.s16 },
   // Opaque, so the red Delete behind a swiped row stays hidden until the row is moved.
-  tx: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 72, paddingVertical: space.s16, paddingHorizontal: space.s20, backgroundColor: color.paper },
+  tx: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 72, paddingVertical: space.s16, paddingHorizontal: space.s16, backgroundColor: color.paper },
   pressed: { backgroundColor: color.softGrey },
   txText: { flex: 1, gap: 2 },
   title: { ...type.label, fontSize: 17, letterSpacing: track(17), lineHeight: 24, color: color.obsidian },

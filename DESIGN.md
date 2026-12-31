@@ -298,7 +298,7 @@ Soft Grey pill track with 4pt padding; the selected segment is a white pill that
 ### Expense Total
 **Role:** The top of the Expenses tab: the trip's total and where I stand, once.
 
-A flat Soft Grey card (`radius.tile`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No gradient, texture, category bar or legend. The member avatars sit below it.
+A white card with a 1px `color.outline` border (`radius.card`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No fill, gradient, texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is an outlined pill.
 
 ### Balances
 **Role:** Who pays whom, and each person's position (`src/components/BalancesView.tsx`).

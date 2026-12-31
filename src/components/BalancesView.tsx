@@ -115,7 +115,7 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
               <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} accessibilityLabel={`${you}. ${status}`}
                 onPress={() => setOpen(isOpen ? null : r.memberId)} style={({ pressed }) => pressed && s.pressed}>
                 <View style={s.head}>
-                  <View style={s.ring}><Avatar name={r.name} uri={r.avatarUrl} guest={r.guest} size={40} /></View>
+                  <Avatar name={r.name} uri={r.avatarUrl} guest={r.guest} size={40} />
                   <Text maxFontSizeMultiplier={1.4} style={s.personName}>{you}</Text>
                   <View style={s.statusCol}>
                     <Text maxFontSizeMultiplier={1.4} style={s.statusLabel}>{r.net > 0 ? "Gets back" : r.net < 0 ? "Owes" : "Settled up"}</Text>
@@ -143,19 +143,19 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
 
 const s = StyleSheet.create({
   gap: { gap: space.s8 },
-  mine: { gap: space.s4, padding: space.s20, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
+  mine: { gap: space.s4, padding: space.s20, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
   mineLabel: { ...type.fieldValue, color: color.charcoal },
   mineText: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.brandBlack, fontVariant: ["tabular-nums"] },
-  section: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian, marginTop: space.s16 },
+  section: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian, marginTop: space.s16, marginBottom: space.s12 },
   cards: { gap: space.s12 },
-  card: { padding: space.s16, borderRadius: radius.card, borderCurve: "continuous", backgroundColor: color.softGrey },
+  card: { padding: space.s16, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
   head: { flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 48 },
   personName: { ...type.label, flex: 1, color: color.obsidian },
   statusCol: { alignItems: "flex-end" },
   statusLabel: { ...type.fieldMessage, color: color.slate },
   statusAmount: { ...type.label, fontFamily: font.semibold, color: color.obsidian, fontVariant: ["tabular-nums"] },
   flip: { transform: [{ rotate: "180deg" }] },
-  panel: { marginTop: space.s12, gap: space.s4, padding: space.s12, borderRadius: radius.small, borderCurve: "continuous", backgroundColor: color.paper },
+  panel: { marginTop: space.s12, gap: space.s4, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.outline },
   fact: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.s12, minHeight: 28 },
   factLabel: { ...type.fieldMessage, color: color.slate, flexShrink: 1 },
   factValue: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"] },
@@ -163,7 +163,6 @@ const s = StyleSheet.create({
   rowName: { ...type.fieldValue, flex: 1, color: color.obsidian },
   rowAmount: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"], textAlign: "right" },
   pressed: { opacity: 0.7 },
-  ring: { padding: 2, borderRadius: radius.pill, backgroundColor: color.paper },   // white ring so a photo-less avatar does not blend into the grey card
   line: { ...type.fieldValue, flex: 1, color: color.obsidian },
   settled: { flexDirection: "row", alignItems: "center", gap: space.s16, paddingVertical: space.s8 },
   badge: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
