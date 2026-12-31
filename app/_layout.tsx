@@ -13,6 +13,9 @@ import { countOpenAndMaybeAsk } from "../src/review";
 import { initSession, useSession } from "../src/stores/session";
 import { useProfile } from "../src/stores/profile";
 
+// The router shows this for any screen that throws while drawing.
+export { AppError as ErrorBoundary } from "../src/components/AppError";
+
 // The app is designed in light only. This overrides the phone's dark mode for everything native too (the bottom tab bar, the Android navigation
 // bar, date pickers, alerts), and app.json's userInterfaceStyle sets the same for the installed build.
 Appearance.setColorScheme("light");
