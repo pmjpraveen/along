@@ -55,6 +55,8 @@ export default function Onboarding() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={[s.content, { paddingTop: top + space.s32 }]}>
+        {/* The same header as every page: a bare arrow (nothing to go back to on the first step) over a large title. */}
+        <View style={s.bar}>{step === "country" && <HeaderButton onPress={() => setStep("name")} />}</View>
         {step === "name" ? (
           <>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Welcome to along</Text>
@@ -63,12 +65,9 @@ export default function Onboarding() {
           </>
         ) : (
           <>
-            <View style={s.bar}>
-              <HeaderButton onPress={() => setStep("name")} />
-              <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.barTitle}>Select country</Text>
-              <View style={s.backSpace} />
-            </View>
-            <CountryWheel value={country} onChange={setCountry} rows={height >= 760 ? 7 : 5} />
+            <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Select country</Text>
+            <Text maxFontSizeMultiplier={1.4} style={s.body}>New trips start in its currency.</Text>
+            <CountryWheel value={country} onChange={setCountry} rows={height >= 900 ? 7 : 5} />
             {code && (
               <View accessible accessibilityLabel={`Currency: ${currencyName}, ${code}`} style={s.chip}>
                 <Flag code={country} width={36} />
@@ -95,15 +94,13 @@ export default function Onboarding() {
 
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
-  content: { flex: 1, paddingHorizontal: space.s20, gap: space.s16 },
-  footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
+  content: { flex: 1, paddingHorizontal: space.s20, gap: space.s12 },
+  footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.outline, backgroundColor: color.paper },
   heading: { ...type.pageTitle, color: color.brandBlack },
   body: { ...type.fieldValue, color: color.charcoal },
-  bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  backSpace: { width: 44, height: 44 },
-  barTitle: { fontFamily: font.semibold, fontSize: 17, lineHeight: 24, color: color.brandBlack },
-  chip: { alignSelf: "center", marginTop: "auto", marginBottom: 72, flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, borderRadius: radius.pill, backgroundColor: color.paper, ...shadow.itemLight },
-  chipRule: { width: 1, height: 24, backgroundColor: color.borderNeutral },
+  bar: { flexDirection: "row", alignItems: "center", minHeight: 44 },
+  chip: { alignSelf: "center", marginTop: "auto", marginBottom: space.s24, flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, borderRadius: radius.pill, backgroundColor: color.paper, ...shadow.floating },
+  chipRule: { width: 1, height: 24, backgroundColor: color.outline },
   chipText: { gap: 0 },
   chipName: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20, color: color.brandBlack },
   chipCode: { fontFamily: font.medium, fontSize: 12, lineHeight: 16, color: color.charcoal },
