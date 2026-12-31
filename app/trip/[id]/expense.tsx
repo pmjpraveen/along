@@ -17,7 +17,7 @@ import { METHOD_LABEL, shareBp } from "../../../src/domain/expense";
 import { formatMinor, moneyParts } from "../../../src/domain/money";
 import { formatPercent } from "../../../src/domain/split";
 import { formatDate } from "../../../src/domain/trip";
-import { color, font, radius, space, type, track } from "../../../src/theme/tokens";
+import { categoryColors, color, font, radius, space, type, track } from "../../../src/theme/tokens";
 
 // One expense: the total, who paid and who added it, and how it was split: each person's share, its percentage of the total, and (for
 // percentage and share splits) the value that was entered. The person who added it, or the trip owner, can edit it.
@@ -50,7 +50,7 @@ export default function ExpenseDetail() {
         <>
           <View accessible accessibilityLabel={`${x.title}, ${formatMinor(x.amountMinor, x.currency.exponent, x.currency.code)}, ${formatDate(x.date)}`} style={s.hero}>
             <View style={s.heroTop}>
-              <CategoryIcon category={x.category} size={48} onGrey />
+              <CategoryIcon category={x.category} size={48} fill={categoryColors[(x.category ?? "other") as keyof typeof categoryColors] ?.solid ?? categoryColors.other.solid} />
               <Text maxFontSizeMultiplier={1.4} style={s.meta}>{formatDate(x.date)}</Text>
             </View>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.title}>{x.title}</Text>
@@ -69,12 +69,12 @@ export default function ExpenseDetail() {
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Split with</Text>
             <Badge label={METHOD_LABEL[x.method]} />
           </View>
-          <View>
+          <View style={s.people}>
             {x.people.map((p, i) => {
               const bp = shareBp(p.owedMinor, x.amountMinor);
               const entered = x.method === "shares" && p.value !== null ? `${p.value} ${p.value === 1 ? "share" : "shares"}` : null;
               return (
-                <View key={`${p.name}-${i}`} accessible accessibilityLabel={`${p.isMe ? "You" : p.name}, ${formatMinor(p.owedMinor, x.currency.exponent, x.currency.code)}, ${formatPercent(bp)} percent`} style={s.person}>
+                <View key={`${p.name}-${i}`} accessible accessibilityLabel={`${p.isMe ? "You" : p.name}, ${formatMinor(p.owedMinor, x.currency.exponent, x.currency.code)}, ${formatPercent(bp)} percent`} style={[s.person, i > 0 && s.personRule]}>
                   <Avatar name={p.name} uri={p.uri} guest={p.guest} size={40} />
                   <View style={s.personText}>
                     <Text maxFontSizeMultiplier={1.4} style={s.name}>{p.isMe ? "You" : p.name}</Text>
@@ -102,24 +102,26 @@ export default function ExpenseDetail() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  hero: { gap: space.s8, padding: space.s20, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
+  hero: { gap: space.s8, padding: space.s20, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
   heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   title: { ...type.sheetTitle, fontSize: 24, lineHeight: 30, letterSpacing: track(24), color: color.obsidian },
   total: { ...type.display, fontSize: 40, lineHeight: 48, letterSpacing: track(40), color: color.obsidian, fontVariant: ["tabular-nums"] },
   frac: { color: color.slate },
   meta: { ...type.fieldValue, color: color.charcoal },
-  card: { padding: space.s20, gap: space.s12, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
+  card: { padding: space.s20, gap: space.s12, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s16 },
-  line: { height: 1, backgroundColor: color.borderNeutral },
+  line: { height: 1, backgroundColor: color.outline },
   label: { ...type.fieldValue, color: color.slate },
   value: { ...type.fieldValue, color: color.obsidian },
   split: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian },
-  person: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 64, paddingVertical: space.s12, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
+  people: { paddingHorizontal: space.s16, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
+  person: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 64, paddingVertical: space.s12 },
+  personRule: { borderTopWidth: 1, borderTopColor: color.outline },
   personText: { flex: 1, gap: 2 },
   name: { ...type.label, fontSize: 17, letterSpacing: track(17), color: color.obsidian },
   sub: { ...type.fieldMessage, color: color.slate },
   share: { ...type.label, fontSize: 17, letterSpacing: track(17), color: color.obsidian, fontVariant: ["tabular-nums"] },
   gap: { gap: space.s8 },
-  footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.s20, paddingTop: space.s12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.borderNeutral },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: space.s20, paddingTop: space.s12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.outline },
 });

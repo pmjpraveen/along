@@ -3,10 +3,9 @@ import { ReactNode, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { CircleAlert, CircleCheck, CircleX, Info, X } from "../icons";
-import { motion } from "../theme/motion";
 import { color, radius, space, type } from "../theme/tokens";
 import { Button } from "./Buttons";
-import { ErrorSheet } from "./ErrorSheet";
+import { ErrorBanner } from "./ErrorBanner";
 
 export type AlertVariant = "neutral" | "positive" | "negative" | "warning" | "critical";
 
@@ -26,7 +25,7 @@ type Props = {
   actionLabel?: string; onAction?: () => void; actionKind?: "button" | "link";
   onDismiss?: () => void;
   persist?: boolean;                    // an error that stays on the page until the problem is dealt with (a failed load that offers Retry)
-  inline?: boolean;                     // a check on what was typed: a banner on the page that clears itself, not the sheet
+  inline?: boolean;                     // a check on what was typed: the banner sits in the page, not over it
   onClose?: () => void;                 // the error sheet has closed; clear the message so the same one can show again
 };
 
@@ -34,7 +33,7 @@ type Props = {
 //   Simple (no action, no title): a white outlined box, icon and one line of 16/24 text.
 //   With an action or dismiss: a card, radius 10, icon at the top, 14/22 Charcoal text, then a small button or an underlined link,
 //     and a 24pt circular dismiss control at the top right.
-//   A plain negative alert (a failed action) is not on the page at all: it opens ErrorSheet (`inline` keeps it on the page).
+//   A plain negative or warning alert is ErrorBanner: a solid red or yellow block.
 //   Critical: a red banner (radius 10) with a white icon, a semibold white title, white text and a white small button.
 // Meaning never rests on colour alone: the icon shape and the words say it.
 export function Alert({ variant = "neutral", title, children, actionLabel, onAction, actionKind = "button", onDismiss, persist, inline, onClose }: Props) {
@@ -43,18 +42,20 @@ export function Alert({ variant = "neutral", title, children, actionLabel, onAct
   const card = critical || !!actionLabel || !!onDismiss || !!title;
   const hasAction = !!actionLabel && !!onAction;
 
-  // A new message shows again after an earlier one has closed. The inline banner clears itself; the sheet times itself.
+  // A new message shows again after an earlier one has closed.
   const [gone, setGone] = useState(false);
-  const close = () => { setGone(true); onClose?.(); };
-  useEffect(() => {
-    setGone(false);
-    if (variant !== "negative" || persist || !inline) return;
-    const id = setTimeout(close, motion.errorMs);
-    return () => clearTimeout(id);
-  }, [variant, children, persist, inline]);
+  useEffect(() => setGone(false), [variant, children, persist, inline]);
   if (gone) return null;
 
-  if (variant === "negative" && !persist && !inline && !card) return <ErrorSheet onClose={close}>{children}</ErrorSheet>;
+  // Errors and warnings are the solid banner. A failed action floats over the screen; a failed load or a check on what was typed sits in
+  // the page. Errors close themselves unless `persist`.
+  if ((variant === "negative" || variant === "warning") && !card) {
+    const error = variant === "negative";
+    return (
+      <ErrorBanner warning={!error} floating={error && !persist && !inline}
+        onClose={error && !persist ? () => { setGone(true); onClose?.(); } : undefined}>{children}</ErrorBanner>
+    );
+  }
 
   return (
     <View accessible={!hasAction && !onDismiss} accessibilityRole={urgent ? "alert" : undefined} accessibilityLiveRegion={urgent ? "assertive" : "polite"}
@@ -84,7 +85,7 @@ const s = StyleSheet.create({
   box: { flexDirection: "row", gap: space.s16, padding: space.s16, backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline },
   pill: { alignItems: "center", borderRadius: radius.card, borderCurve: "continuous"},
   card: { alignItems: "flex-start", borderRadius: radius.card, borderCurve: "continuous"},
-  criticalBox: { backgroundColor: color.alarmRed, borderColor: color.alarmRed },
+  criticalBox: { backgroundColor: color.alarmRed, borderColor: color.alarmRed, borderRadius: radius.small },
   content: { flex: 1, gap: space.s8 },
   contentCard: { justifyContent: "center" },
   texts: { gap: space.s8 },

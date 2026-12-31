@@ -298,7 +298,7 @@ Soft Grey pill track with 4pt padding; the selected segment is a white pill that
 ### Expense Total
 **Role:** The top of the Expenses tab: the trip's total and where I stand, once.
 
-A white card with a 1px `color.outline` border (`radius.card`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No fill, gradient, texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is an outlined pill.
+A white card with a 1px `color.outline` border (`radius.card`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No fill, gradient, texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is an outlined pill. The expense detail screen uses the same outlined cards: the total, paid by and added by, the bill items, and the split.
 
 ### Balances
 **Role:** Who pays whom, and each person's position (`src/components/BalancesView.tsx`).
@@ -350,7 +350,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 | Focused (input) | 3px Brand Black border, no layout shift |
 | Selected | Chip `#444444` with a white label; radio and checkbox black fill with a white dot or tick; never colour alone |
 | Loading (button) | Label replaced by a small spinner, width unchanged |
-| Error | A failed action opens the error sheet: a white icon for the kind of problem on a red disc, a headline that says what failed (rules in `src/domain/errorNotice.ts`), and a Dismiss button that drains for 5 seconds and then closes it. A failed load keeps a banner on the page with Retry (white, 1px outline, red cross icon). For one field: a 3px red input border or red message under it |
+| Error | A solid `color.alarmRed` banner: a white square with an icon for the kind of problem, what failed in bold, white text. A failed action floats at the top with a close button and a line that runs out over 5 seconds; a failed load stays in the page with Retry; a check on what was typed sits in the page and closes after 5 seconds. Warnings are the same in `color.warning` with dark text. For one field: a 3px red input border or red message under it |
 
 **Dialogs** (`Dialog`) move like sheets: a spring up from the bottom edge, a scrim that fades with the card's position, and the card can be grabbed at any moment: drag it down to dismiss (a flick carries on out). With Reduce Motion it fades. The trip's third tab is **Activity**; Home's clock icon for finished trips is "Trip history".
 

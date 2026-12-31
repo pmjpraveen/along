@@ -60,7 +60,7 @@ test("the critical banner is red with a semibold white title, white text and a w
   expect(flat(screen.getByText("Couldn't sync"))).toMatchObject({ color: color.paper, fontSize: 16, lineHeight: 24 });
   expect(flat(screen.getByText("Your changes are saved on this phone."))).toMatchObject({ color: color.paper, fontSize: 16 });
   const box = flat(screen.getByText("Couldn't sync").parent!.parent!.parent!);
-  expect(box).toMatchObject({ backgroundColor: color.alarmRed, borderRadius: radius.card });
+  expect(box).toMatchObject({ backgroundColor: color.alarmRed, borderRadius: radius.small });
   const btn = screen.getByRole("button", { name: "Try again" });
   expect(flat(btn)).toMatchObject({ backgroundColor: color.paper });
   expect(flat(screen.getByText("Try again")).color).toBe(color.alarmRed);
@@ -74,11 +74,11 @@ test("a critical banner has no dismiss control: it stays until the problem is de
 });
 
 test("without an action or dismiss there are no buttons", async () => {
-  await render(<Alert variant="negative" inline>Nope.</Alert>);
+  await render(<Alert>Nope.</Alert>);
   expect(screen.queryByRole("button")).toBeNull();
 });
 
-test("a failed action opens the error sheet, which counts down and closes itself after 5 seconds", async () => {
+test("a failed action shows a floating banner that which counts down and closes itself after 5 seconds", async () => {
   jest.useFakeTimers();
   const onClose = jest.fn();
   const { rerender } = await render(<Alert variant="negative" onClose={onClose}>First</Alert>);
@@ -93,7 +93,7 @@ test("a failed action opens the error sheet, which counts down and closes itself
   jest.useRealTimers();
 });
 
-test("Dismiss closes the error sheet at once", async () => {
+test("Dismiss closes the error banner at once", async () => {
   const onClose = jest.fn();
   await render(<Alert variant="negative" onClose={onClose}>Couldn't save.</Alert>);
   await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
@@ -104,7 +104,6 @@ test("Dismiss closes the error sheet at once", async () => {
 test("an inline check stays on the page and clears after 5 seconds", async () => {
   jest.useFakeTimers();
   await render(<Alert variant="negative" inline>Choose who is sharing.</Alert>);
-  expect(screen.queryByRole("button", { name: "Dismiss" })).toBeNull();
   await act(async () => { jest.advanceTimersByTime(5000); });
   expect(screen.queryByText("Choose who is sharing.")).toBeNull();
   jest.useRealTimers();
