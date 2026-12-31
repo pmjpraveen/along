@@ -97,3 +97,13 @@ test("RC-07 an export of a trip I cannot read fails with a message, not an empty
   const { loadExpenseExport } = require("./expenses");
   expect(await loadExpenseExport("t1", false)).toEqual({ ok: false, message: "Couldn't load the expenses. Try again." });
 });
+
+test("6.1 a scanned bill's items go to the server in minor units; an expense without items sends none", async () => {
+  mockRpc.mockResolvedValue({ error: null });
+  await createExpense({ ...input, items: [{ name: "Fish thali", amountMinor: 62000 }] });
+  expect(mockRpc.mock.calls[0][1].p_items).toEqual([{ name: "Fish thali", amount_minor: 62000 }]);
+  await createExpense(input);
+  expect(mockRpc.mock.calls[1][1]).not.toHaveProperty("p_items");
+  await updateExpense({ title: "Lunch", amountMinor: 1000, date: "2026-12-02", split: input.split, expenseId: "e1", version: 1, paidBy: "a", items: [] });
+  expect(mockRpc.mock.calls[2][1].p_items).toEqual([]);
+});

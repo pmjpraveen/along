@@ -15,7 +15,7 @@ export const secondary = {
 
 // Product colours (semantic roles)
 export const product = {
-  content: { primary: "#222222", secondary: "#6a6a6a", tertiary: "#6a6a6a" },   // primary text, then one grey for everything secondary or quieter
+  content: { primary: "#0f0f0f", secondary: "rgba(15,15,15,0.5)", tertiary: "rgba(15,15,15,0.5)" },   // primary text, then the same ink at half strength for everything secondary or quieter
   interactive: { secondary: "#868685" },                                         // placeholder text and disabled labels
   background: { screen: "#ffffff", neutral: "rgba(22,51,0,0.08)" },              // #16330014
   border: { neutral: "rgba(14,15,12,0.12)" },                                     // #0e0f0c1f
@@ -25,7 +25,7 @@ export const product = {
 // Button fills for the hovered (pointer) and pressed (finger down) states, by button type.
 export const buttonState = {
   primary: { hover: "#383838", pressed: "#000000" },
-  secondary: { hover: "#ebe6e3", pressed: "#e0dad6" },
+  secondary: { hover: "#f4f4f4", pressed: "#ececec" },
   destructive: { hover: "#fdf2f2", pressed: "#fbe2e2" },
   tertiary: { hover: "#f4f4f4", pressed: "#e8e8e8" },
 } as const;
@@ -36,8 +36,8 @@ export const rowState = { hover: "#f4f4f4", pressed: "#ececec" } as const;
 export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
   forestInk: core.forestGreen,
-  brandBlack: "#222222", scrim: "rgba(0,0,0,0.25)", glass: "rgba(34,34,34,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
-   dateFill: "#222222", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
+  brandBlack: "#0f0f0f", scrim: "rgba(0,0,0,0.25)", glass: "rgba(15,15,15,0.45)", toast: "rgba(0,0,0,0.85)",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
+   dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: "#d93a73", mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: secondary.darkGold, updateGold: "#ffcc3d", alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
   // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.
@@ -72,12 +72,16 @@ export const tint = {
 export const mix = (a: string, b: string, t: number) =>
   "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 
+// One colour per day's route on the trip map, the first the pin pink. Each pin also carries its day or stop number, so colour is never the only cue.
+export const routeColors = ["#d93a73", "#6f00b1", "#0b6fa4", "#2f7a1f", "#b35c00", "#0f0f0f"] as const;
+
 export const space = { s4: 4, s8: 8, s12: 12, s16: 16, s20: 20, s24: 24, s32: 32, s40: 40, s48: 48, s64: 64 } as const;
 
 export const radius = { small: 10, pill: 9999, input: 12, card: 16, tile: 24, sheet: 28, xLarge: 32 } as const;
 
 // Figma "item-shadow-light": drop shadow, offset (0, 6), blur 20, black at 8%. RN's shadowRadius is half the blur.
 export const shadow = {
+  sheetOverMap: { boxShadow: "0 -6px 20px rgba(0,0,0,0.14)" },   // a soft lift along the top of the plans sheet where it meets the trip map
   itemLight: { shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.08, elevation: 4 },
 } as const;
 
@@ -107,9 +111,10 @@ export const type = {
 // The darker pill behind a trip's dates: the trip's card colour darkened about 10%.
 export const pillOn = (card: string) => mix(card, "#000000", 0.105);
 
-// The passport cover's embossing and its colour before a country is chosen, and the opening animation's stripes: brand art, so named here
+// The passport cover's embossing and its colour before a country is chosen, the opening animation and the confetti: brand art, so named here
 // rather than scattered through screens.
 export const passportArt = { gold: "#e8cf8a", defaultCover: "#1f6f78", goldFrame: "rgba(232,207,138,0.35)" } as const;
 // The recap postcard: its airmail border, its headings and its paper.
 export const postcardArt = { red: "#d8433a", blue: "#2f55a4", cream: "#fffaf0" } as const;
-export const splashStripes = ["#ffcc3d", "#ffad00", "#ff4b00", "#de005a", "#6f00b1", "#002385"] as const;
+export const splashArt = { background: "#0f0f0f", ink: "#ffffff" } as const;
+export const confettiColors = ["#ffcc3d", "#ffad00", "#ff4b00", "#de005a", "#6f00b1", "#002385"] as const;

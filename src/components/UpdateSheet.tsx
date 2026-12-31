@@ -8,7 +8,7 @@ import { haptic } from "../haptics";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { X } from "../icons";
 import { motion } from "../theme/motion";
-import { color, radius, space, type } from "../theme/tokens";
+import { color, font, radius, space, type } from "../theme/tokens";
 import { Pressable } from "./Pressable";
 
 // "Update required": a card that slides up over Home while this install is behind the store. The purple along tile on top, a short line, and one
@@ -63,7 +63,7 @@ const s = StyleSheet.create({
   image: { width: "100%", height: "100%" },
   back: { position: "absolute", top: space.s16, right: space.s16, width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.glass },
   text: { gap: space.s8, paddingHorizontal: space.s20, paddingTop: space.s16 },
-  title: { ...type.label, fontSize: 22, lineHeight: 28, color: color.obsidian },
-  body: { ...type.fieldValue, color: color.obsidian },
+  title: { ...type.label, fontFamily: font.medium, fontSize: 18, lineHeight: 24, color: color.obsidian },
+  body: { ...type.fieldValue, color: color.slate },
   action: { padding: space.s16 + 2 },
 });

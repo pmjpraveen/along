@@ -13,6 +13,8 @@ jest.mock("../api/itinerary", () => ({ createItem: (...a: unknown[]) => mockCrea
 let mockRole: "owner" | "member" = "owner";
 jest.mock("../api/members", () => ({ listMembers: async () => ({ ok: true, members: [{ id: "m1", display_name: "Asha", membership_type: "registered", role: mockRole, isMe: true }] }) }));
 jest.mock("../api/invites", () => ({ createInviteLink: jest.fn() }));
+const mockSearch = jest.fn(async (..._: unknown[]) => ({ ok: true, places: [] as { lat: number; lng: number }[] }));
+jest.mock("../api/placeSearch", () => ({ searchPlaces: (...a: unknown[]) => mockSearch(...a) }));
 jest.mock("../api/trips", () => ({ loadTripSettings: jest.fn(), loadTripStatus: async () => ({ ok: true, status: "published", completedAt: null, name: "Goa", destination: "Goa", coverUrl: null, cardColor: 0 }) }));
 jest.mock("../components/DateField", () => ({
   DateField: ({ label, onChange, min, max }: { label: string; onChange: (d: string) => void; min?: string; max?: string }) => {
@@ -228,32 +230,31 @@ test("US-02 tapping the people circles in the trip header opens the participants
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/trip/[id]/guests", params: { id: "t1" } });
 });
 
-const spot = { id: "p1", kind: "see", title: "Om Beach", label: "See", summary: "A beach shaped like the Om sign.", photo: null, lat: 14.5, lng: 74.3, km: 5, url: "u", source: "s" };
-
-test("US-05 a trip with no plans shows the places to visit near its destination, and Add puts one on Day 1", async () => {
-  mockNearby.mockResolvedValue({ ok: true, places: [spot], guide: "Gokarna" });
-  mockCreate.mockResolvedValue({ ok: true });
-  mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [] });
-  await render(<Itinerary />);
-  expect(await screen.findByText("Places to visit near Goa")).toBeTruthy();
-  expect(await screen.findByText("Om Beach")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Add a plan" })).toBeNull();
-  await fireEvent.press(screen.getByRole("button", { name: "Add to Day 1" }));
-  expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ tripId: "t1", title: "Om Beach", day: "2026-12-01", location: expect.objectContaining({ place: { lat: 14.5, lng: 74.3, name: "Om Beach" } }) }));
-  expect(await screen.findByLabelText("Om Beach added")).toBeTruthy();
-});
-
-test("US-05 a trip that already has plans does not show the suggestions", async () => {
+test("US-05 a trip with no plans offers one Add a plan button, without suggestions on the page", async () => {
   mockNearby.mockClear();
-  load({});
-  await render(<Itinerary />);
-  await screen.findByText("Lunch");
-  expect(mockNearby).not.toHaveBeenCalled();
-});
-
-test("US-05 when there are no places to suggest, the empty trip keeps its Add a plan button", async () => {
-  mockNearby.mockResolvedValue({ ok: true, places: [], guide: null });
   mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-05" }, items: [] });
   await render(<Itinerary />);
   expect(await screen.findByRole("button", { name: "Add a plan" })).toBeTruthy();
+  expect(mockNearby).not.toHaveBeenCalled();
+});
+
+test("US-05 the top of the trip page is a map of the destination, with the trip name below; with no place found there is no map", async () => {
+  load({});
+  await render(<Itinerary />);
+  expect(await screen.findByText("Lunch")).toBeTruthy();
+  expect(screen.queryByLabelText("Map of Goa")).toBeNull();
+  await screen.unmount();
+  mockSearch.mockResolvedValueOnce({ ok: true, places: [{ lat: 15.3, lng: 74.1 }] });
+  await render(<Itinerary />);
+  expect(await screen.findByLabelText("Map of Goa")).toBeTruthy();
+  expect(screen.getByText("Goa")).toBeTruthy();
+});
+
+test("US-05 the trip map draws every day's route, with no day tabs and no Open in Maps button", async () => {
+  const pin = (id: string, day_date: string, latitude: number) => ({ ...base, id, title: id, day_date, latitude, longitude: 74 });
+  mockLoad.mockResolvedValue({ ok: true, trip: { name: "Goa", start_date: "2026-12-01", end_date: "2026-12-02" }, items: [pin("a", "2026-12-01", 15.1), pin("b", "2026-12-02", 15.2)] });
+  await render(<Itinerary />);
+  expect(await screen.findByTestId("trip-map")).toBeTruthy();
+  expect(screen.queryByRole("tab", { name: "All days" })).toBeNull();
+  expect(screen.queryByText("Open in Maps")).toBeNull();
 });

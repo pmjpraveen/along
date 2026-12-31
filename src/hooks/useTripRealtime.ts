@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { subscribeToMyNotifications, subscribeToTrip, TripTable } from "../api/realtime";
+import { subscribeToTrip, TripTable } from "../api/realtime";
 
 type Subscribe = (onChange: () => void, onResubscribe: () => void) => () => void;
 
@@ -26,8 +26,4 @@ function useLiveReload(subscribe: Subscribe, key: string, reload: () => void, de
 
 export function useTripRealtime(tripId: string, tables: TripTable[], reload: () => void, debounceMs = 300) {
   useLiveReload((change, back) => subscribeToTrip(tripId, tables, change, back), `${tripId}|${tables.join(",")}`, reload, debounceMs);
-}
-
-export function useMyNotificationsRealtime(reload: () => void, debounceMs = 300) {
-  useLiveReload(subscribeToMyNotifications, "mine", reload, debounceMs);
 }

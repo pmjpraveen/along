@@ -1,26 +1,26 @@
 # Along — Style Reference
-> deep moss with bright green. Fresh green sparks on a dark forest floor, with large, light-handed display type announcing every move.
+> plain white pages, near-black type and glossy black actions; the trip photos bring the colour.
 
 **Theme:** light. Forest Ink cards and sections invert the canvas for emphasis; there is no full dark theme in the MLP.
 **Platform:** iOS + Android, phone-first, React Native (Expo). All sizes are density-independent: 1 unit = 1pt on iOS, 1dp on Android. Text scales with the system font size.
 **Font:** Geist Sans, one family for everything.
 
-Along speaks in a confident, warm voice. A deep forest green (#163300) carries text, dark cards, and icons, while a single fresh green, Bright Green (#9FE870), marks the primary action, the active tab, the current selection, and key highlights. Display type is Geist Sans Medium, tightly tracked and set large at the moments that matter: the welcome screen, a trip header, "everyone is settled". Everything else stays restrained on a near-white canvas with soft gray-green surfaces (#e8ebe6). Buttons, tags, tabs, and avatars are pill-shaped; cards and inputs take gentle corners; large cards and sheets take 28. Nothing gradients. The yellow and forest pairing inverts cleanly when a card goes dark, which creates rhythm without decoration.
+Along is personal, calm and travel-oriented. Pages are plain white, text is near-black with one quieter grey, the primary action is a glossy black pill, and colour comes from trip photos and the trip card colours. Display type is Geist Medium, tightly tracked and set large at the moments that matter. Every screen says each thing once: one total, one list, one way in.
 
 ## Current styling — the refresh that supersedes anything below that disagrees
 
 The app moved from the green look to a neutral one. Where a section further down still says Bright Green or Forest Ink for a button, a field or a text colour, this section wins. Every value is a token in `src/theme/tokens.ts`.
 
 **Text and icons**
-- Primary text `#222222` (`color.obsidian`, `color.brandBlack`). Secondary and quieter text `#6a6a6a` (`color.charcoal`, `color.slate`); there is one grey, not two.
+- Primary text `#0f0f0f` (`color.obsidian`, `color.brandBlack`). Secondary and quieter text `rgba(15,15,15,0.5)` (`color.charcoal`, `color.slate`); there is one grey, not two.
 - Icons on a grey tile are `#444444` (`color.iconInk`). Red stays for destructive things only (Delete trip, Delete account, errors).
 
-**Buttons** (`Button`, all with 16px smooth corners)
-- Primary: `#222222` fill, white label, 56 tall when large. Secondary and secondary-neutral: `#f2f2f2` fill, `#222222` label. Disabled: `#f2f2f2` fill, grey label. Destructive: white fill, red border and label. Tertiary: no fill, underlined `#222222` label.
-- Round icon buttons: back, bell, history and settings are 48pt white circles with a 1px outline and a `#222222` icon. Close buttons and icon tiles are `#f4f4f4` circles with a `#444444` icon (`color.softGrey`).
+**Buttons** (`Button`)
+- All buttons are pills (`radius.pill`). Primary: black gradient (`#4f4f4f`, `#262626` at 50%, `#000000`, no shadow), white label, 52 tall when large. Held: the same gloss a shade darker (`#404040`, `#1c1c1c`, `#000000`). Secondary and secondary-neutral: white fill, 1px `#e8e8e8` border (`color.outline`), `#0f0f0f` label; held `#ececec`. Disabled: Button Grey fill, grey label. Destructive: white fill, red border and label. Tertiary: no fill, underlined `#0f0f0f` label.
+- Round icon buttons: back, history and settings are 48pt white circles with a 1px outline and a `#0f0f0f` icon. Close buttons and icon tiles are `#f4f4f4` circles with a `#444444` icon (`color.softGrey`).
 
 **Inputs** (`TextField`, date, time, place, amount, and the Paid by / Split with pickers)
-- Label above, then a white box: 16px radius, 1px `#d0d0d0` border (`color.inputBorder`), 48 tall, 16pt value text. Focus is a 3px `#222222` border; errors are 3px red with a message. A picker row is the same box with the value and a chevron, never a label inside the box.
+- Label above, then a white box: 16px radius, 1px `#d0d0d0` border (`color.inputBorder`), 48 tall, 16pt value text. Focus is a 3px `#0f0f0f` border; errors are 3px red with a message. A picker row is the same box with the value and a chevron, never a label inside the box.
 - The big amount input is only for the main Amount. Per-person fields in a split are ordinary inputs on the same row as the person's name, with the percent sign after the number. When a split adds up, nothing is shown; only what is left or over is.
 
 **Choices**
@@ -35,12 +35,12 @@ The app moved from the green look to a neutral one. Where a section further down
 
 **Trip cards and colours**
 - Six card colours, stored on every trip as an index 0 to 5 and given when the trip is created, in turn per owner: `#ffc091`, `#e5ebff`, `#ebe0d9`, `#d9e0ab`, `#def6ff`, `#fff27b` (`CARD_COLORS`). The owner can change it in Trip settings.
-- Home and the Completed trips cards: photo, a date pill (the card colour darkened about 10%), the trip name on a tilted `#222222` tag (wrapped lines merge into one shape, two lines at most), and the place. Completed cards add a faint arrival stamp (top right) and departure stamp (bottom left), each cut off by the card's edge.
+- Home and the Completed trips cards: photo, a date pill (the card colour darkened about 10%), the trip name on a tilted `#0f0f0f` tag (wrapped lines merge into one shape, two lines at most), and the place. Completed cards add a faint arrival stamp (top right) and departure stamp (bottom left), each cut off by the card's edge.
 - Trip page: the trip's colour is a band behind the header. The navigation row stays pinned on the band, the details fold away under it as you scroll, and "Plans" tucks away so only the day chips stay pinned. Plan cards are `#f4f4f4`; a map preview sits 8pt in from the card's left, right and bottom.
 
 **Stamps:** ten shapes (rectangle, oval, circle, hexagon, cut-corner, octagon, stadium, arch, ticket, triangle) and ten frame styles (solid, dashed, bold, triple, banner, dotted, beaded, dash-dot, stencil, offset), chosen from the trip so a stamp always looks the same.
 
-**Brand:** the wordmark is `#222222` on white; the splash and icon sit on `#222222`, and the splash animation is the six tilted colour stripes.
+**Brand:** the wordmark is the handwritten "along" with its line running in and out, `#0f0f0f` on white in the app. The icon is the handwritten wordmark in `#ffc4ff` on `#1c0a1e`. The splash is the handwritten wordmark in white on `#0f0f0f`: it is written left to right, then zooms through the "o" into the app.
 
 ## Tokens — Colors
 
@@ -50,8 +50,8 @@ Every colour is a token in `src/theme/tokens.ts`; screens never hard-code a hex.
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Brand Black | `#222222` | `color.brandBlack`, `color.obsidian` | Primary text, headings, primary buttons, the wordmark, focus borders, chosen checkboxes and radios, switch track when on |
-| Charcoal | `#6a6a6a` | `color.charcoal`, `color.slate` | Secondary text and anything quieter. One grey, not two |
+| Brand Black | `#0f0f0f` | `color.brandBlack`, `color.obsidian` | Primary text, headings, primary buttons, the wordmark, focus borders, chosen checkboxes and radios, switch track when on |
+| Charcoal | `rgba(15,15,15,0.5)` | `color.charcoal`, `color.slate` | Secondary text and anything quieter. One grey, not two |
 | Icon Ink | `#444444` | `color.iconInk`, `color.dateFill` | Icons on grey tiles and initials in avatars, the selected chip and the selected calendar day |
 | Pebble | `#868685` | `color.pebble` | Placeholders and disabled labels. Not for body text |
 | Paper | `#ffffff` | `color.paper` | Screen canvas, inputs, sheets, dialogs |
@@ -81,11 +81,13 @@ Badge tints (`tint.*`): error is red at 12%, success is Bright Green at 30%, war
 
 | Token | Hover | Pressed |
 |-------|-------|---------|
-| `buttonState.primary` | `#383838` | `#000000` |
-| `buttonState.secondary` (and secondary-neutral) | `#e9e9e9` | `#dcdcdc` |
+| Primary (gradient, not a flat token) | `#5e5e5e` → `#333333` → `#0f0f0f` | `#404040` → `#1c1c1c` → `#000000` |
+| `buttonState.secondary` (and secondary-neutral) | `#f4f4f4` | `#ececec` |
 | `buttonState.destructive` | `#fdf2f2` | `#fbe2e2` |
 | `buttonState.tertiary` | `#f4f4f4` | `#e8e8e8` |
 | `rowState` (list rows) | `#f4f4f4` | `#ececec` |
+
+The primary gradients live in `src/components/Buttons.tsx`: `glossFill` and `glossPressed` give the same black to round buttons (the trip's +, a plan's edit button, the recording mic). Never fade a black button with opacity to show a press.
 
 Hover only shows with a pointer (iPad, Android with a mouse, web); a finger only ever presses. A pressed button also dips a little, a pressed row only fills.
 
@@ -100,7 +102,7 @@ Imported from the Wise UI Kit "colours" page. `src/theme/tokens.ts` exports what
 |-------|----------------|-------|
 | Core | `core/bright green` `core/forest green` | `#9fe870` `#163300` |
 | Secondary | `secondary/bright yellow` `bright blue` `dark gold` | `#ffeb69` `#a0e1e1` `#3a341c` |
-| Product content | `primary` `secondary` `tertiary` | `#222222` `#6a6a6a` `#6a6a6a` |
+| Product content | `primary` `secondary` `tertiary` | `#0f0f0f` `rgba(15,15,15,0.5)` `rgba(15,15,15,0.5)` |
 | Product interactive | `secondary` | `#868685` |
 | Product background | `screen` `neutral` | `#ffffff` `#16330014` |
 | Product border | `neutral` | `#0e0f0c1f` |
@@ -208,11 +210,11 @@ Letter spacing is in points. Dynamic Type stays on: body and caption scale up to
 
 | Type | Fill | Label | Use |
 |------|------|-------|-----|
-| primary | Bright Green | Forest Ink | The one "do this next" action. One per screen. No border, no shadow |
-| secondary | `#ddf7d2` (pale green) | Forest Ink | A second action that should not compete with primary |
-| secondary neutral | Forest Ink at 8% (`neutralWash`) | Forest Ink | Quiet actions on busy surfaces |
+| primary | Glossy black gradient | White | The one "do this next" action. One per screen. No shadow |
+| secondary | Paper, 1px `color.outline` | Brand Black | A second action that should not compete with primary |
+| secondary neutral | Paper, 1px `color.outline` | Brand Black | Quiet actions; also a primary that is not ready yet |
 | destructive | Paper, 1px Alarm Red border | Alarm Red | Delete and other destructive actions only |
-| tertiary | none | Forest Ink, underlined | Low-weight inline action |
+| tertiary | none | Brand Black, underlined | Low-weight inline action |
 
 | Size | Height | Padding | Label |
 |------|--------|---------|-------|
@@ -221,9 +223,9 @@ Letter spacing is in points. Dynamic Type stays on: body and caption scale up to
 | small | 30 | 4 vertical, 12 horizontal | 14/22 |
 
 - **Labels:** the design system uses Inter SemiBold; we use Geist Medium, the closest weight we ship (`type.buttonLarge`, `type.buttonSmall`).
-- **Disabled:** primary, secondary and secondary neutral fall back to the neutral wash with a Pebble label. Destructive keeps its outline in the faint border colour. Tertiary fades to the faint border colour.
+- **Disabled:** primary, secondary and secondary neutral fall back to Button Grey with a Pebble label. Destructive keeps its outline in the faint border colour. Tertiary fades to the faint border colour.
 - **Touch targets:** small and medium buttons keep a 44pt (48dp) touch area through `hitSlop`; the visible pill stays the size above.
-- **Focus:** a 2px Forest Ink ring, 2px outside the pill, shown for keyboard focus. It is an overlay, so it never moves the layout.
+- **Focus:** a 2px Brand Black ring, 2px outside the pill, shown for keyboard focus. It is an overlay, so it never moves the layout.
 - **Busy:** the label is replaced by a spinner and taps are ignored; the accessible name stays.
 - **Existing names:** `PrimaryButton` is primary large, `OutlinedButton` is secondary large, `TextButton` is tertiary medium.
 - **Not built yet:** icon buttons (44 and 24), the labelled quick-action button with text underneath, and the helper-text variant.
@@ -265,31 +267,20 @@ White card, `radius.small` (10), 16 vertical padding, `shadow.itemLight` (offset
 - **Guests:** the same size and spacing as everyone, with a dashed 1.5px Slate ring (a rule of this app, on top of the design system) and a "guest" announcement.
 - **Not built yet:** flag avatars and the diagonal double avatar.
 
-### Bottom Navigation
-**Role:** Switch between the app's top-level places. `BottomNav` (presentational) and `MainTabs` (wired to the router and the unread count), from the Figma "bottom navigation" page.
-
-A Paper bar with a 1px hairline top border (`borderNeutral`), at least 64 tall plus the bottom safe-area inset. Items share the width evenly; each is a 24pt outlined line icon over a 12/16 label, with a 48pt-plus touch area.
-
-- **Active:** Forest Ink, heavier icon stroke and a medium-weight label. **Inactive:** Slate, lighter stroke, regular-weight label. Active is shown by weight and colour together and announced as "selected".
-- **Items in this app:** Trips (home icon), Passport (ticket icon), Notifications (bell icon). It appears on those three screens only, not inside a trip.
-- **Dot:** a red dot on Notifications when something is unread, announced as "new", updating live, hidden while that tab is open.
-- **Switching:** replaces the screen (no back-stack growth); tapping the active tab does nothing.
-- The Figma page shows four items (Home, Cards, Recipients, Manage); the layout is the same for any number.
-
 ### Screen Header
 **Role:** Names the screen and holds its actions.
 
 Left-aligned large title in `heading` type (Forest Ink or Obsidian) that collapses to a 20 Medium title on scroll, using the native large-title behavior. Back and action icons sit in 44 circular targets. A trip header adds the cover image in a 28-radius mask, the trip name, and dates in `caption` Slate.
 
-### Bottom Tab Bar
-**Role:** Global navigation: Trips and Profile.
+### Trip Bottom Bar
+**Role:** Navigation inside a trip (`src/components/TripTabBar.tsx`). Home has no bar.
 
-Paper background, hairline top border, 64 tall plus the bottom inset. Two items, each an icon over a `micro` label. Active: Forest Ink icon and label on a Bright Green pill (56 by 32) behind the icon, with a 1px Forest Ink border. Inactive: Slate icon and label.
+A Button Grey pill holding Trip, Expenses and Activity (25pt icon over an 11pt label; the selected tab has a white pill that slides, black ink and a semibold label), with a round 64pt glossy black "+" beside it at the same height. A white fade sits behind it so the page scrolls under. The "+" opens "Add to trip": itinerary item, places to visit, guest, expense.
 
-### Segmented Tab Control
-**Role:** Section switcher inside a trip (Overview, Itinerary, Expenses, People). Single active state in Bright Green.
+### Segmented Control
+**Role:** Switch between two or three views of one screen (Transactions and Balances).
 
-Pill track in Soft Grey, four equal segments, about 40 tall. Active segment: Bright Green fill, Forest Ink Medium label, 1px Forest Ink border. Inactive: transparent with Charcoal label.
+Soft Grey pill track with 4pt padding; the selected segment is a white pill that slides, with an Obsidian label. Unselected labels are Charcoal. 44 tall.
 
 ### Display Headline
 **Role:** The brand's voice, used on the welcome screen, trip header, and celebration moments.
@@ -306,10 +297,15 @@ Pill track in Soft Grey, four equal segments, about 40 tall. Active segment: Bri
 
 56 circular avatar (photo, or initials in Medium 18 Forest Ink on Soft Grey), name below in `labelSm`, one line, truncated. Guests use a dashed 1.5px Slate ring and a Guest tag, and are never second-class in size or spacing. Selected: 2px Forest Ink ring plus a 20 Bright Green check badge with a 1px Forest Ink border. Grid of four columns with 16 gaps.
 
-### Trip Summary Card (dark)
-**Role:** Inverted surface for emphasis: balances hero, trip overview, completion.
+### Expense Total
+**Role:** The top of the Expenses tab: the trip's total and where I stand, once.
 
-Forest Ink background, 28 radius, 24 padding. Headline in Bright Green, body in Paper. May hold an inset Paper card (16 radius, 16 padding) for the amount or the person owed. Pair with an outlined pill for the action inside.
+A flat Soft Grey card (`radius.tile`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No gradient, texture, category bar or legend. The member avatars sit below it.
+
+### Balances
+**Role:** Who pays whom, and each person's position (`src/components/BalancesView.tsx`).
+
+First "Who owes whom": one row per payment (payer's avatar, "Ben owes you", amount), mine first; a chevron and tap record it where I am allowed. Then "Everyone's totals": one Soft Grey card per person with their status ("Owes", "Gets back", "Settled up"). Paid, share and recorded payments show only after tapping the card.
 
 ### List Row (expense, itinerary item)
 **Role:** The repeating unit of the Expenses and Itinerary screens.
@@ -331,11 +327,6 @@ Centered `amount-xl` numerals in Forest Ink, currency symbol beside it in Slate 
 
 12 radius, 52 tall, 16 horizontal padding, `body` type, 1.5px Pebble border. Label above in `labelSm` Slate; placeholder in Pebble is always accompanied by that label. Focus: border turns Forest Ink, no glow. Error: Alarm Red border and a message below with an icon in `caption`.
 
-### Quick Add Button
-**Role:** Persistent "+ Expense" shortcut on trip screens.
-
-Floating Bright Green pill, 56 tall, plus icon and `label` text in Forest Ink, 1px Forest Ink border, `shadow.lg`. Right-aligned to the 20 screen padding and 16 above the tab bar. It is the primary action for that screen, so no second Bright Green button appears.
-
 ### Badge / Tag
 **Role:** Small status and category labels.
 
@@ -350,7 +341,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 
 | State | Treatment |
 |-------|-----------|
-| Pressed | Buttons darken a step (`buttonState`) and dip to 0.98 in 120 ms; rows fill (`rowState.pressed`) and do not shrink. With Reduce Motion on there is no dip |
+| Pressed | Black buttons keep their gloss a shade darker; other buttons fill (`buttonState`); all and dip to 0.98 in 120 ms; rows fill (`rowState.pressed`) and do not shrink. With Reduce Motion on there is no dip |
 | Hover | Only with a pointer (iPad, Android mouse, web): the same fills, one step lighter (`buttonState`, `rowState.hover`) |
 | Disabled | Button Grey fill, Pebble label, no border; still meets the touch target; no pressed or hover fill |
 | Focused (input) | 3px Brand Black border, no layout shift |
@@ -384,11 +375,10 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 
 ### Don't
 - Don't use Charcoal for display headlines; use Obsidian or Forest Ink.
-- Don't add gradients or blurs. Shadows are for floating elements only (Quick Add, sheets, modals); everything else uses hairlines.
+- Don't add gradients or blurs beyond the glossy black buttons and the legibility shades and glass chips over photos. Shadows are for floating elements only (sheets, modals, photo cards); everything else uses hairlines.
 - Don't use Bright Green as text, icon, or thin stroke on a light background.
 - Don't use corners below 8 on buttons, tags, or segments.
 - Don't set headlines above 28 in Regular or Medium.
-- Don't put two Bright Green elements close together, and never a Quick Add button and a primary button on the same screen.
 - Don't use #000000 for body text, and don't use Pebble for body or secondary text.
 - Don't pair a custom `fontFamily` with `fontWeight`, and don't fall back to the system font mid-app.
 - Don't use Alarm Red decoratively or to signal who owes whom.
@@ -400,7 +390,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 | 0 | Paper | `#ffffff` | Screen canvas, inputs, sheets, the default background |
 | 1 | Soft Grey | `#f4f4f4` | Cards, tiles, plan cards, summary cards |
 | 2 | Button Grey | `#f2f2f2` | Secondary button fill |
-| 3 | Brand Black | `#222222` | Primary button, name tags, toast (at 85%) |
+| 3 | Brand Black | `#0f0f0f` | Primary button, name tags, toast (at 85%) |
 | 4 | Trip colour | one of the six card colours | The band behind a trip's header, its card on Home and History |
 
 ## Elevation
@@ -408,7 +398,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 Flat by design. Use a hairline for containment and a shadow only when an element floats above content. React Native has one shadow layer, and `shadowRadius` is about half the CSS blur.
 
 - **Cards and icon containers:** hairline `borderWidth: 1`, `borderColor: rgba(14, 15, 12, 0.12)`
-- **Floating (Quick Add, tab bar over content):** `shadow.lg`, offset 6, radius 10, opacity 0.08, Android elevation 4
+- **Floating (tab bar over content):** `shadow.lg`, offset 6, radius 10, opacity 0.08, Android elevation 4
 - **Sheets and modals:** `shadow.xl`, offset 10, radius 16, opacity 0.15, Android elevation 10
 - **Input focus:** 1.5px Forest Ink border, no shadow
 
@@ -431,7 +421,7 @@ Quick Color Reference
 
 Example Component Prompts
 
-1. Primary button: the shared `Button`, 56 tall, 16 radius with continuous corners, `color.brandBlack` fill and a white `type.buttonLarge` label. Pressed and hover fills come from `buttonState.primary`.
+1. Primary button: the shared `Button`, a 52 tall pill with the glossy black gradient and a white `type.buttonLarge` label; held, the gradient goes a shade darker.
 
 2. Chip: the shared `Chip`, 32 tall pill; selected `color.iconInk` with a white label, unselected `color.softGrey` at 85% with an `iconInk` label.
 
@@ -456,8 +446,8 @@ Keep every value in one module, `src/theme/tokens.ts`, and import from it. No ha
 
 ```ts
 export const color = {
-  brandBlack: '#222222', obsidian: '#222222',
-  charcoal: '#6a6a6a', slate: '#6a6a6a',
+  brandBlack: '#0f0f0f', obsidian: '#0f0f0f',
+  charcoal: 'rgba(15,15,15,0.5)', slate: 'rgba(15,15,15,0.5)',
   iconInk: '#444444', dateFill: '#444444',
   pebble: '#868685', paper: '#ffffff',
   softGrey: '#f4f4f4', buttonGrey: '#f2f2f2', inputBorder: '#d0d0d0',
@@ -553,13 +543,6 @@ Source: Figma "Tab" page (screenshot, approximate). Component: `src/components/T
 
 - Underlined text tabs over a 1px hairline. Selected: Medium Forest Ink text and a 2px Forest Ink underline. Unselected: Regular Slate text. At least 44pt tall. Use SegmentedControl to choose between options, Tabs to switch sections.
 
-## Notification item
-
-Source: Figma "Notifications" page (screenshot, approximate). Component: `src/components/NotificationItem.tsx`.
-
-- Flat row (no card): 10px status dot, title, optional date at the right, optional body. Unread: Warning-yellow dot and Medium Obsidian title. Read: pale dot and Regular Charcoal title. Unread is also spoken in the accessibility label.
-- Not built: the Inbox screen chrome (circular back button, large "Inbox" title, "Notifications" group header).
-
 ## Upload
 
 Source: Figma "Upload" page (screenshot, approximate). Component: `src/components/UploadCard.tsx`.
@@ -568,4 +551,12 @@ Source: Figma "Upload" page (screenshot, approximate). Component: `src/component
 
 ## Home and navigation
 
-There is no tab bar. Home (`app/index.tsx`) is the hub: greeting, a bell (notifications, with an unread dot) and the avatar (profile, which holds the Travel Passport) on top; "Planning" with a history button beside the title; trips as two-up tiles tilted a few degrees, alternating; "Invite friends"; and one pinned "Start new trip" primary button. Finished trips live in Trip history (`app/history.tsx`). Source: user mockup (screenshot, approximate).
+There is no tab bar. Home (`app/index.tsx`) is the hub: the greeting and the avatar (profile, which holds the Travel Passport) on top; "Next up" with a history button beside it, the next trip as a large photo card, the others under "Planning" as two-up tiles; and one pinned "Start new trip" primary button. There is no notification centre or bell: a trip's news is in its Activity tab. Finished trips live in Trip history (`app/history.tsx`).
+
+## Sign-in
+
+Wordmark, a drifting strip of tilted photo cards (about 23.5% of screen height, 224 at most, with 24 below so their shadows are not clipped), the welcome title and one line, then Apple, Google, "or", Email and the terms line. Keep at least 24 between the welcome copy and the first button.
+
+## Empty itinerary
+
+One line and one "Add a plan" button. Place suggestions live behind the "+" (Places to visit), not on the page.

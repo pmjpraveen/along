@@ -43,7 +43,7 @@ Precedence: schema doc for the database, API doc for RPC shapes, PRD for behavio
 - Client writes to RPC-only tables, skipping RLS, or trusting the client for authorization.
 - Editing or deleting settlements, hard-deleting financial rows, or silently overwriting a concurrent edit.
 - Rejecting a location because a Maps link will not resolve, or blocking itinerary items outside the trip dates. Keep the raw text; flag out-of-range items.
-- MLP-excluded features: booking, AI planning, OCR, route optimization, social feed, public profiles, recommendations, loyalty, advanced analytics, automatic currency conversion.
+- MLP-excluded features: booking, AI planning, route optimization, social feed, public profiles, recommendations, loyalty, advanced analytics, automatic currency conversion.
 - Unrequested abstractions, config, scaffolding, dependencies, files, or docs.
 
 ## Testing rules

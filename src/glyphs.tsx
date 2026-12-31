@@ -12,9 +12,7 @@ const PATHS = {
   Fuel: `<path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12"/><rect x="7" y="6" width="4" height="4"/><path d="M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/>`,
   Receipt: `<path d="M5 3.5h14V21l-3.5-2-3.5 2-3.5-2L5 21z"/><path d="M9 8h6M9 12h6"/>`,
   Backpack: `<path d="M6 9a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 6V5a3 3 0 0 1 6 0v1"/><rect x="9" y="13" width="6" height="4" rx="1"/>`,
-  Bell: `<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>`,
   CalendarPlus: `<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>`,
-  ClipboardPaste: `<rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/>`,
   Camera: `<path d="M5 8h2.5L9 5.5h6L16.5 8H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13.500" r="3.500"/>`,
   Check: `<path d="M5 12.500l4.500 4.500L19 7.500"/>`,
   ChevronLeft: `<path d="M15 5l-7 7 7 7"/>`,
@@ -57,13 +55,13 @@ const PATHS = {
 } as const;
 
 type Props = Omit<SvgProps, "width" | "height" | "color" | "fill"> & { size?: number; color?: string; strokeWidth?: number; fill?: string };
-const make = (name: keyof typeof PATHS) => ({ size = 22, color = "#222222", strokeWidth = 1.75, fill = "none", ...rest }: Props) => (
+const make = (name: keyof typeof PATHS) => ({ size = 22, color = "#0f0f0f", strokeWidth = 1.75, fill = "none", ...rest }: Props) => (
   <SvgXml {...rest} width={size} height={size} color={color}
     xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round">${PATHS[name]}</svg>`} />
 );
 
 export const Utensils = make("Utensils"), BedDouble = make("BedDouble"), Car = make("Car"), Compass = make("Compass"), ShoppingBag = make("ShoppingBag"),
   Ticket = make("Ticket"), ShoppingBasket = make("ShoppingBasket"), Fuel = make("Fuel"), Receipt = make("Receipt");
-export const Backpack = make("Backpack"), Bell = make("Bell"), CalendarPlus = make("CalendarPlus"), ClipboardPaste = make("ClipboardPaste"), Camera = make("Camera"), Check = make("Check"), ChevronLeft = make("ChevronLeft"), ChevronRight = make("ChevronRight"), ChevronDown = make("ChevronDown"), ChevronUp = make("ChevronUp"), CircleAlert = make("CircleAlert"), CircleCheck = make("CircleCheck"), CircleX = make("CircleX"), Coins = make("Coins"), FileText = make("FileText"), Flag = make("Flag"), Globe = make("Globe"), History = make("History"), Image = make("Image"), ImagePlus = make("ImagePlus"), Images = make("Images"), ExternalLink = make("ExternalLink"), ArrowRight = make("ArrowRight"), Info = make("Info"), LogOut = make("LogOut"), MapPin = make("MapPin"), Mic = make("Mic"), MoreHorizontal = make("MoreHorizontal"), Pencil = make("Pencil"), Minus = make("Minus"), Plus = make("Plus"), X = make("X"), Scale = make("Scale"), Search = make("Search"), Settings = make("Settings"), Share2 = make("Share2"), Shield = make("Shield"), Stamp = make("Stamp"), Square = make("Square"), WifiOff = make("WifiOff"), Trash2 = make("Trash2"), UserPlus = make("UserPlus"), Users = make("Users");
+export const Backpack = make("Backpack"), CalendarPlus = make("CalendarPlus"), Camera = make("Camera"), Check = make("Check"), ChevronLeft = make("ChevronLeft"), ChevronRight = make("ChevronRight"), ChevronDown = make("ChevronDown"), ChevronUp = make("ChevronUp"), CircleAlert = make("CircleAlert"), CircleCheck = make("CircleCheck"), CircleX = make("CircleX"), Coins = make("Coins"), FileText = make("FileText"), Flag = make("Flag"), Globe = make("Globe"), History = make("History"), Image = make("Image"), ImagePlus = make("ImagePlus"), Images = make("Images"), ExternalLink = make("ExternalLink"), ArrowRight = make("ArrowRight"), Info = make("Info"), LogOut = make("LogOut"), MapPin = make("MapPin"), Mic = make("Mic"), MoreHorizontal = make("MoreHorizontal"), Pencil = make("Pencil"), Minus = make("Minus"), Plus = make("Plus"), X = make("X"), Scale = make("Scale"), Search = make("Search"), Settings = make("Settings"), Share2 = make("Share2"), Shield = make("Shield"), Stamp = make("Stamp"), Square = make("Square"), WifiOff = make("WifiOff"), Trash2 = make("Trash2"), UserPlus = make("UserPlus"), Users = make("Users");
 export const ImageIcon = Image;
 export type GlyphProps = Props;

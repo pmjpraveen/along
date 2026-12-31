@@ -17,7 +17,10 @@ export type ExpenseRow = {
 export type ExpensesResult =
   | { ok: true; currency: Currency; expenses: ExpenseRow[]; meId?: string | null; trip?: { name: string; destination: string; cardColor: number; start?: string; end?: string }; members?: { name: string; guest: boolean; uri?: string | null }[] }
   | { ok: false; message: string };
-export type CreateExpenseInput = { tripId: string; title: string; amountMinor: number; date: string; split: Share[]; key: string; paidBy?: string; method?: "equal" | "custom" | "percentage" | "shares"; values?: Record<string, number> };
+export type ExpenseItem = { name: string; amountMinor: number };
+const itemsPayload = (items: ExpenseItem[]) => items.map((x) => ({ name: x.name, amount_minor: x.amountMinor }));
+const itemsFrom = (raw: unknown): ExpenseItem[] => (Array.isArray(raw) ? raw.map((x: { name: string; amount_minor: number }) => ({ name: x.name, amountMinor: Number(x.amount_minor) })) : []);
+export type CreateExpenseInput = { items?: ExpenseItem[]; tripId: string; title: string; amountMinor: number; date: string; split: Share[]; key: string; paidBy?: string; method?: "equal" | "custom" | "percentage" | "shares"; values?: Record<string, number> };
 // retry: the request could not be completed for a reason that is not the data (no connection, server hiccup), so it is safe to send again.
 export type CreateExpenseResult = { ok: true } | { ok: false; message: string; retry?: boolean };
 
@@ -97,7 +100,7 @@ export async function listExpenses(tripId: string): Promise<ExpensesResult> {
 
 export type ExpenseView = {
   id: string; version: number; title: string; amountMinor: number; date: string; category: string; paidBy: string; addedBy: string; canEdit: boolean;
-  method: "equal" | "custom" | "percentage" | "shares"; currency: Currency;
+  method: "equal" | "custom" | "percentage" | "shares"; currency: Currency; items: ExpenseItem[];
   people: { name: string; uri?: string | null; guest: boolean; isMe: boolean; owedMinor: number; value: number | null }[];
 };
 export type ExpenseViewResult = { ok: true; expense: ExpenseView } | { ok: false; message: string };
@@ -107,7 +110,7 @@ export async function loadExpenseView(tripId: string, expenseId: string): Promis
   try {
     const [cur, exp, names, session] = await Promise.all([
       tripCurrency(tripId),
-      supabase.from("expenses").select("id, version, title, amount_minor, expense_date, category, split_method, paid_by_member_id, created_by_member_id, expense_participants(trip_member_id, owed_amount_minor, split_value)")
+      supabase.from("expenses").select("id, version, title, amount_minor, expense_date, category, items, split_method, paid_by_member_id, created_by_member_id, expense_participants(trip_member_id, owed_amount_minor, split_value)")
         .eq("id", expenseId).single(),
       supabase.from("trip_members").select("id, user_id, display_name, role, membership_type, avatar_url").eq("trip_id", tripId),
       supabase.auth.getSession(),
@@ -126,7 +129,7 @@ export async function loadExpenseView(tripId: string, expenseId: string): Promis
     return { ok: true, expense: {
       id: e.id, version: e.version, title: e.title, amountMinor: Number(e.amount_minor), date: e.expense_date, category: e.category as string,
       paidBy: (members.get(e.paid_by_member_id)?.display_name as string) ?? "Someone", addedBy: (members.get(e.created_by_member_id)?.display_name as string) ?? "Someone",
-      canEdit: !!me && (me.role === "owner" || me.id === e.created_by_member_id), method: e.split_method as ExpenseView["method"], currency: cur.currency, people,
+      canEdit: !!me && (me.role === "owner" || me.id === e.created_by_member_id), method: e.split_method as ExpenseView["method"], currency: cur.currency, items: itemsFrom(e.items), people,
     } };
   } catch {
     return { ok: false, message: OFFLINE };
@@ -147,7 +150,7 @@ export async function createExpense(i: CreateExpenseInput): Promise<CreateExpens
       p_trip: i.tripId, p_title: i.title, p_amount_minor: i.amountMinor, p_expense_date: i.date,
       p_split: splitPayload(i),
       ...(i.method && i.method !== "equal" && { p_split_method: i.method }),
-      p_idempotency_key: i.key, ...(i.paidBy && { p_paid_by: i.paidBy }),
+      p_idempotency_key: i.key, ...(i.paidBy && { p_paid_by: i.paidBy }), ...(i.items?.length && { p_items: itemsPayload(i.items) }),
     });
     if (!error) return { ok: true };
     if (isOffline(error.message)) return { ok: false, message: OFFLINE, retry: true };
@@ -160,21 +163,21 @@ export async function createExpense(i: CreateExpenseInput): Promise<CreateExpens
 
 export type ExpenseDetail = {
   id: string; version: number; title: string; amountMinor: number; date: string; paidBy: string;
-  method: "equal" | "custom" | "percentage" | "shares"; people: { memberId: string; owedMinor: number; value: number | null }[];
+  method: "equal" | "custom" | "percentage" | "shares"; people: { memberId: string; owedMinor: number; value: number | null }[]; items: ExpenseItem[];
 };
 export type ExpenseResult = { ok: true; expense: ExpenseDetail } | { ok: false; message: string };
 
 export async function loadExpense(expenseId: string): Promise<ExpenseResult> {
   try {
     const { data, error } = await supabase.from("expenses")
-      .select("id, version, title, amount_minor, expense_date, paid_by_member_id, split_method, expense_participants(trip_member_id, owed_amount_minor, split_value)")
+      .select("id, version, title, amount_minor, expense_date, paid_by_member_id, split_method, items, expense_participants(trip_member_id, owed_amount_minor, split_value)")
       .eq("id", expenseId).single();
     if (error || !data) return { ok: false, message: isOffline(error?.message ?? "") ? OFFLINE : "Couldn't load the expense. Try again." };
     return {
       ok: true,
       expense: {
         id: data.id, version: data.version, title: data.title, amountMinor: Number(data.amount_minor), date: data.expense_date,
-        paidBy: data.paid_by_member_id, method: data.split_method,
+        paidBy: data.paid_by_member_id, method: data.split_method, items: itemsFrom(data.items),
         people: (data.expense_participants as { trip_member_id: string; owed_amount_minor: number; split_value: number | null }[])
           .map((p) => ({ memberId: p.trip_member_id, owedMinor: Number(p.owed_amount_minor), value: p.split_value === null ? null : Number(p.split_value) })),
       },
@@ -191,7 +194,7 @@ export async function updateExpense(i: UpdateExpenseInput): Promise<CreateExpens
   try {
     const { error } = await supabase.rpc("update_expense", {
       p_expense: i.expenseId, p_version: i.version, p_title: i.title, p_amount_minor: i.amountMinor, p_expense_date: i.date,
-      p_split: splitPayload(i), p_paid_by: i.paidBy, p_split_method: i.method ?? "equal",
+      p_split: splitPayload(i), p_paid_by: i.paidBy, p_split_method: i.method ?? "equal", ...(i.items && { p_items: itemsPayload(i.items) }),
     });
     if (!error) return { ok: true };
     if (isOffline(error.message)) return { ok: false, message: OFFLINE };

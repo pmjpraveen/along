@@ -25,8 +25,8 @@ export function FooterLogo() {
     return () => { st.scrollTrigger?.kill(); st.kill(); tl.kill(); };
   }, []);
   return (
-    <div role="img" aria-label="along" className="mx-auto w-full max-w-6xl px-5">
-      <div ref={box} className="relative w-full overflow-hidden bg-soft" style={{ aspectRatio: "404 / 156", WebkitMaskImage: "url(/footer/logo-mask.svg)", maskImage: "url(/footer/logo-mask.svg)", WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" }}>
+    <div role="img" aria-label="along" className="w-full overflow-hidden">
+      <div ref={box} className="relative -ml-[1.75%] w-[103.5%] overflow-hidden bg-soft" style={{ aspectRatio: "951 / 282", WebkitMaskImage: "url(/footer/logo-mask.svg)", maskImage: "url(/footer/logo-mask.svg)", WebkitMaskSize: "100% 100%", maskSize: "100% 100%", WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat" }}>
         {PHOTOS.map((p, i) => <img key={p} data-photo src={`/footer/${p}.jpg`} alt="" loading={i === 0 ? "eager" : "lazy"} draggable={false} className="absolute inset-0 size-full object-cover" />)}
       </div>
     </div>

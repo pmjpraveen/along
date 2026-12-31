@@ -13,7 +13,7 @@ export default function TripTabs() {
   const [canAddExpense, setCanAddExpense] = useState(true);
   useEffect(() => { loadExpenseAccess(id).then(setCanAddExpense); }, [id]);
   const choose = (c: AddChoice) =>
-    router.push({ pathname: c === "item" ? "/trip/[id]/add-item" : c === "places" ? "/trip/[id]/places" : c === "import" ? "/trip/[id]/import" : c === "guest" ? "/trip/[id]/add-guest" : "/trip/[id]/add-expense", params: { id } });
+    router.push({ pathname: c === "item" ? "/trip/[id]/add-item" : c === "places" ? "/trip/[id]/places" : c === "guest" ? "/trip/[id]/add-guest" : "/trip/[id]/add-expense", params: { id } });
   return (
     <View style={{ flex: 1 }}>
       <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.paper } }} tabBar={(p) => <TripTabBar {...p} />}>

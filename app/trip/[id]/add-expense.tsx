@@ -17,6 +17,9 @@ import { motion } from "../../../src/theme/motion";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createExpense, ExpenseDetail, FormData, loadExpense, loadExpenseAccess, loadExpenseForm, updateExpense } from "../../../src/api/expenses";
+import { BillItems } from "../../../src/components/BillItems";
+import { ExpenseItem } from "../../../src/api/expenses";
+import { scanBill } from "../../../src/scanBill";
 import { queueExpense } from "../../../src/offline/sync";
 import { FieldLabel, FieldMessage, TextField } from "../../../src/components/TextField";
 import { Button, TextButton } from "../../../src/components/Buttons";
@@ -65,6 +68,7 @@ export default function AddExpense() {
   const [date, setDate] = useState(() => toIso(new Date()));
   const [pickingDate, setPickingDate] = useState(false);
   const [editing, setEditing] = useState<ExpenseDetail | null>(null);
+  const [items, setItems] = useState<ExpenseItem[]>([]);
 
   const load = async () => {
     setLoadError(null);
@@ -83,6 +87,7 @@ export default function AddExpense() {
     const x = e.expense;
     const plain = (minor: number) => formatMinor(minor, currency.exponent, currency.code).replace(/[^\d.]/g, "");
     setEditing(x);
+    setItems(x.items);
     setTitle(x.title);
     setAmount(plain(x.amountMinor));
     setDate(x.date);
@@ -94,6 +99,23 @@ export default function AddExpense() {
     setSharesText(Object.fromEntries(x.people.map((p) => [p.memberId, String(p.value ?? 1)])));
   };
   useEffect(() => { load(); }, [id]);
+
+  // Fills amount, title and date from a picture of the bill; the person checks them and saves as usual. Nothing is saved here.
+  const [scanning, setScanning] = useState(false);
+  const scan = async (source: "camera" | "library") => {
+    if (!form || scanning) return;
+    setScanning(true);
+    const r = await scanBill(form.currency.exponent, source);
+    setScanning(false);
+    if (!r) return;
+    if (!r.ok) return toast(r.message);
+    const { amountMinor, title: t, date: d, items: found } = r.guess;
+    if (found?.length) setItems(found);
+    if (amountMinor) { setAmount(formatMinor(amountMinor, form.currency.exponent, form.currency.code).replace(/[^\d.]/g, "")); setErrors((e) => ({ ...e, amount: undefined })); }
+    if (t && !title.trim()) { setTitle(t); setErrors((e) => ({ ...e, title: undefined })); }
+    if (d) setDate(d);
+    toast(amountMinor ? "Filled from the bill. Check the amount." : "Read some details. Fill in the amount.");
+  };
 
   const save = async () => {
     if (busy || !form) return;
@@ -112,7 +134,7 @@ export default function AddExpense() {
     if (sharesProblem) return setFormError(sharesProblem);
     setBusy(true);
     const common = {
-      title, amountMinor: minor, date, method,
+      title, amountMinor: minor, date, method, ...(items.length || editing?.items.length ? { items } : {}),
       split: custom ?? (method === "percentage" ? splitPercentage(minor, enteredBp) : method === "shares" ? splitShares(minor, enteredShares) : splitEqual(minor, splitWith)),
       ...(method === "percentage" && { values: enteredBp }), ...(method === "shares" && { values: enteredShares }),
     };
@@ -185,6 +207,12 @@ export default function AddExpense() {
           <Skeleton label="Loading" variant="fields" />
         ) : (
           <>
+            {!expenseId && (
+              <View style={s.scanRow}>
+                <TextButton label={scanning ? "Reading the bill…" : "Take photo of bill"} onPress={() => scan("camera")} disabled={scanning} />
+                {!scanning && <TextButton label="Choose image" onPress={() => scan("library")} />}
+              </View>
+            )}
             <Ticket>
             <View style={s.hero}>
               <TextInput accessibilityLabel="Title" placeholder="What was it for?" placeholderTextColor={color.slate} value={title} onChangeText={setTitle} autoCapitalize="sentences"
@@ -203,6 +231,7 @@ export default function AddExpense() {
                 <Chip role="tab" label="Other date" selected={false} onPress={() => setPickingDate(true)} fill={color.creamLift} />
               </ScrollView>
             )}
+            {items.length > 0 && <BillItems items={items} exponent={form.currency.exponent} code={form.currency.code} onClear={() => setItems([])} />}
             {pickingPayer ? (
               <View style={s.field}>
                 <FieldLabel>Paid by</FieldLabel>
@@ -298,6 +327,7 @@ export default function AddExpense() {
 }
 
 const s = StyleSheet.create({
+  scanRow: { flexDirection: "row", justifyContent: "center", flexWrap: "wrap", columnGap: space.s20 },
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
   close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },

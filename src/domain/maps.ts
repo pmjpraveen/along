@@ -151,3 +151,24 @@ export function fitRoute(points: Pick<Place, "lat" | "lng">[], width: number, he
   const view = { zoom, center: fromPixel(cx, cy, zoom) };
   return { ...view, pins: pinsAt(points, view, width, height) };
 }
+
+// Which plan the trip map points at as the list scrolls: the last pinned one whose card has passed the reading line. None at the very top,
+// so the map shows every day; at the very end it is the last plan, which may never reach the line.
+export function stopInView(cards: { id: string; y: number }[], line: number, atTop: boolean, atEnd: boolean): string | null {
+  if (atTop) return null;
+  const inOrder = [...cards].sort((a, b) => a.y - b.y);
+  return (atEnd ? inOrder : inOrder.filter((c) => c.y <= line)).pop()?.id ?? null;
+}
+
+// The view a fraction `t` (0 to 1) of the way from one map view to another, eased at both ends. A long hop pulls back on the way, so the
+// ground between the two stays in sight instead of rushing past.
+export function glideView(from: View, to: View, t: number, width: number): View {
+  if (t >= 1) return to;
+  const e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+  const low = Math.min(from.zoom, to.zoom);
+  const a = toPixel(from.center, low), b = toPixel(to.center, low);
+  const pull = Math.max(0, Math.log2(Math.hypot(b.x - a.x, b.y - a.y) / width)) || 0;
+  const zoom = from.zoom + (to.zoom - from.zoom) * e - pull * Math.sin(Math.PI * e);
+  const c = fromPixel(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, low);
+  return { zoom: Math.max(MIN_ZOOM, zoom), center: c };
+}

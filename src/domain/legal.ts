@@ -31,6 +31,7 @@ export const PRIVACY: LegalDoc = {
     { heading: "Services that help us run along", body: [
       "Supabase hosts our database, sign-in, file storage and server functions. Your data is stored there.",
       "Google signs you in. We only receive the name, email and picture you share with us, never your Google password.",
+      "To suggest a cover photo for a trip, our server sends the name of the trip's main place to Unsplash, along with nothing that identifies you; if Unsplash has none, your phone asks Wikipedia. A photo from Unsplash loads straight from Unsplash, so it sees your device's network address when the cover is shown.",
       "OpenStreetMap's Nominatim service finds places when you search for one: the words you type in a place search are sent to it, along with nothing that identifies you. When you paste a map link, our server opens it to read the place name.",
       "Apple and Google deliver push notifications, and the App Store and Google Play distribute the app. Vercel hosts our website.",
       "These providers handle data only to provide their service to us, under their own privacy terms. Your data may be processed in countries other than your own.",

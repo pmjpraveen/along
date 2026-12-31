@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 const Row = ({ title, sub, right, dot }: { title: string; sub?: string; right?: string; dot?: string }) => (
   <div className="flex items-center gap-3 rounded-2xl bg-white/80 px-3.5 py-3">
-    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-xs font-medium text-[#444]">{dot ?? title[0]}</span>
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-soft text-xs font-medium text-[#3d2f3f]">{dot ?? title[0]}</span>
     <span className="min-w-0 flex-1">
       <span className="block truncate text-[15px] font-medium text-ink">{title}</span>
       {sub && <span className="block truncate text-xs text-body">{sub}</span>}
@@ -14,7 +14,7 @@ const Row = ({ title, sub, right, dot }: { title: string; sub?: string; right?: 
 );
 
 const Pill = ({ children, on }: { children: ReactNode; on?: boolean }) => (
-  <span className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${on ? "bg-[#444] text-white" : "bg-white/70 text-[#444]"}`}>{children}</span>
+  <span className={`rounded-full px-3.5 py-1.5 text-xs font-medium ${on ? "bg-[#3d2f3f] text-white" : "bg-white/70 text-[#3d2f3f]"}`}>{children}</span>
 );
 
 export const PlanMock = () => (
@@ -53,7 +53,7 @@ export const SettleMock = () => (
     </div>
     <span className="px-1 pt-1 text-sm font-medium">To settle up</span>
     <div className="flex items-center gap-3 rounded-2xl bg-white/80 px-3.5 py-3">
-      <span className="grid size-9 place-items-center rounded-full bg-soft text-xs font-medium text-[#444]">Y</span>
+      <span className="grid size-9 place-items-center rounded-full bg-soft text-xs font-medium text-[#3d2f3f]">Y</span>
       <span className="flex-1 text-[15px]">You pay <b className="font-medium">Rahul</b> ₹800.00</span>
       <span className="rounded-2xl bg-[#f2f2f2] px-3 py-1.5 text-xs font-medium">Settle up</span>
     </div>
@@ -66,7 +66,7 @@ export const GuestMock = () => (
     <span className="px-1 text-sm font-medium">Guests</span>
     {["Rahul", "Meera"].map((n) => (
       <div key={n} className="flex items-center gap-3 rounded-2xl bg-white/80 px-3.5 py-3">
-        <span className="grid size-10 place-items-center rounded-full border border-dashed border-[#6a6a6a] bg-soft text-sm font-medium text-[#444]">{n[0]}</span>
+        <span className="grid size-10 place-items-center rounded-full border border-dashed border-[#6b5c6d] bg-soft text-sm font-medium text-[#3d2f3f]">{n[0]}</span>
         <span className="flex-1 text-[15px] font-medium">{n}</span>
         <span className="rounded-2xl bg-[#f2f2f2] px-3.5 py-1.5 text-sm font-medium">Invite</span>
       </div>

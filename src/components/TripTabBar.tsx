@@ -1,9 +1,12 @@
-import { BlurView } from "expo-blur";
-import { Image, Platform, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Image, StyleSheet, Text, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useReducedMotion } from "../hooks/useReducedMotion";
+import { EASE_OUT, motion } from "../theme/motion";
 import { Plus } from "../icons";
-import { color, font, radius, shadow, space } from "../theme/tokens";
-import { glossFill } from "./Buttons";
+import { color, font, radius, space } from "../theme/tokens";
+import { glossFill, glossPressed } from "./Buttons";
 import { Pressable } from "./Pressable";
 import { useAddMenu } from "./TripAddMenu";
 
@@ -24,13 +27,20 @@ export function TripTabBar({ state, navigation }: Props) {
   const { bottom } = useSafeAreaInsets();
   const setOpen = useAddMenu((s) => s.set);
   const current = state.routes[state.index]?.name;
+  const [w, setW] = useState(0);
+  const reduced = useReducedMotion();
+  const tabW = (w - space.s8) / TABS.length;
+  const at = Math.max(0, TABS.findIndex((t) => t.name === current));
+  const x = useSharedValue(0);
+  useEffect(() => { x.value = reduced || !w ? at * tabW : withTiming(at * tabW, { duration: motion.slideMs, easing: EASE_OUT }); }, [at, tabW, w, reduced, x]);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const lift = Math.max(bottom - space.s8, space.s12);
   return (
     <>
     <View pointerEvents="none" style={[s.fade, { height: lift + H + space.s32 }]} />
     <View pointerEvents="box-none" style={[s.row, { bottom: lift }]}>
-      <View style={s.pill}>
-        {Platform.OS === "ios" && <BlurView intensity={50} tint="systemChromeMaterialLight" style={StyleSheet.absoluteFill} />}
+      <View style={s.pill} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        {w > 0 && <Animated.View pointerEvents="none" style={[s.thumb, { width: tabW }, slide]} />}
         {TABS.map((t) => {
           const route = state.routes.find((r) => r.name === t.name);
           if (!route) return null;
@@ -41,9 +51,9 @@ export function TripTabBar({ state, navigation }: Props) {
           };
           const ink = focused ? glossFill.backgroundColor : color.iconInk;
           return (
-            <Pressable key={t.name} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: focused }} onPress={press} style={[s.tab, focused && s.tabOn]}>
+            <Pressable key={t.name} accessibilityRole="tab" accessibilityLabel={t.label} accessibilityState={{ selected: focused }} onPress={press} style={s.tab}>
               <Image source={focused ? t.on : t.icon} style={[s.icon, { tintColor: ink }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-              <Text maxFontSizeMultiplier={1.2} style={[s.label, { color: ink }]}>{t.label}</Text>
+              <Text maxFontSizeMultiplier={1.2} style={[s.label, focused && s.labelOn, { color: ink }]}>{t.label}</Text>
             </Pressable>
           );
         })}
@@ -62,12 +72,13 @@ const s = StyleSheet.create({
   row: { position: "absolute", left: space.s16, right: space.s16, flexDirection: "row", alignItems: "center", gap: space.s12 },
   pill: {
     flex: 1, minHeight: H, flexDirection: "row", alignItems: "center", padding: space.s4, overflow: "hidden", borderRadius: radius.pill, borderCurve: "continuous",
-    backgroundColor: Platform.OS === "ios" ? "rgba(255,255,255,0.7)" : color.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: color.borderNeutral, ...shadow.itemLight,
+    backgroundColor: color.buttonGrey,
   },
   tab: { flex: 1, minHeight: H - space.s8, alignItems: "center", justifyContent: "center", gap: space.s4, borderRadius: radius.pill, borderCurve: "continuous" },
-  tabOn: { backgroundColor: color.buttonGrey },
+  thumb: { position: "absolute", left: space.s4, top: space.s4, height: H - space.s8, backgroundColor: color.paper, borderRadius: radius.pill, borderCurve: "continuous" },
   icon: { width: 25, height: 25 },
   label: { fontFamily: font.medium, fontSize: 11, lineHeight: 14 },
+  labelOn: { fontFamily: font.semibold },
   plus: { width: H, height: H, borderRadius: radius.pill, borderCurve: "continuous", ...glossFill, alignItems: "center", justifyContent: "center" },
-  pressed: { opacity: 0.8 },
+  pressed: glossPressed,
 });

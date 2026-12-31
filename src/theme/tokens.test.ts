@@ -10,7 +10,7 @@ test("secondary colours match Figma", () => {
 });
 
 test("product colours match Figma, including the two 8% and 12% tints", () => {
-  expect(product.content).toEqual({ primary: "#222222", secondary: "#6a6a6a", tertiary: "#6a6a6a" });
+  expect(product.content).toEqual({ primary: "#0f0f0f", secondary: "rgba(15,15,15,0.5)", tertiary: "rgba(15,15,15,0.5)" });
   expect(product.interactive).toEqual({ secondary: "#868685" });
   expect(product.background).toEqual({ screen: "#ffffff", neutral: "rgba(22,51,0,0.08)" });
   expect(product.border).toEqual({ neutral: "rgba(14,15,12,0.12)" });

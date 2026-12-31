@@ -9,22 +9,22 @@ const flat = (el: { props: { style?: unknown } }) => {
 };
 const labelOf = (name: string) => screen.getByText(name);
 
-test("primary is the black button with a white label, pill corners, 56 tall and no border colour", async () => {
+test("primary is the black button with a white label, pill corners, 52 tall and no border colour", async () => {
   await render(<Button label="Save" onPress={jest.fn()} />);
   const st = flat(screen.getByRole("button", { name: "Save" }));
-  expect(st).toMatchObject({ backgroundColor: color.brandBlack, borderRadius: 9999, minHeight: 56 });
+  expect(st).toMatchObject({ backgroundColor: color.brandBlack, borderRadius: 9999, minHeight: 52 });
   expect(st.borderColor).toBe("transparent");
   expect(flat(labelOf("Save"))).toMatchObject({ color: color.paper, fontSize: 16, lineHeight: 24 });
 });
 
-test("secondary and secondary neutral are light grey with a #222222 label, and destructive keeps its red border and label", async () => {
+test("secondary and secondary neutral are outlined white with a #0f0f0f label, and destructive keeps its red border and label", async () => {
   await render(<>
     <Button label="A" type="secondary" onPress={jest.fn()} />
     <Button label="B" type="secondaryNeutral" onPress={jest.fn()} />
     <Button label="C" type="destructive" onPress={jest.fn()} />
   </>);
-  expect(flat(screen.getByRole("button", { name: "A" })).backgroundColor).toBe(color.buttonGrey);
-  expect(flat(screen.getByRole("button", { name: "B" })).backgroundColor).toBe(color.buttonGrey);
+  expect(flat(screen.getByRole("button", { name: "A" })).backgroundColor).toBe(color.paper);
+  expect(flat(screen.getByRole("button", { name: "B" })).backgroundColor).toBe(color.paper);
   expect(flat(labelOf("A")).color).toBe(color.brandBlack);
   const destructive = flat(screen.getByRole("button", { name: "C" }));
   expect(destructive).toMatchObject({ backgroundColor: color.paper, borderColor: color.alarmRed });
@@ -37,13 +37,13 @@ test("tertiary is an underlined text button with no fill", async () => {
   expect(flat(labelOf("Skip")).textDecorationLine).toBe("underline");
 });
 
-test("sizes follow the design system: large 56, medium 44, small 30 with 14/22 text", async () => {
+test("sizes follow the design system: large 52, medium 44, small 30 with 14/22 text", async () => {
   await render(<>
     <Button label="L" size="large" onPress={jest.fn()} />
     <Button label="M" size="medium" onPress={jest.fn()} />
     <Button label="S" size="small" onPress={jest.fn()} />
   </>);
-  expect(flat(screen.getByRole("button", { name: "L" })).minHeight).toBe(56);
+  expect(flat(screen.getByRole("button", { name: "L" })).minHeight).toBe(52);
   expect(flat(screen.getByRole("button", { name: "M" })).minHeight).toBe(44);
   expect(flat(screen.getByRole("button", { name: "S" })).minHeight).toBe(30);
   expect(flat(labelOf("S"))).toMatchObject({ fontSize: 14, lineHeight: 22 });
@@ -109,6 +109,6 @@ test("the three names the screens use map onto the design system: primary, secon
     <TextButton label="T" onPress={jest.fn()} />
   </>);
   expect(flat(screen.getByRole("button", { name: "P" })).backgroundColor).toBe(color.brandBlack);
-  expect(flat(screen.getByRole("button", { name: "O" })).backgroundColor).toBe(color.buttonGrey);
+  expect(flat(screen.getByRole("button", { name: "O" })).backgroundColor).toBe(color.paper);
   expect(flat(labelOf("T")).textDecorationLine).toBe("underline");
 });

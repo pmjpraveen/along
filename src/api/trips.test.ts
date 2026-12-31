@@ -63,7 +63,7 @@ test("cover: stored covers are signed for display and plain https covers are use
 test("cover: a trip's status carries its destination, signed cover and chosen card colour for the header", async () => {
   mockFrom.mockReturnValue(rows({ status: "published", completed_at: null, name: "Goa", destination_name: "Goa, India", cover_url: "t1/c.jpg", card_color: 2 }));
   mockSigned.mockResolvedValue({ data: [{ path: "t1/c.jpg", signedUrl: "https://signed/c" }] });
-  expect(await loadTripStatus("t1")).toEqual({ ok: true, status: "published", completedAt: null, name: "Goa", destination: "Goa, India", moreDestinations: [], coverUrl: "https://signed/c", paintingUrl: null, cardColor: 2 });
+  expect(await loadTripStatus("t1")).toEqual({ ok: true, status: "published", completedAt: null, name: "Goa", destination: "Goa, India", moreDestinations: [], coverUrl: "https://signed/c", cardColor: 2 });
 });
 
 test("cover: a photo is uploaded into the trip's folder, then made the cover", async () => {
@@ -98,6 +98,16 @@ test("US-01 cover from a place photo: a downloaded image becomes the cover, and 
   mockUpload.mockClear(); mockRpc.mockClear();
   mockFetch.mockResolvedValue({ ok: true, headers: { get: () => "text/html" }, arrayBuffer: async () => new ArrayBuffer(8) });
   expect((await uploadCoverFromUrl("t1", "https://img/x")).ok).toBe(false);
+  expect(mockUpload).not.toHaveBeenCalled();
+});
+
+test("US-01 an Unsplash cover is used from Unsplash, not copied", async () => {
+  mockUpload.mockClear(); mockRpc.mockClear(); mockFetch.mockClear();
+  mockRpc.mockResolvedValue({ error: null });
+  const url = "https://images.unsplash.com/photo-1?w=1080";
+  expect(await uploadCoverFromUrl("t1", url)).toEqual({ ok: true });
+  expect(mockRpc).toHaveBeenCalledWith("set_trip_cover", { p_trip: "t1", p_path: url });
+  expect(mockFetch).not.toHaveBeenCalled();
   expect(mockUpload).not.toHaveBeenCalled();
 });
 

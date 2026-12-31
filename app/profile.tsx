@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { PinnedBack, useContentTop, useScrollY } from "../src/components/PinnedBack";
 import Animated from "react-native-reanimated";
 import { Skeleton } from "../src/components/Skeleton";
-import { Bell, Camera, Coins, ImagePlus, Pencil, FileText, Globe, LogOut, Shield, Trash2 } from "../src/icons";
+import { Camera, Coins, ImagePlus, Pencil, FileText, Globe, LogOut, Shield, Trash2 } from "../src/icons";
 
 const GOLD = passportArt.gold;   // the gold used for embossing on a passport cover
 import * as ImagePicker from "expo-image-picker";
@@ -11,7 +11,6 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadStamps, StampsResult } from "../src/api/passport";
-import { loadPreferences, setPreference } from "../src/api/notifications";
 import { Currency, deleteMyAccount, listCurrencies, loadMyProfile, removeAvatar, setMyCountry, setMyCurrency, signOut, uploadAvatar } from "../src/api/profile";
 import { Alert } from "../src/components/Alert";
 import { SearchField } from "../src/components/SearchField";
@@ -25,7 +24,6 @@ import { appVersionLabel } from "../src/appVersion";
 import { matches } from "../src/domain/search";
 import { Flag } from "../src/components/Flag";
 import { COUNTRIES, countryName, currencyOf, PASSPORTS } from "../src/domain/countries";
-import { NotificationType, TYPE_LABEL, TYPES } from "../src/domain/notifications";
 import { TextButton } from "../src/components/Buttons";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { LeatherTexture } from "../src/components/LeatherTexture";
@@ -53,25 +51,14 @@ export default function Profile() {
   useEffect(() => { loadMyProfile().then((p) => { if (p) setMe(p); }); listCurrencies().then(setCurrencies); }, [setMe]);
   const pull = usePullToRefresh(load);
   const stamps = state?.ok ? state.stamps : [];
-  const [sheet, setSheet] = useState<"country" | "currency" | "notifications" | "photo" | null>(null);
+  const [sheet, setSheet] = useState<"country" | "currency" | "photo" | null>(null);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
-  const open = (s: "country" | "currency" | "notifications" | "photo") => { setQuery(""); setSheet(s); };
-  const [prefs, setPrefs] = useState<Record<NotificationType, boolean> | null>(null);
+  const open = (s: "country" | "currency" | "photo") => { setQuery(""); setSheet(s); };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const openNotifications = async () => {
-    setSheet("notifications");
-    const r = await loadPreferences();
-    if (r.ok) setPrefs(r.enabled); else setError(r.message);
-  };
-  const toggle = async (type: NotificationType, on: boolean) => {
-    setPrefs((p) => (p ? { ...p, [type]: on } : p));
-    const r = await setPreference(type, on);
-    if (!r.ok) { setPrefs((p) => (p ? { ...p, [type]: !on } : p)); setError(r.message); }
-  };
   const pickCountry = async (code: string) => {
     setSheet(null);
     setError(null);
@@ -206,8 +193,6 @@ export default function Profile() {
           <ListItem title="Country" subtitle={countryName(me?.country ?? null)} leading={icon(Globe)} trailing="chevron" onPress={() => open("country")} />
           <View style={s.hair} />
           <ListItem title="Preferred currency" subtitle={me?.currency ? `${currencies.find((c) => c.code === me.currency)?.name ?? me.currency} · ${me.currency}` : "Not set. New trips use INR"} leading={icon(Coins)} trailing="chevron" onPress={openCurrency} />
-          <View style={s.hair} />
-          <ListItem title="Notifications" subtitle="Choose what you hear about" leading={icon(Bell)} trailing="chevron" onPress={openNotifications} />
         </View>
 
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.group}>Support</Text>
@@ -247,15 +232,6 @@ export default function Profile() {
             <ListItem key={c.code} title={c.name} subtitle={c.code} trailing="radio" checked={c.code === me?.currency} onPress={() => pickCurrency(c.code)} />
           ))}
         </SheetRows>
-        )}
-      </BottomSheet>
-      <BottomSheet visible={sheet === "notifications"} onClose={() => setSheet(null)} title="Notifications" body="Choose what you want to hear about.">
-        {prefs === null ? <Skeleton label="Loading your choices" variant="switchRows" /> : (
-          <SheetRows>
-            {TYPES.map((tp) => (
-              <ListItem key={tp} title={TYPE_LABEL[tp]} trailing="switch" checked={prefs[tp]} onPress={() => toggle(tp, !prefs[tp])} />
-            ))}
-          </SheetRows>
         )}
       </BottomSheet>
       <Dialog visible={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete your account?" subheader="This can't be undone"

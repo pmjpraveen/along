@@ -2,11 +2,11 @@ import { Alert } from "../src/components/Alert";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadMyProfile } from "../src/api/profile";
-import { findPlacePhoto } from "../src/api/placePhoto";
+import { findTripPhoto, TripPhoto } from "../src/api/tripPhoto";
 import { createTrip, uploadCover, uploadCoverFromUrl } from "../src/api/trips";
 import { Image as ImageIcon, X } from "../src/icons";
 import { Button } from "../src/components/Buttons";
@@ -32,14 +32,14 @@ export default function CreateTrip() {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [cover, setCover] = useState<{ uri: string; mime: string } | null>(null);
-  // A photo of the main place from Wikipedia, used as the cover unless a photo is chosen. It is only ever a suggestion: the trip is made without it if it fails.
-  const [auto, setAuto] = useState<string | null>(null);
+  // A photo of the main place (Unsplash, else Wikipedia), used as the cover unless a photo is chosen. It is only ever a suggestion: the trip is made without it if it fails.
+  const [auto, setAuto] = useState<TripPhoto | null>(null);
   const mainPlace = places[0];
   useEffect(() => {
     setAuto(null);
     if (!mainPlace) return;
     const stop = new AbortController();
-    findPlacePhoto(mainPlace, stop.signal).then((u) => { if (!stop.signal.aborted) setAuto(u); });
+    findTripPhoto(mainPlace, stop.signal).then((p) => { if (!stop.signal.aborted) setAuto(p); });
     return () => stop.abort();
   }, [mainPlace]);
   const pickCover = async () => {
@@ -58,7 +58,7 @@ export default function CreateTrip() {
     // The cover is optional and uploaded once the trip exists (its folder is the trip id). If it fails the trip is still made,
     // and the owner can add a cover from the trip later.
     if (r.ok && cover) await uploadCover(r.tripId, cover.uri, cover.mime);
-    else if (r.ok && auto) await uploadCoverFromUrl(r.tripId, auto);
+    else if (r.ok && auto) await uploadCoverFromUrl(r.tripId, auto.url, auto.download);
     setBusy(false);
     if (r.ok) router.replace({ pathname: "/trip/[id]", params: { id: r.tripId } });
     else setFormError(r.message);
@@ -80,9 +80,9 @@ export default function CreateTrip() {
         ) : auto ? (
           <View style={s.autoRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="Change image" onPress={pickCover} style={s.thumb}>
-              <Image accessibilityIgnoresInvertColors source={{ uri: auto }} style={s.thumbImage} />
+              <Image accessibilityIgnoresInvertColors source={{ uri: auto.url }} style={s.thumbImage} />
             </Pressable>
-            <Text maxFontSizeMultiplier={1.3} style={s.autoText}>{`A photo of ${mainPlace.split(",")[0]} from Wikipedia. Tap it to choose your own.`}</Text>
+            <Text accessibilityRole={auto.link ? "link" : "text"} onPress={auto.link ? () => Linking.openURL(auto.link!) : undefined} maxFontSizeMultiplier={1.3} style={s.autoText}>{`A photo of ${mainPlace.split(",")[0]} ${auto.credit}. Tap the photo to choose your own.`}</Text>
           </View>
         ) : (
           <Pressable accessibilityRole="button" accessibilityLabel="Add image" onPress={pickCover} style={s.cover}>

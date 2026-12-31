@@ -22,7 +22,7 @@ export async function createTrip(d: TripDraft, currency: string, idempotencyKey:
   }
 }
 
-export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; moreDestinations: string[]; coverUrl: string | null; paintingUrl: string | null; cardColor: number } | { ok: false; message: string };
+export type TripStatusResult = { ok: true; status: "draft" | "published" | "completed" | "archived"; completedAt: string | null; name: string; destination: string; moreDestinations: string[]; coverUrl: string | null; cardColor: number } | { ok: false; message: string };
 export type CompleteResult = { ok: true } | { ok: false; message: string };
 
 const OFFLINE = "You're offline. Check your connection and try again.";
@@ -43,10 +43,10 @@ async function signCovers(covers: (string | null)[]): Promise<Map<string, string
 
 export async function loadTripStatus(tripId: string): Promise<TripStatusResult> {
   try {
-    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, more_destinations, cover_url, painting_path, card_color").eq("id", tripId).single();
+    const { data, error } = await supabase.from("trips").select("status, completed_at, name, destination_name, more_destinations, cover_url, card_color").eq("id", tripId).single();
     if (error || !data) return { ok: false, message: isOffline(error?.message ?? "") ? OFFLINE : "Couldn't load the trip. Try again." };
-    const urls = await signCovers([data.cover_url, data.painting_path]);
-    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, moreDestinations: (data.more_destinations as string[] | null) ?? [], coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, paintingUrl: data.painting_path ? urls.get(data.painting_path) ?? null : null, cardColor: data.card_color };
+    const urls = await signCovers([data.cover_url]);
+    return { ok: true, status: data.status, completedAt: data.completed_at, name: data.name, destination: data.destination_name, moreDestinations: (data.more_destinations as string[] | null) ?? [], coverUrl: data.cover_url ? urls.get(data.cover_url) ?? null : null, cardColor: data.card_color };
   } catch {
     return { ok: false, message: OFFLINE };
   }
@@ -116,9 +116,15 @@ export async function uploadCover(tripId: string, uri: string, mimeType: string)
   }
 }
 
-// The same for a photo found online for the trip's place (already sized by the source, so it is not shrunk again).
-export async function uploadCoverFromUrl(tripId: string, url: string): Promise<CompleteResult> {
+// The same for a photo found online for the trip's place (already sized by the source, so it is not shrunk again). An Unsplash
+// photo is not copied: its address is the cover and Unsplash is told it was used, as its rules require.
+export async function uploadCoverFromUrl(tripId: string, url: string, download?: string): Promise<CompleteResult> {
   try {
+    if (url.startsWith("https://images.unsplash.com/")) {
+      const set = await setCover(tripId, url);
+      if (set.ok && download) await supabase.functions.invoke("trip-photo", { body: { download } }).catch(() => {});
+      return set;
+    }
     const res = await fetch(url);
     const mime = (res.headers.get("content-type") ?? "").split(";")[0];
     if (!res.ok || !EXT[mime]) return { ok: false, message: "Couldn't get a photo for this place." };
@@ -132,6 +138,10 @@ async function storeCover(tripId: string, bytes: ArrayBuffer, mime: string): Pro
   const path = `${tripId}/${Date.now()}.${EXT[mime]}`;
   const up = await supabase.storage.from("covers").upload(path, bytes, { contentType: mime, upsert: true, cacheControl: LONG_CACHE });
   if (up.error) return { ok: false, message: isOffline(up.error.message) ? OFFLINE : up.error.message.includes("row-level security") ? "Only the trip owner can change the cover." : "Couldn't upload the photo. Try again." };
+  return setCover(tripId, path);
+}
+
+async function setCover(tripId: string, path: string): Promise<CompleteResult> {
   const { error } = await supabase.rpc("set_trip_cover", { p_trip: tripId, p_path: path });
   if (!error) return { ok: true };
   return { ok: false, message: isOffline(error.message) ? OFFLINE : error.code === "42501" ? "Only the trip owner can change the cover." : "Couldn't set the cover. Try again." };
@@ -199,7 +209,7 @@ export async function deleteTrip(tripId: string): Promise<CompleteResult> {
   }
 }
 
-// Rename the trip, change where it is going and its comment. The version is the one that was read, so someone else's edit is refused, not overwritten.
+// Rename the trip, change where it is going. The version is the one that was read, so someone else's edit is refused, not overwritten.
 export async function updateTripDetails(tripId: string, version: number, d: { name: string; destination: string; description: string; more?: string[] }): Promise<CompleteResult> {
   try {
     const { error } = await supabase.rpc("update_trip_details", { p_trip: tripId, p_version: version, p_name: d.name, p_destination: d.destination, p_description: d.description, p_more_destinations: d.more ?? null });

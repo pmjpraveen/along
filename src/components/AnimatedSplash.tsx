@@ -1,86 +1,80 @@
-import { useEffect, useRef } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, { cancelAnimation, interpolate, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
+import { useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import Animated, { cancelAnimation, interpolate, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Svg, { Defs, G, Mask, Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { EASE_IN_OUT, EASE_OUT, EASE_ZOOM_THROUGH, motion } from "../theme/motion";
-import { color, splashStripes } from "../theme/tokens";
-import Svg, { G } from "react-native-svg";
-import { LOGO_H_UNITS, LOGO_W_UNITS, LogoPaths } from "./AlongLogo";
+import { EASE_WRITE, EASE_ZOOM_THROUGH, motion } from "../theme/motion";
+import { splashArt } from "../theme/tokens";
+import { PEN_D, PEN_LENGTH, SCRIPT_D, SCRIPT_W } from "./alongScript";
 
 const AnimatedG = Animated.createAnimatedComponent(G);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-// The opening moment, from the brand animation: the logo sits on six tilted colour stripes; the stripes swing upright and widen to fill
-// the screen, then the whole thing zooms all the way into the logo. It speeds up into the logo and cuts straight to the app (Home or sign-in) at the end, with no pause. The first frame matches the native splash image exactly, so the
-// hand-off is invisible. Tap to skip. With Reduce Motion on it only holds, then fades. Runs once per launch.
-const BG = color.brandBlack;
-const STRIPES = splashStripes;
-const TILT = -8.35;                 // degrees, counter-clockwise: the stripes rise to the right
-const BAND = 0.1207;                // one stripe's thickness, as a fraction of the screen width
-const LOGO_W = 0.413;               // the logo's width, as a fraction of the screen width
-const END_SCALE_Y = 1 / (STRIPES.length * BAND);   // stretches the six stripes to exactly the screen width once upright
-const ZOOM_STRIPES = 6;             // the stripes and the logo zoom by different amounts, so the logo rushes past the stripes: depth
-const ZOOM_LOGO = 13;
-const BREATH = 0.06;                // the logo swells a little while the stripes swing, so the opening is never still
+// The opening moment: the wordmark is written by an unseen pen, in from the left edge and out through the right, then the view zooms through
+// the "o" and cuts to the app. The first frame is the plain background, matching the native splash. Tap to skip. With Reduce Motion on the
+// word is simply there, then fades. Runs once per launch.
+const BLEED = 1.02;                        // a touch wider than the screen, so the line's rounded ends sit off both edges
+const MID_Y = 141;                         // the wordmark's vertical middle, in its own units
+const HOLE = { x: 463, y: 133 };           // the middle of the "o", where the zoom heads
+const ZOOM = 40;                           // enough for the o's counter to swallow the screen
+const PEN_WIDTH = 31;                      // just wider than the ink, so the reveal leaves nothing behind
 
 export function AnimatedSplash({ ready, onShown, onDone }: { ready: boolean; onShown: () => void; onDone: () => void }) {
   const { width: w, height: h } = useWindowDimensions();
   const reduced = useReducedMotion();
-  const turn = useSharedValue(0);
-  const breath = useSharedValue(0);
+  const write = useSharedValue(0);
   const zoom = useSharedValue(0);
   const fade = useSharedValue(1);
+  const [written, setWritten] = useState(false);
   const started = useRef(false);
-
-  const band = w * BAND;
-  const stackH = band * STRIPES.length;
-  const stackW = Math.hypot(w, h) * 1.2;   // long enough to cover the screen at any angle
-
-  // The stripes start moving the moment the splash is on screen, so the native splash hands over to motion at once and nothing sits waiting for
-  // the session and fonts. Only the final zoom into the app waits for the app to be ready (usually it already is by then).
   const t0 = useRef(Date.now());
+
+  // Writing starts at once; only the zoom into the app waits for the session and fonts.
   useEffect(() => {
     if (reduced) return;
-    breath.value = withTiming(1, { duration: motion.splash.holdMs + motion.splash.turnMs + 300, easing: EASE_OUT });
-    turn.value = withDelay(motion.splash.holdMs, withTiming(1, { duration: motion.splash.turnMs, easing: EASE_IN_OUT }));
-  }, [reduced, breath, turn]);
+    write.value = withDelay(motion.splash.holdMs, withTiming(1, { duration: motion.splash.writeMs, easing: EASE_WRITE }, (done) => { if (done) scheduleOnRN(setWritten, true); }));
+  }, [reduced, write]);
   useEffect(() => {
     if (!ready || started.current) return;
     started.current = true;
     if (reduced) {
-      fade.value = withDelay(motion.splash.holdMs, withTiming(0, { duration: motion.fadeMs }, (done) => { if (done) scheduleOnRN(onDone); }));
+      fade.value = withDelay(motion.splash.holdMs + motion.splash.restMs, withTiming(0, { duration: motion.fadeMs }, (done) => { if (done) scheduleOnRN(onDone); }));
       return;
     }
-    const zoomAt = motion.splash.holdMs + motion.splash.turnMs - 150;
+    const zoomAt = motion.splash.holdMs + motion.splash.writeMs + motion.splash.restMs;
     const wait = Math.max(0, zoomAt - (Date.now() - t0.current));
     zoom.value = withDelay(wait, withTiming(1, { duration: motion.splash.zoomMs, easing: EASE_ZOOM_THROUGH }, (done) => { if (done) scheduleOnRN(onDone); }));
   }, [ready, reduced, fade, zoom, onDone]);
 
-  const skip = () => { cancelAnimation(breath); cancelAnimation(turn); cancelAnimation(zoom); cancelAnimation(fade); onDone(); };
+  const skip = () => { cancelAnimation(write); cancelAnimation(zoom); cancelAnimation(fade); onDone(); };
 
-  const stack = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${interpolate(turn.value, [0, 1], [TILT, -90])}deg` }, { scaleY: interpolate(turn.value, [0, 1], [1, END_SCALE_Y]) }],
-  }));
-  const stripesZoom = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(zoom.value, [0, 1], [1, ZOOM_STRIPES]) }] }));
-  // The logo is a vector drawn full-screen and scaled inside the SVG, so every frame of the zoom is redrawn sharp. Scaling a small, already-drawn
-  // view instead would stretch its bitmap and blur it.
-  const logoProps = useAnimatedProps(() => {
-    const k = ((w * LOGO_W) / LOGO_W_UNITS) * (1 + BREATH * breath.value) * interpolate(zoom.value, [0, 1], [1, ZOOM_LOGO]);
-    return { matrix: [k, 0, 0, k, w / 2 - (k * LOGO_W_UNITS) / 2, h / 2 - (k * LOGO_H_UNITS) / 2] };
+  // Scaled inside the SVG, so every frame of the zoom is redrawn as a sharp vector.
+  const place = useAnimatedProps(() => {
+    const k0 = (w * BLEED) / SCRIPT_W;
+    const k = k0 * interpolate(zoom.value, [0, 1], [1, ZOOM]);
+    const toCentre = Math.min(1, zoom.value * 2.5);   // the o drifts to the middle early, while the zoom is still small
+    const x = w / 2 + (HOLE.x - SCRIPT_W / 2) * k0 * (1 - toCentre);
+    const y = h / 2 + (HOLE.y - MID_Y) * k0 * (1 - toCentre);
+    return { matrix: [k, 0, 0, k, x - k * HOLE.x, y - k * HOLE.y] };
   });
-  // The last sliver of the zoom is the cut: the app is already showing underneath when the overlay is removed, so nothing waits.
-  const root = useAnimatedStyle(() => ({ opacity: fade.value * interpolate(zoom.value, [0, 0.93, 1], [1, 1, 0]) }));
+  const pen = useAnimatedProps(() => ({ strokeDashoffset: PEN_LENGTH * (1 - write.value) }));
+  // The last sliver of the zoom is the cut: the app is already showing underneath when the overlay is removed.
+  const root = useAnimatedStyle(() => ({ opacity: fade.value * interpolate(zoom.value, [0, 0.8, 1], [1, 1, 0]) }));
+  const masked = !reduced && !written;
 
   return (
     <Animated.View style={[s.root, root]} onLayout={onShown}>
       <Pressable accessibilityRole="button" accessibilityLabel="Skip intro" onPress={skip} style={StyleSheet.absoluteFill}>
-        <Animated.View style={[StyleSheet.absoluteFill, stripesZoom]}>
-          <Animated.View style={[s.stack, { width: stackW, height: stackH, left: (w - stackW) / 2, top: (h - stackH) / 2 }, stack]}>
-            {STRIPES.map((c) => <View key={c} style={{ height: band, backgroundColor: c }} />)}
-          </Animated.View>
-        </Animated.View>
-        <Svg width={w} height={h} style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <AnimatedG animatedProps={logoProps as never}><LogoPaths /></AnimatedG>
+        <Svg width={w} height={h} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <AnimatedG animatedProps={place as never}>
+            <Defs>
+              <Mask id="pen" maskUnits="userSpaceOnUse" x={-40} y={-20} width={1040} height={320}>
+                <AnimatedPath d={PEN_D} stroke="#fff" strokeWidth={PEN_WIDTH} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={[PEN_LENGTH, PEN_LENGTH]} animatedProps={pen} />
+              </Mask>
+            </Defs>
+            <Path d={SCRIPT_D} fill={splashArt.ink} fillRule="evenodd" mask={masked ? "url(#pen)" : undefined} />
+          </AnimatedG>
         </Svg>
       </Pressable>
     </Animated.View>
@@ -88,6 +82,5 @@ export function AnimatedSplash({ ready, onShown, onDone }: { ready: boolean; onS
 }
 
 const s = StyleSheet.create({
-  root: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: BG },
-  stack: { position: "absolute" },
+  root: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: splashArt.background },
 });

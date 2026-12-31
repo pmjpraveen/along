@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>along — moodboard style guide</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"Geist",system-ui,sans-serif;color:#222;background:#fff;padding:32px;max-width:1100px;margin:auto}
+h1{font-size:44px;letter-spacing:-.04em;font-weight:500}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#6b6b6b;margin:40px 0 12px;font-weight:500}
+.sub{color:#6b6b6b;margin-top:6px}
+.hl{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:0 6px;background:#fff}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.sw div{height:110px;line-height:1.4;border-radius:16px;padding:12px;font-size:12px;display:flex;align-items:flex-end;font-weight:500}
+.bento{display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-rows:300px 300px;gap:14px}
+.tile{border-radius:20px;padding:22px;position:relative;overflow:hidden;font-size:30px;letter-spacing:-.035em;line-height:1.05;font-weight:500}
+.tile small{position:absolute;left:22px;bottom:18px;right:22px;font-size:13px;letter-spacing:0;font-weight:300;line-height:1.3}
+.ribbon{position:absolute;height:26px;border-radius:13px;transform:rotate(-14deg);width:140%;left:-20%;opacity:.9;font-size:10px;letter-spacing:.12em;display:flex;align-items:center;justify-content:center;color:#222;font-weight:500}
+.hero{position:absolute;right:-10px;bottom:-6px;font-size:150px;line-height:1;filter:drop-shadow(0 12px 10px rgba(0,0,0,.25))}
+.pill{display:inline-block;background:#222;color:#fff;border-radius:999px;padding:14px 28px;font-weight:500}
+.pill.o{background:#fff;color:#222;border:1px solid #222}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:10px;text-align:left;vertical-align:top}
+.type{background:#FF5813;border-radius:20px;padding:28px;color:#222;font-size:56px;letter-spacing:-.045em;line-height:1;font-weight:500}
+.type p{font-size:14px;letter-spacing:0;font-weight:300;margin-top:16px}
+</style></head><body>
+<h1>along — moodboard style guide</h1>
+<p class="sub">Expressive moments only: splash, covers, passport, recap, store and site. Functional screens stay white.</p>
+
+<h2>Composition: field + cut-out + one ribbon + one highlight word</h2>
+<div class="bento">
+ <div class="tile" style="background:linear-gradient(#20A5F5,#BFE4FD)">Stress-free <span class="hl" style="color:#012A76">trips.</span>
+  <div class="ribbon" style="background:#FFEB31;bottom:90px">ALONG ✦ ALONG ✦ ALONG ✦ ALONG ✦ ALONG ✦ ALONG</div><div class="hero">🧳</div></div>
+ <div class="tile" style="background:#fff;border:1px solid #eee">Temple runs, but make them <span class="hl" style="color:#D8470C">shared.</span>
+  <div class="ribbon" style="background:#FF5813;bottom:60px;transform:rotate(-6deg)"></div><div class="hero" style="font-size:150px;right:-10px;bottom:30px">🛕</div><small style="color:#6b6b6b;width:50%">Plan together. Split fairly.</small></div>
+ <div class="tile" style="background:#640920;color:#FFB389;text-align:center">You're on <span class="hl" style="color:#FFB389;background:transparent">holiday!</span>
+  <small style="text-align:center">Stop worrying about who paid. Just go.</small></div>
+ <div class="tile" style="background:linear-gradient(#FF5813,#FFB389)">Dune it <span class="hl" style="color:#D8470C">your</span> way.
+  <div class="ribbon" style="background:#FFEB31;bottom:70px;transform:rotate(-4deg)">ALONG ✦ ALONG ✦ ALONG ✦ ALONG ✦ ALONG</div><div class="hero">🐪</div></div>
+ <div class="tile" style="background:#fff;border:1px solid #eee">The world is yours to <span class="hl" style="color:#D8470C">spin.</span>
+  <div class="hero" style="font-size:200px;right:40px">🗼</div><small style="width:45%;color:#6b6b6b">You pick the vibe. We split the bill and keep the memories.</small></div>
+ <div class="tile" style="background:linear-gradient(#10C458,#C4F3D6)">Everyone's <span class="hl" style="color:#0a7a45">settled.</span><div class="hero">🌍</div></div>
+</div>
+
+<h2>Colour fields</h2>
+<div class="sw">
+ <div style="background:#640920;color:#fff">Wine<br>640920</div>
+ <div style="background:#FFB389;color:#222">Peach<br>FFB389</div>
+ <div style="background:#D8470C;color:#fff">Burnt orange<br>D8470C</div>
+ <div style="background:#012A76;color:#fff">Navy<br>012A76</div>
+ <div style="background:#D3F600;color:#222">Lime<br>D3F600</div>
+ <div style="background:#490D1D;color:#fff">Aubergine<br>490D1D</div>
+ <div style="background:#FFEB31;color:#222">Sun yellow<br>FFEB31</div>
+ <div style="background:#FF5813;color:#fff">Tangerine<br>FF5813</div>
+ <div style="background:#10C458;color:#fff">Green<br>10C458</div>
+ <div style="background:#20A5F5;color:#fff">Sky<br>20A5F5</div>
+ <div style="background:#fff;border:1px solid #ddd">White page</div><div style="background:#222;color:#fff">Brand Black<br>222222</div>
+</div>
+
+<h2>Type: Geist only, big, tight, sentence case</h2>
+<div class="type">Trips, but make them <span class="hl" style="color:#D8470C">shared.</span><p>Support line, Light weight, small, bottom corner.</p></div>
+
+<h2>Actions: one Brand Black pill per screen</h2>
+<span class="pill">Start a trip</span> &nbsp; <span class="pill o">Join with a code</span>
+
+<h2>Do / Don't</h2>
+<table>
+<tr><th>Do</th><th>Don't</th></tr>
+<tr><td>One field colour, one ribbon, one highlight word</td><td>Multi-colour gradients, multiple ribbons</td></tr>
+<tr><td>Large cut-out with breathing room</td><td>Collage of small photos</td></tr>
+<tr><td>Keep functional screens white</td><td>Ribbons behind forms and ledgers</td></tr>
+<tr><td>Pair colour with text or icon</td><td>Orange/green alone to mean owed/settled</td></tr>
+</table>
+<p class="sub" style="margin-top:16px">Emoji are placeholders for real cut-out art.</p>
+</body></html>

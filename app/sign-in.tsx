@@ -77,7 +77,7 @@ export default function SignIn() {
   return (
     <View style={[s.screen, { paddingTop: top + space.s16, paddingBottom: bottom + space.s16 }]}>
       <View style={s.hero}>
-        <View accessible accessibilityRole="image" accessibilityLabel="along" style={s.logo}><AlongLogo width={125} fill={color.brandBlack} /></View>
+        <View accessible accessibilityRole="image" accessibilityLabel="along" style={s.logo}><AlongLogo width={162} fill={color.brandBlack} /></View>
         <TripMarquee />
         <View style={s.copy}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Welcome to Along</Text>
@@ -113,14 +113,14 @@ const s = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: space.s20, backgroundColor: color.paper },
   hero: { flex: 1, alignItems: "center", gap: space.s16 },
   logo: { marginTop: space.s8 },
-  copy: { alignItems: "center", gap: space.s8, paddingHorizontal: space.s12, marginTop: space.s8, marginBottom: space.s16 },
-  heading: { fontFamily: font.semibold, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.brandBlack },
-  body: { ...type.body, fontSize: 17, letterSpacing: track(17), lineHeight: 24, textAlign: "center", color: color.slate },
+  copy: { alignItems: "center", gap: space.s8, paddingHorizontal: space.s12, marginBottom: space.s16 },
+  heading: { fontFamily: font.medium, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.brandBlack },
+  body: { ...type.fieldValue, textAlign: "center", color: color.slate },
   actions: { gap: space.s12 },
   or: { flexDirection: "row", alignItems: "center", gap: space.s16, marginVertical: space.s4 },
-  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.borderNeutral },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.outline },
   orLabel: { ...type.fieldMessage, color: color.pebble },
-  legal: { ...type.fieldMessage, textAlign: "center", color: color.slate, marginTop: space.s12 },
+  legal: { ...type.fieldMessage, textAlign: "center", color: color.slate, marginTop: space.s16 },
   link: { color: color.brandBlack, textDecorationLine: "underline" },
   dev: { gap: space.s8, marginTop: space.s16 },
   devLabel: { ...type.label, color: color.charcoal },

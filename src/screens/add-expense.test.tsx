@@ -12,7 +12,7 @@ jest.mock("../api/expenses", () => ({
   loadExpenseAccess: async () => mockAccess,
   updateExpense: (...a: unknown[]) => mockUpdate(...a),
   loadExpense: async () => ({ ok: true, expense: { id: "e1", version: 3, title: "Dinner", amountMinor: 90000, date: "2026-12-02", paidBy: "m2", method: "equal",
-    people: [{ memberId: "m1", owedMinor: 45000, value: null }, { memberId: "m2", owedMinor: 45000, value: null }] } }),
+    items: [], people: [{ memberId: "m1", owedMinor: 45000, value: null }, { memberId: "m2", owedMinor: 45000, value: null }] } }),
   loadExpenseForm: async () => ({ ok: true, data: { currency: { code: "INR", exponent: 2 }, trip: { start: "2026-12-01", end: "2026-12-03" }, members: [
     { id: "m2", name: "Ben", guest: false, isMe: false }, { id: "m1", name: "Asha", guest: false, isMe: true }, { id: "m3", name: "Rahul", guest: true, isMe: false } ] } }),
   createExpense: (...a: unknown[]) => mockCreate(...a),

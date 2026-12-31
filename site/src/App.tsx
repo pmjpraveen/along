@@ -55,9 +55,9 @@ const Badges = ({ className = "" }: { className?: string }) => (
 );
 
 // The small label above a section heading.
-const Tag = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink shadow-[0_2px_12px_rgba(0,0,0,0.07)] ring-1 ring-black/5">{children}</span>;
+const Tag = ({ children }: { children: ReactNode }) => <span className="inline-block rounded-full bg-white px-4 py-2 text-[13px] font-medium text-ink shadow-[0_2px_12px_rgba(0,0,0,0.07)]">{children}</span>;
 
-const H2 = "text-[clamp(2.4rem,5.6vw,4.5rem)] leading-[1.06] tracking-[-0.045em]";
+const H2 = "text-balance text-[clamp(2.15rem,5.6vw,4.5rem)] leading-[1.06] tracking-[-0.025em]";
 const Thin = ({ children }: { children: ReactNode }) => <em className="font-extralight">{children}</em>;
 const Bold = ({ children }: { children: ReactNode }) => <strong className="font-semibold">{children}</strong>;
 
@@ -74,13 +74,13 @@ function Nav() {
     gsap.to(top.current, { rotate: open ? 45 : 0, y: open ? 4 : 0, duration, overwrite: true });
     gsap.to(bottom.current, { rotate: open ? -45 : 0, y: open ? -4 : 0, duration, overwrite: true });
   }, [open]);
-  const pill = "glass rounded-[1.75rem] bg-white text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.3)] ring-1 ring-black/5";
+  const pill = "glass rounded-[1.75rem] bg-white text-ink shadow-[0_10px_30px_-14px_rgba(0,0,0,0.3)]";
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-5 sm:pt-5">
       <div className="mx-auto flex max-w-3xl items-start justify-center gap-2">
         <div className={`${pill} min-w-0 flex-1 overflow-hidden`}>
           <div className="flex h-14 items-center justify-between gap-3 pl-5 pr-2">
-            <a href="/" aria-label="along" className="inline-flex min-h-11 items-center"><Logo className="h-7 w-auto text-ink" /></a>
+            <a href="/" aria-label="along" className="inline-flex min-h-11 items-center"><Logo className="h-9 w-auto text-brand" /></a>
             <nav className="hidden items-center text-sm text-body md:flex">
               <a href="#features" className="rounded-lg px-3 py-3 transition-colors duration-150 hover:text-ink">Features</a>
               <a href="#how" className="rounded-lg px-3 py-3 transition-colors duration-150 hover:text-ink">How it works</a>
@@ -144,7 +144,7 @@ const Card = ({ f, className = "", h, wide = false }: { f: Feature; className?: 
   const coral = f.tag === "Settle up";
   return (
     <Reveal className={className}>
-      <div className={`flex h-full flex-col overflow-hidden rounded-3xl ${coral ? "bg-card-0" : "bg-white ring-1 ring-black/5"} ${wide ? "md:flex-row md:items-center" : ""}`}>
+      <div className={`flex h-full flex-col overflow-hidden rounded-3xl shadow-soft ${coral ? "bg-card-0" : "bg-white"} ${wide ? "md:flex-row md:items-center" : ""}`}>
         <div className={`p-6 sm:p-7 ${wide ? "md:flex-1 md:p-12" : ""}`}>
           <span className={`text-[13px] font-medium ${coral ? "text-ink/70" : "text-body"}`}>{f.tag}</span>
           <h3 className="mt-2 text-2xl font-medium tracking-tight">{f.title}</h3>
@@ -167,7 +167,7 @@ const Peek = ({ src, alt, h = "h-96" }: { src: string; alt: string; h?: string }
 
 // A dark card over the hero phone. It rises into place once, just after the phone.
 const Floating = ({ className, delay, children }: { className: string; delay: number; children: ReactNode }) => (
-  <div aria-hidden style={{ animationDelay: `${delay}s` }} className={`enter absolute z-10 rounded-3xl bg-ink p-4 text-left text-white shadow-[0_24px_40px_-18px_rgba(0,0,0,0.6)] ${className}`}>{children}</div>
+  <div aria-hidden style={{ animationDelay: `${delay}s` }} className={`enter absolute z-10 rounded-3xl bg-ink p-4 text-left text-white shadow-[0_24px_40px_-20px_rgba(0,0,0,0.28)] ${className}`}>{children}</div>
 );
 
 // The hero's moving meadow. The clip runs forward then back, so it loops without a jump. It pauses when scrolled away,
@@ -217,7 +217,7 @@ export function App() {
           <div className="mx-auto w-full max-w-6xl lg:grid lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-6">
             <div className="enter text-center lg:text-left">
               <p className="mb-5 hidden sm:block"><Tag>The group trip planner and expense splitter</Tag></p>
-              <h1 className="text-[clamp(2.5rem,7vw,4.2rem)] leading-[1.05] tracking-[-0.045em] lg:text-[clamp(3.2rem,min(5.6vw,10svh),5.2rem)]">
+              <h1 className="text-[clamp(2.5rem,7vw,4.2rem)] leading-[1.05] tracking-[-0.025em] lg:text-[clamp(3.2rem,min(5.6vw,10svh),5.2rem)]">
                 <Bold>Plan the trip.</Bold><br /><Thin>Split the costs</Thin><br /><Bold>together.</Bold>
               </h1>
               <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed sm:mt-6 sm:text-lg lg:mx-0">One free app for your group’s plans, costs and memories.</p>
@@ -231,7 +231,7 @@ export function App() {
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full w-3/5 rounded-full bg-card-0" /></div>
                 <span className="mt-2 block text-xs text-white/60">One payment and you’re even</span>
               </Floating>
-              <Floating delay={0.5} className="right-0 top-[82%] w-60 space-y-3 lg:-right-16 lg:top-[76%] lg:w-64">
+              <Floating delay={0.5} className="right-0 top-[85%] w-60 space-y-3 lg:-right-16 lg:top-[76%] lg:w-64">
                 <Person initial="A" name="Asha" line="Added Sunset at Baga Beach" />
                 <Person initial="M" name="Meera" line="Shared a photo" />
               </Floating>
@@ -245,14 +245,14 @@ export function App() {
               <Reveal key={i} delay={i * 0.05} className={`${c.offset} ${i % 2 ? "mt-8" : ""}`}>
                 <div className="mb-2 h-10 rounded-t-2xl bg-gradient-to-b from-transparent to-[#e9e9e9]" aria-hidden />
                 <div className="flex flex-col gap-3">
-                  {c.tiles.map(([f, crop], j) => <img key={f + crop} src={`/footer/${f}.jpg`} alt="" loading="lazy" style={{ objectPosition: crop }} className={`aspect-[4/5] w-full rounded-2xl object-cover ${j ? "hidden md:block" : ""}`} />)}
+                  {c.tiles.map(([f, crop], j) => <img key={f + crop} src={`/footer/${f}.jpg`} alt="" loading="lazy" style={{ objectPosition: crop }} className={`aspect-[4/5] w-full rounded-2xl object-cover shadow-soft ${j ? "hidden md:block" : ""}`} />)}
                 </div>
               </Reveal>
             ))}
           </div>
           {/* from tablet up the headline rises into the gap under the two middle columns */}
-          <Reveal className="relative mt-14 px-5 md:-mt-[10vw] md:mx-auto md:max-w-[34vw] md:px-0">
-            <h2 className="text-[clamp(2rem,3.2vw,3rem)] font-medium leading-[1.1] tracking-[-0.04em]">A group of friends. <span className="text-body">One plan,</span> everyone even.</h2>
+          <Reveal className="relative mt-14 px-5 md:-mt-[10vw] md:mx-auto md:max-w-[31vw] md:px-0">
+            <h2 className="text-balance text-[clamp(1.75rem,2.9vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.02em]">A group of friends. <span className="text-body">One plan,</span> everyone even.</h2>
             <a href="#get" className="mt-6 btn-ink inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-medium transition duration-150 ease-out active:scale-[0.97]">Get the app <Arrow /></a>
           </Reveal>
         </section>
@@ -265,8 +265,8 @@ export function App() {
           <div className="mx-auto mt-20 grid max-w-6xl gap-x-4 gap-y-14 md:grid-cols-3">
             {steps.map((s, i) => (
               <Reveal key={s.n} delay={i * 0.08}>
-                <div className="relative h-full rounded-3xl bg-white px-6 pb-8 pt-14 ring-1 ring-black/5">
-                  <span className="absolute left-1/2 top-0 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-xl font-medium shadow-[0_4px_16px_rgba(0,0,0,0.07)] ring-8 ring-page">{s.n}</span>
+                <div className="relative h-full rounded-3xl bg-white px-6 pb-8 pt-14 shadow-soft">
+                  <span className="absolute left-1/2 top-0 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-xl font-medium shadow-[0_4px_16px_rgba(0,0,0,0.07)]">{s.n}</span>
                   <div className="mx-auto flex size-72 justify-center overflow-hidden rounded-full bg-soft pt-6"><ShotPhone src={s.shot} alt={s.alt} size="w-52" /></div>
                   <h3 className="mt-7 text-xl font-medium tracking-tight">{s.title}</h3>
                   <p className="mx-auto mt-2 max-w-xs leading-relaxed text-body">{s.text}</p>
@@ -294,7 +294,7 @@ export function App() {
         <section aria-label="Good things" className="bg-page px-5 pb-[8vh]">
           <ul className="mx-auto grid max-w-6xl gap-4 md:grid-cols-3">
             {notes.map((n) => (
-              <li key={n.t} className="flex items-center gap-4 rounded-3xl bg-white p-6 ring-1 ring-black/5">
+              <li key={n.t} className="flex items-center gap-4 rounded-3xl bg-white p-6 shadow-soft">
                 <span aria-hidden className="size-10 shrink-0 rounded-full" style={{ background: n.bg }} />
                 <span><span className="block font-medium">{n.t}</span><span className="block text-sm text-body">{n.d}</span></span>
               </li>
@@ -311,7 +311,7 @@ export function App() {
           <div className="mt-8 text-center"><a href="mailto:alongtravel.app@gmail.com" className="btn-ink inline-flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-medium transition duration-150 ease-out active:scale-[0.97]">Ask us anything <Arrow /></a></div>
         </section>
 
-        <section id="get" className="scroll-mt-24 overflow-hidden bg-[#cf3f5a] px-5 pt-[11vh] text-center text-white">
+        <section id="get" className="scroll-mt-24 overflow-hidden bg-card-0 px-5 pt-[11vh] text-center text-brand">
           <Reveal>
             <h2 className={`mx-auto max-w-3xl ${H2}`}><Thin>Your people.</Thin> <Thin>Your places.</Thin><br /><Bold>along.</Bold></h2>
             <p className="mx-auto mt-5 max-w-md">Free on iPhone and Android.</p>
@@ -328,7 +328,7 @@ export function App() {
       <footer className="bg-page text-sm text-body">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-5 pt-16 md:grid-cols-[1.3fr_0.8fr_1fr_0.9fr_auto]">
           <div className="col-span-2 md:col-span-1">
-            <Logo className="h-8 w-auto text-ink" />
+            <Logo className="h-12 w-auto text-brand" />
             <p className="mt-4 max-w-xs">Plan the days, split the costs, keep the memories.</p>
           </div>
           {[
