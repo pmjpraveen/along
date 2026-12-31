@@ -184,7 +184,7 @@ const s = StyleSheet.create({
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
-  section: { ...type.fieldMessage, color: color.charcoal },
+  section: { ...type.fieldMessage, fontSize: 12, lineHeight: 18, fontFamily: font.bold, textTransform: "uppercase", letterSpacing: 1.5, color: color.charcoal },
   hero: { borderRadius: radius.xLarge, borderCurve: "continuous", overflow: "hidden" },
   heroShade: { position: "absolute", left: 0, right: 0, bottom: 0 },
   heroText: { position: "absolute", left: space.s24, right: space.s24, bottom: space.s24, gap: space.s4 },
