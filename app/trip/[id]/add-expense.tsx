@@ -246,7 +246,7 @@ export default function AddExpense() {
                 maxFontSizeMultiplier={1.3} style={s.heroTitle} />
               {errors.title && <FieldMessage status="error">{errors.title}</FieldMessage>}
             </View>
-            {items.length > 0 && <BillItems items={items} exponent={form.currency.exponent} code={form.currency.code} onClear={() => setItems([])} />}
+            {items.length > 0 && <BillItems collapsible items={items} exponent={form.currency.exponent} code={form.currency.code} onClear={() => setItems([])} />}
             <View style={s.rows}>
               <Row label="Paid by" value={payerName} accessibilityLabel={`${payerName} paid. Change who paid`} onPress={() => setPickingPayer(true)} />
               <View style={s.hair} />

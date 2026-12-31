@@ -1,5 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
-import { BillGuess, parseBill } from "./domain/receipt";
+import reader from "../modules/bill-text";
+import { BillGuess, billRows, parseBill } from "./domain/receipt";
 
 // Take a photo of a bill or pick an image of one and read it on the phone (Apple Vision / Google ML Kit, no network). The native module is loaded lazily, so a build
 // from before it was added keeps working and just says so. Returns null when the person cancels.
@@ -16,7 +17,9 @@ export async function scanBill(exponent: number, source: "camera" | "library" = 
   catch { return { ok: false, message: source === "camera" ? "Couldn't open the camera. Choose an image instead." : "Couldn't open your photos. Try again." }; }
   if (res.canceled || !res.assets[0]) return null;
   try {
-    const lines = await ocr.extractTextFromImage(res.assets[0].uri);
+    // With positions the printed rows can be rebuilt. Older builds only get the text, which on Android comes in blocks of several lines.
+    const uri = res.assets[0].uri;
+    const lines = reader ? billRows(await reader.read(uri)) : (await ocr.extractTextFromImage(uri)).flatMap((block) => block.split("\n"));
     const guess = parseBill(lines, exponent);
     return guess.amountMinor || guess.title || guess.date ? { ok: true, guess } : { ok: false, message: "Couldn't read this bill. Enter it by hand." };
   } catch {

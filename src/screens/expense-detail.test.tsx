@@ -54,5 +54,5 @@ test("6.1 an expense scanned from a bill lists its items with their prices, and 
   mockLoad.mockResolvedValue(expense({ items: [] }));
   await render(<ExpenseDetail />);
   expect(await screen.findByText("Dinner")).toBeTruthy();
-  expect(screen.queryByText(/Items on the bill/)).toBeNull();
+  expect(screen.queryByText(/on the bill/)).toBeNull();
 });

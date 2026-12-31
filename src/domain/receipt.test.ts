@@ -1,4 +1,5 @@
-import { parseBill } from "./receipt";
+import { PHOTO_BILL } from "./billFixture";
+import { billRows, parseBill } from "./receipt";
 
 const bill = (lines: string[], exp = 2) => parseBill(lines, exp);
 
@@ -48,6 +49,23 @@ describe("US-OCR reading a bill", () => {
   it("US-OCR pairs each name with its own price when text recognition reads the two columns one after the other", () => {
     const lines = ["Blue Lagoon Beach Shack", "Gokarna, Karnataka", "Date: 24/12/2026", "Fish thali", "Prawn fry", "620.00", "480.00", "Sub Total", "GST 5%", "1,100.00", "55.00", "Grand Total Rs 1,155.00", "Thank you"];
     expect(parseBill(lines, 2).items).toEqual([{ name: "Fish thali", amountMinor: 62000 }, { name: "Prawn fry", amountMinor: 48000 }]);
+  });
+  const photo = PHOTO_BILL.map(([text, x, y, h]) => ({ text, x, y, h, slope: 0 }));
+
+  it("US-OCR from text alone, gets the total, name and date of a photographed bill and lists no made-up items", () => {
+    expect(parseBill(PHOTO_BILL.map((p) => p[0]), 2)).toEqual({ amountMinor: 278800, title: "Ranjitha Palace", date: "2026-12-27" });
+  });
+  it("US-OCR with positions, reads every item of a photographed bill, wrapped names included", () => {
+    const r = parseBill(billRows(photo), 2);
+    expect(r).toMatchObject({ amountMinor: 278800, title: "Ranjitha Palace", date: "2026-12-27" });
+    expect(r.items?.map((i) => [i.name, i.amountMinor / 100])).toEqual([
+      ["BANGUDE MASALA FRY", 300], ["BANGUDE TAWA FRY", 300], ["GASSI CHICKEN", 330], ["KANE", 350], ["MINERAL WATER WATER", 60],
+      ["NEER DOSA", 320], ["NONVEG GHEE ROAST CHICKEN", 340], ["RICE BOILD RICE", 210], ["RICE WHITE RICe", 105], ["TOM YUM KAI", 340],
+    ]);
+  });
+  it("US-OCR keeps rows apart on a tilted photo", () => {
+    const tilted = photo.map((p) => ({ ...p, y: p.y + 0.06 * p.x, slope: 0.06 }));
+    expect(billRows(tilted)).toEqual(billRows(photo));
   });
   it("US-OCR never lists totals, tax or the date as items", () => {
     const names = (bill(["Shop", "Date 24/12/2026", "Chips 40.00", "Total 40.00"]).items ?? []).map((i) => i.name);
