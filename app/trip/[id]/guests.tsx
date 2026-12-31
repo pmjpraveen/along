@@ -20,7 +20,7 @@ import { ListItem } from "../../../src/components/ListItem";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { Pressable } from "../../../src/components/Pressable";
 import { guestInviteMessage } from "../../../src/domain/guestInvite";
-import { toast } from "../../../src/stores/toast";
+import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // Everyone on the trip in two lists, switched with a segmented control: Joined (has an account, including a guest who claimed their spot) and Yet to join (guests added by name).
@@ -70,8 +70,8 @@ export default function Guests() {
     setBusyId(g.id);
     const [link, trip] = await Promise.all([createInviteLink(id, g.id), loadTripSettings(id)]);
     setBusyId(null);
-    if (!link.ok) return toast(link.message);
-    if (!trip.ok) return toast(trip.message);
+    if (!link.ok) return toastError(link.message);
+    if (!trip.ok) return toastError(trip.message);
     const { name, start, end } = trip.settings;
     await Share.share({ message: guestInviteMessage({ guest: g.display_name, trip: name, start, end, guests: guests.length, token: link.token }) });
   };

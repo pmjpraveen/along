@@ -18,7 +18,7 @@ import { Kind, Nearby } from "../../../src/domain/nearbyPlaces";
 import { short } from "../../../src/domain/trip";
 import { haptic } from "../../../src/haptics";
 import { Check, Compass, Plus, Utensils, X } from "../../../src/icons";
-import { toast } from "../../../src/stores/toast";
+import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // Places to visit and places to eat for the trip's destination, from its Wikivoyage travel guide. "+" asks which day and puts the place on it (with its map position); tapping a row shows the whole description.
@@ -66,10 +66,11 @@ export default function Places() {
     setAdding(p.id);
     const r = await createItem({ tripId: id, title: p.title, type: "place", day, startTime: null, participantIds: [], location: { text: p.title, url: null, place: p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng, name: p.title } : null }, description: p.summary });
     setAdding(null);
-    if (!r.ok) return toast(r.message);
+    if (!r.ok) return toastError(r.message);
     haptic.success();
     setAdded((a) => new Map(a).set(p.id, { item: r.id, day }));
-    toast(`Added to ${short(day)}`);
+    const item = r.id;
+    toast(`${p.title} was added to ${short(day)}.`, item ? { label: "Undo", onPress: () => void undo(p, item) } : undefined);
   };
 
   const undo = async (p: Nearby, item: string) => {
@@ -77,7 +78,7 @@ export default function Places() {
     setAdding(p.id);
     const r = await deleteItem(item);
     setAdding(null);
-    if (!r.ok) return toast(r.message);
+    if (!r.ok) return toastError(r.message);
     setAdded((a) => { const next = new Map(a); next.delete(p.id); return next; });
     toast("Removed from the plan");
   };

@@ -7,7 +7,7 @@ import { listMembers } from "../api/members";
 import { deleteTrip, loadTripSettings } from "../api/trips";
 import { tripShareMessage } from "../domain/guestInvite";
 import { haptic } from "../haptics";
-import { toast } from "../stores/toast";
+import { toast, toastError } from "../stores/toast";
 import { color, radius } from "../theme/tokens";
 import { BottomSheet, SheetRows } from "./BottomSheet";
 import { Dialog } from "./Dialog";
@@ -36,8 +36,8 @@ export function TripMenu({ tripId, isOwner, visible, onClose }: { tripId: string
   };
   const share = async () => {
     const [link, trip, people] = await Promise.all([createInviteLink(tripId), loadTripSettings(tripId), listMembers(tripId)]);
-    if (!link.ok) return toast(link.message);
-    if (!trip.ok) return toast(trip.message);
+    if (!link.ok) return toastError(link.message);
+    if (!trip.ok) return toastError(trip.message);
     const { name, destination, start, end } = trip.settings;
     await Share.share({ message: tripShareMessage({ trip: name, destination, start, end, people: people.ok ? people.members.length : 1, token: link.token }) });
   };

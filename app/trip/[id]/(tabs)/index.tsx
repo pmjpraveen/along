@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cascadeDayTimes, deleteItem, ItineraryResult, loadItinerary, moveItem, reorderDay, restoreItem } from "../../../../src/api/itinerary";
 import { listMembers, Member } from "../../../../src/api/members";
 import { loadTripStatus } from "../../../../src/api/trips";
-import { toast } from "../../../../src/stores/toast";
+import { toast, toastError } from "../../../../src/stores/toast";
 import { haptic } from "../../../../src/haptics";
 import { scheduleOnRN } from "react-native-worklets";
 import { Alert } from "../../../../src/components/Alert";
@@ -245,7 +245,7 @@ export default function Trip() {
                           <Pressable accessibilityRole="button" accessibilityLabel={i.title} accessibilityHint={[mapsTarget(i) ? "Opens in Maps." : "", canManage(i) ? "Press and hold, then drag to rearrange the day." : ""].join(" ").trim() || undefined}
                             accessibilityActions={canManage(i) ? [{ name: "move", label: `Move ${i.title} to another day` }, { name: "edit", label: `Edit ${i.title}` }] : undefined}
                             onAccessibilityAction={(e) => (e.nativeEvent.actionName === "edit" ? edit(i) : setMoving(i.id))}
-                            onPress={() => { const u = mapsTarget(i); if (u) Linking.openURL(u).catch(() => toast("Couldn't open Maps")); }}
+                            onPress={() => { const u = mapsTarget(i); if (u) Linking.openURL(u).catch(() => toastError("Couldn't open Maps")); }}
                             style={s.card}>
                             <View style={[s.head4, moving === i.id && !placeOf(i) && s.head4Open]}>
                               <PlanThumb place={thumbPlace(i)} />

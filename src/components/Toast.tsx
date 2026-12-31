@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Platform, StyleSheet, Text } from "react-native";
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from "react-native";
 import { FullWindowOverlay } from "react-native-screens";
 import { Pressable } from "./Pressable";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Check, X } from "../icons";
 import { useToast } from "../stores/toast";
 import { EASE_IN_OUT, EASE_OUT, motion } from "../theme/motion";
 import { color, radius, space, type } from "../theme/tokens";
 
-// Confirms a save quietly: a pill that fades in above the tab bar, holds, and fades out. Opacity only, announced to screen readers,
+// Confirms a save quietly: a dark bar with a check that fades in at the top of the screen, holds, and fades out. Opacity only, announced to screen readers,
 // never blocks touches. Mounted once at the root so it survives the form closing.
 export function Toast() {
-  const { message, n, action } = useToast();
+  const { message, n, action, failed } = useToast();
   const [live, setLive] = useState(false);   // the Undo can be tapped only while the toast is up
-  const { bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
+  const Icon = failed ? X : Check;
   const o = useSharedValue(0);
   useEffect(() => {
     if (!n) return;
@@ -28,7 +30,10 @@ export function Toast() {
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
   if (!n) return null;
   const pill = (
-    <Animated.View pointerEvents={action && live ? "box-none" : "none"} style={[s.wrap, { bottom: bottom + 96 }, style]}>
+    <Animated.View pointerEvents={action && live ? "box-none" : "none"} style={[s.wrap, { top: top + space.s8 }, style]}>
+      <View style={s.disc} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Icon size={16} color={color.brandBlack} strokeWidth={3} />
+      </View>
       <Text maxFontSizeMultiplier={1.3} style={s.text}>{message}</Text>
       {action && live && (
         <Pressable accessibilityRole="button" accessibilityLabel={action.label} hitSlop={space.s12} onPress={() => { setLive(false); useToast.setState({ action: undefined }); action.onPress(); }}>
@@ -43,7 +48,8 @@ export function Toast() {
 }
 
 const s = StyleSheet.create({
-  wrap: { position: "absolute", alignSelf: "center", flexDirection: "row", alignItems: "center", gap: space.s16, paddingHorizontal: space.s20, paddingVertical: space.s12, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.toast },
-  text: { ...type.label, color: color.paper },
-  action: { ...type.label, color: color.paper, textDecorationLine: "underline" },
+  wrap: { position: "absolute", left: space.s12, right: space.s12, flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 64, paddingHorizontal: space.s20, paddingVertical: space.s16, borderRadius: radius.card, borderCurve: "continuous", backgroundColor: color.brandBlack },
+  disc: { width: 24, height: 24, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: color.paper },
+  text: { ...type.label, flex: 1, color: color.paper },
+  action: { ...type.label, color: color.paper },
 });

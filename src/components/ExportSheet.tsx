@@ -3,7 +3,7 @@ import { StyleSheet, View } from "react-native";
 import { exportExpenses } from "../exportExpenses";
 import { FileText, Receipt } from "../icons";
 import { haptic } from "../haptics";
-import { toast } from "../stores/toast";
+import { toastError } from "../stores/toast";
 import { color, radius, space } from "../theme/tokens";
 import { BottomSheet, SheetRows } from "./BottomSheet";
 import { ListItem } from "./ListItem";
@@ -19,7 +19,7 @@ export function ExportSheet({ visible, onClose, tripId }: { visible: boolean; on
     setBusy(true);
     const r = await exportExpenses(tripId, kind, withPayments, new Date());
     setBusy(false);
-    if (r.ok) { haptic.success(); onClose(); } else toast(r.message);
+    if (r.ok) { haptic.success(); onClose(); } else toastError(r.message);
   };
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Export expenses" body={busy ? "Preparing the file…" : "Every expense, with who paid and who owes what."}>

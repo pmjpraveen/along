@@ -1,11 +1,11 @@
 import { Alert } from "../../../src/components/Alert";
 import { Skeleton } from "../../../src/components/Skeleton";
-import { toast } from "../../../src/stores/toast";
+import { toast, toastError } from "../../../src/stores/toast";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { Chip } from "../../../src/components/Chip";
 import { haptic } from "../../../src/haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronRight, X } from "../../../src/icons";
+import { Camera, ChevronRight, X } from "../../../src/icons";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -113,6 +113,15 @@ export default function AddExpense() {
   useEffect(() => { load(); }, [id]);
 
   // Fills amount, title and date from a picture of the bill; the person checks them and saves as usual. Nothing is saved here.
+  // Scan bill floats over the form, so it steps aside while the keyboard is up and would push it onto the rows.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    const shown = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", () => setTyping(true));
+    const hidden = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", () => setTyping(false));
+    return () => { shown.remove(); hidden.remove(); };
+  }, []);
+  const canScan = !!form && !expenseId && !typing;
   const [scanning, setScanning] = useState(false);
   const [pickingBill, setPickingBill] = useState(false);
   const scan = async (source: "camera" | "library") => {
@@ -121,7 +130,7 @@ export default function AddExpense() {
     const r = await scanBill(form.currency.exponent, source);
     setScanning(false);
     if (!r) return;
-    if (!r.ok) return toast(r.message);
+    if (!r.ok) return toastError(r.message);
     const { amountMinor, title: t, date: d, items: found } = r.guess;
     if (found?.length) setItems(found);
     if (amountMinor) { setAmount(formatMinor(amountMinor, form.currency.exponent, form.currency.code).replace(/[^\d.]/g, "")); setErrors((e) => ({ ...e, amount: undefined })); }
@@ -208,13 +217,13 @@ export default function AddExpense() {
   return (
     // The offset is how far down the sheet starts, which the keyboard maths cannot see.
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+      <View style={s.body}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
         <View style={s.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
             <X size={22} color={color.iconInk} strokeWidth={2} />
           </Pressable>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
-          {form && !expenseId && <TextButton label={scanning ? "Reading…" : "Scan bill"} onPress={() => setPickingBill(true)} disabled={scanning} />}
         </View>
         {loadError ? (
           <View style={s.field}>
@@ -272,6 +281,12 @@ export default function AddExpense() {
           </>
         )}
       </ScrollView>
+      {canScan && (
+        <View style={s.scan} pointerEvents="box-none">
+          <Button label="Scan bill" align="center" size="medium" busy={scanning} onPress={() => setPickingBill(true)} icon={<Camera size={20} color={color.paper} />} />
+        </View>
+      )}
+      </View>
       {/* Just above the button's divider, so it is seen with the keyboard up. */}
       {form && checkError && (
         <View style={s.checkError}><Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert></View>
@@ -310,6 +325,9 @@ export default function AddExpense() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
+  body: { flex: 1 },
+  scan: { position: "absolute", left: 0, right: 0, bottom: space.s12, alignItems: "center" },
+  underScan: { paddingBottom: 88 },   // the last row can scroll clear of the floating button
   header: { flexDirection: "row", alignItems: "center", gap: space.s12 },
   close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.label, fontSize: 18, flex: 1, color: color.obsidian },

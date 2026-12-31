@@ -21,7 +21,7 @@ import { haptic } from "../../../src/haptics";
 import { useReducedMotion } from "../../../src/hooks/useReducedMotion";
 import { usePullToRefresh } from "../../../src/hooks/usePullToRefresh";
 import { shareRecapImage } from "../../../src/shareRecap";
-import { toast } from "../../../src/stores/toast";
+import { toastError } from "../../../src/stores/toast";
 import { color, space, type } from "../../../src/theme/tokens";
 
 // The trip as a postcard to post: highlights and a postage stamp on the front, the total spent and each person's share on the back. Tilting the phone tilts the card; the picture that gets
@@ -74,9 +74,9 @@ export default function Recap() {
     await new Promise((r) => setTimeout(r, 400));
     const image = flat.current ? await makeImageFromView(flat).catch(() => null) : null;
     setCapturing(false);
-    if (!image) { haptic.warn(); return toast("Couldn't make the picture. Try again."); }
+    if (!image) { haptic.warn(); return toastError("Couldn't make the picture. Try again."); }
     const r = await shareRecapImage(image, sm.name, side);
-    if (!r.ok) toast(r.message);
+    if (!r.ok) toastError(r.message);
   };
 
   const failed = data && !sm ? (data.summary.ok ? "" : data.summary.message) : null;

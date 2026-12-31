@@ -323,7 +323,7 @@ Centered `amount-xl` numerals in Forest Ink, currency symbol beside it in Slate 
 ### Add Expense Form
 **Role:** Log an expense in as few steps as possible (`app/trip/[id]/add-expense.tsx`).
 
-Close, title and "Scan bill" on one row. Then the amount (focused on open) and "What was it for?". Then one bordered card of three rows, each showing its default: Paid by (You), Date (today or the trip day) and Split (Everyone, with the amount each). Paid by and Date open a sheet; Split opens in place with the four methods. One "Add expense" button at the bottom.
+Close and title on one row; on a new expense "Scan bill" floats bottom centre above the footer, a black pill with a camera icon, hidden while the keyboard is open. Then the amount (focused on open) and "What was it for?". Then one bordered card of three rows, each showing its default: Paid by (You), Date (today or the trip day) and Split (Everyone, with the amount each). Paid by and Date open a sheet; Split opens in place with the four methods. One "Add expense" button at the bottom.
 
 ### Input Field
 **Role:** Text fields for titles, notes, and search.
@@ -360,7 +360,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 
 **Haptics** tick once under the finger for a different chip, a radio, a checkbox or a switch; success and warning tick on save, delete and failure. Never on scroll, never the only feedback.
 
-**Motion**: all durations, springs and easings live in `src/theme/motion.ts`. A sheet opens and closes with a settle (no bounce); only a flick earns the bouncier spring. Toasts fade in 150 ms, hold 2.2 s and fade out. The glint on the Start new trip button plays twice, the passport cover's three times, and only while the screen is in front. Animate only transform and opacity, never tween money, and honour Reduce Motion everywhere (crossfade or instant change instead of movement). The rest follows the animation rules in CLAUDE.md.
+**Motion**: all durations, springs and easings live in `src/theme/motion.ts`. A sheet opens and closes with a settle (no bounce); only a flick earns the bouncier spring. Toasts sit at the top, full width less 12pt, on solid `color.brandBlack`: a white disc with a check (a cross when something failed), the message, and Undo on the right when there is one. They fade in 150 ms, hold 2.2 s (5 s with Undo) and fade out. The glint on the Start new trip button plays twice, the passport cover's three times, and only while the screen is in front. Animate only transform and opacity, never tween money, and honour Reduce Motion everywhere (crossfade or instant change instead of movement). The rest follows the animation rules in CLAUDE.md.
 
 ## Do's and Don'ts
 
