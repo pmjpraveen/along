@@ -16,7 +16,6 @@ import { DateRangeField } from "../src/components/DateRangeField";
 import { toIso, TripDraft, TripErrors, validateTrip } from "../src/domain/trip";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 import { color, radius, space, type } from "../src/theme/tokens";
-import { HeaderButton } from "../src/components/PinnedBack";
 import { Grabber } from "../src/components/Grabber";
 
 // New trips start in my preferred currency (Profile > Settings), or INR when none is set; it can be changed in Trip settings until money is added.
@@ -68,9 +67,8 @@ export default function CreateTrip() {
 
   return (
     <View style={s.screen}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
-        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>
 
         {cover ? (
@@ -114,7 +112,7 @@ export default function CreateTrip() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  heading: { ...type.pageTitle, color: color.brandBlack, marginBottom: space.s4 },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.brandBlack, marginBottom: space.s4 },
   cover: { minHeight: 154, borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.cream, alignItems: "center", justifyContent: "center", gap: space.s12, overflow: "hidden" },
   thumb: { width: 104, height: 104, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.neutralWash },
   thumbImage: { width: "100%", height: "100%" },

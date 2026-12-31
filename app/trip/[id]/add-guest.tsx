@@ -10,7 +10,6 @@ import { PrimaryButton } from "../../../src/components/Buttons";
 import { TextField } from "../../../src/components/TextField";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 import { color, space, type } from "../../../src/theme/tokens";
-import { HeaderButton } from "../../../src/components/PinnedBack";
 import { Grabber } from "../../../src/components/Grabber";
 
 // For friends without the app: the owner adds them by name so they can be included in the plan and expenses, and they can claim
@@ -41,9 +40,8 @@ export default function AddGuest() {
 
   return (
     <View style={s.screen}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <View style={s.content}>
-        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Add a guest</Text>
         <View style={s.chips}>
           <Chip role="radio" label="New guest" selected={mode === "guest"} onPress={() => { setMode("guest"); setError(null); }} />
@@ -68,6 +66,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { flex: 1, paddingHorizontal: space.s20, paddingTop: space.s20, gap: space.s20 },
   chips: { flexDirection: "row", gap: space.s8 },
-  heading: { ...type.pageTitle, color: color.obsidian },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
 });

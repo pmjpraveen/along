@@ -20,7 +20,6 @@ import { haptic } from "../../../src/haptics";
 import { Check, Compass, Plus, Utensils } from "../../../src/icons";
 import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
-import { HeaderButton } from "../../../src/components/PinnedBack";
 import { Grabber } from "../../../src/components/Grabber";
 
 // Places to visit and places to eat for the trip's destination, from its Wikivoyage travel guide. "+" asks which day and puts the place on it (with its map position); tapping a row shows the whole description.
@@ -89,10 +88,9 @@ export default function Places() {
 
   return (
     <View style={s.screen}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <ScrollView contentContainerStyle={s.content}>
         <View style={s.header}>
-          <HeaderButton kind="close" onPress={() => router.back()} />
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Places</Text>
         </View>
 
@@ -145,7 +143,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s32, gap: space.s12 },
   header: { gap: space.s8 },
-  heading: { ...type.pageTitle, color: color.obsidian },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
   help: { ...type.body, color: color.charcoal },
   bleed: { flexGrow: 0, marginHorizontal: -space.s20 },
   chips: { gap: space.s8, paddingHorizontal: space.s20 },

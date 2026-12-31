@@ -580,9 +580,9 @@ Wordmark, a drifting strip of tilted photo cards (about 23.5% of screen height, 
 
 `PinnedBack`: a plain back arrow (no circle) and at most one action on the right, then the page title large and bold (`type.pageTitle`) in the content. On scroll the row turns white and a small title fades in at the centre.
 
-Every page uses it except Home and the trip page with the map. Slide-up screens start with a bare cross (`HeaderButton kind="close"`) over the same large title.
+Every page uses it except Home and the trip page with the map. Slide-up screens and sheets have no cross: the large title sits under the `Grabber`.
 
-Every sheet and slide-up screen has a `Grabber` at its top edge: 48 by 5, `color.softGreyDeep`, 8 from the top.
+Every sheet and slide-up screen has a `Grabber` at its top edge: 48 by 5, `color.softGreyDeep`, 8 from the top. It is the close button (label "Close", 96 by 44 touch area).
 
 ## Empty states
 

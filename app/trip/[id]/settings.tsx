@@ -203,7 +203,7 @@ export default function TripSettings() {
             )}
 
 
-            <BottomSheet visible={datesOpen} onClose={() => setDatesOpen(false)} title="Modify dates" actionLabel="Confirm" actionType="secondaryNeutral" actionDisabled={!range.end} onAction={dates}>
+            <BottomSheet visible={datesOpen} onClose={() => setDatesOpen(false)} title="Modify dates" actionLabel="Confirm" actionDisabled={!range.end} onAction={dates}>
               <RangeCalendar value={range} onChange={setRange} min={x && x.start >= today ? today : undefined} today={today} />
             </BottomSheet>
             <BottomSheet visible={picker} onClose={() => setPicker(false)} title="Currency" tall header={<SearchField placeholder="Search currencies" value={query} onChangeText={setQuery} />} body="Amounts aren't converted, so choose this before adding any expenses.">

@@ -20,7 +20,6 @@ import { TimeField } from "../../../src/components/TimeField";
 import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
 import { color, font, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
-import { HeaderButton } from "../../../src/components/PinnedBack";
 import { Grabber } from "../../../src/components/Grabber";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
@@ -108,9 +107,8 @@ export default function AddItem() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
         {missing && <Alert variant="negative" persist>This plan is no longer there. It may have been deleted.</Alert>}
 
@@ -154,7 +152,7 @@ export default function AddItem() {
       </ScrollView>
       <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
         {/* Neutral until there is a name, then the one green action; pressing it early still explains what is missing. */}
-        <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type={title.trim() && !missing ? "primary" : "secondaryNeutral"} size="large" />
+        <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type="primary" size="large" />
       </View>
     </KeyboardAvoidingView>
   );
@@ -163,7 +161,7 @@ export default function AddItem() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  heading: { ...type.pageTitle, color: color.obsidian },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.s8 },
   field: { gap: space.s8 },

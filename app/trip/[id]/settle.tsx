@@ -19,7 +19,6 @@ import { AmountInput } from "../../../src/components/AmountInput";
 import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { formatMinor, parseMinor } from "../../../src/domain/money";
 import { color, radius, space, type, track } from "../../../src/theme/tokens";
-import { HeaderButton } from "../../../src/components/PinnedBack";
 import { Grabber } from "../../../src/components/Grabber";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
@@ -72,9 +71,8 @@ export default function Settle() {
   const symbol = bal?.ok ? formatMinor(0, bal.currency.exponent, bal.currency.code).replace(/[\d.,]/g, "") : "";
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Record a payment</Text>
         {!bal ? (
           <Skeleton label="Loading" variant="settle" />
@@ -120,7 +118,7 @@ export default function Settle() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  heading: { ...type.pageTitle, color: color.obsidian },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
   hero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },
   pair: { flexDirection: "row", alignItems: "center", gap: space.s16 },

@@ -23,7 +23,7 @@ export function DateRangeField({ label, start, end, onChange, invalid, today = t
         <Text maxFontSizeMultiplier={1.4} style={[s.text, !has && s.placeholder]}>{has ? formatRange(start, end) : "Select date"}</Text>
         <ChevronRight size={22} color={color.brandBlack} strokeWidth={2} />
       </Pressable>
-      <BottomSheet visible={open} onClose={() => setOpen(false)} title={label} actionLabel="Confirm" actionType="secondaryNeutral" actionDisabled={!draft.end}
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title={label} actionLabel="Confirm" actionDisabled={!draft.end}
         onAction={() => { onChange(draft); setOpen(false); }}>
         <RangeCalendar value={draft} onChange={setDraft} min={today} today={today} />
       </BottomSheet>

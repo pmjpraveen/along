@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { ArrowLeft, X } from "../icons";
+import { ArrowLeft } from "../icons";
 import { StyleSheet, View } from "react-native";
 import Animated, { Extrapolation, interpolate, SharedValue, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,12 +19,11 @@ export function useScrollY() {
 // The padding a page's content needs at the top so it starts just below the pinned button.
 export const useContentTop = () => useSafeAreaInsets().top + space.s16 + PINNED_BACK_H + space.s16;
 
-// The bare arrow (or cross, on a slide-up screen) every page header starts with.
-export function HeaderButton({ kind = "back", onPress }: { kind?: "back" | "close"; onPress: () => void }) {
-  const Icon = kind === "back" ? ArrowLeft : X;
+// The bare arrow every page header starts with.
+export function HeaderButton({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={kind === "back" ? "Back" : "Close"} onPress={onPress} hitSlop={space.s4} style={s.back}>
-      <Icon size={24} color={color.brandBlack} strokeWidth={2.25} />
+    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onPress} hitSlop={space.s4} style={s.back}>
+      <ArrowLeft size={24} color={color.brandBlack} strokeWidth={2.25} />
     </Pressable>
   );
 }

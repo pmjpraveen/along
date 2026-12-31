@@ -32,7 +32,6 @@ import { BottomSheet, SheetRows } from "../../../src/components/BottomSheet";
 import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
 import { color, radius, space, splitColors, type , shadow } from "../../../src/theme/tokens";
-import { HeaderButton } from "../../../src/components/PinnedBack";
 import { Grabber } from "../../../src/components/Grabber";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
@@ -221,11 +220,10 @@ export default function AddExpense() {
   return (
     // The offset is how far down the sheet starts, which the keyboard maths cannot see.
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
-      <Grabber />
+      <Grabber onClose={() => router.back()} />
       <View style={s.body}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
         <View style={s.header}>
-          <HeaderButton kind="close" onPress={() => router.back()} />
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
         </View>
         {loadError ? (
@@ -337,7 +335,7 @@ const s = StyleSheet.create({
   scanLabel: { ...type.label, color: color.obsidian },
   underScan: { paddingBottom: 88 },   // the last row can scroll clear of the floating button
   header: { gap: space.s8 },
-  heading: { ...type.pageTitle, color: color.obsidian },
+  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
   field: { gap: space.s8 },
   hero: { alignItems: "center", gap: space.s4 },
   heroTitle: { ...type.label, alignSelf: "stretch", minHeight: 48, textAlign: "center", fontSize: 18, color: color.obsidian },
