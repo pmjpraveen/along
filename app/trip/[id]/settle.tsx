@@ -7,25 +7,21 @@ import { motion } from "../../../src/theme/motion";
 import { Confetti } from "../../../src/components/Confetti";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ArrowRight, Info } from "../../../src/icons";
+import { StyleSheet, Text, View } from "react-native";
+import { Info } from "../../../src/icons";
 import { Avatar } from "../../../src/components/Avatar";
 import { Skeleton } from "../../../src/components/Skeleton";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../src/api/balances";
 import { createSettlement } from "../../../src/api/settlements";
 import { AmountInput } from "../../../src/components/AmountInput";
-import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
+import { BottomSheet } from "../../../src/components/BottomSheet";
+import { TextButton } from "../../../src/components/Buttons";
 import { formatMinor, parseMinor } from "../../../src/domain/money";
-import { color, radius, space, type, track } from "../../../src/theme/tokens";
-import { Grabber } from "../../../src/components/Grabber";
-import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
+import { color, radius, space, type } from "../../../src/theme/tokens";
 
 // Confirm who pays whom and how much (pre-filled from the suggested payment), then record it. Records are permanent.
 export default function Settle() {
   const { id, from, to, amount } = useLocalSearchParams<{ id: string; from: string; to: string; amount: string }>();
-  const { bottom } = useSafeAreaInsets();
-  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const router = useRouter();
   const key = useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`).current;
   const [bal, setBal] = useState<BalancesResult | null>(null);
@@ -34,6 +30,7 @@ export default function Settle() {
   const [checkError, setCheckError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
+  const [open, setOpen] = useState(true);
   const reduced = useReducedMotion();
   const leave = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (leave.current) clearTimeout(leave.current); }, []);
@@ -62,19 +59,20 @@ export default function Settle() {
     haptic.success();
     playChime();
     toast("Payment recorded");
-    if (reduced) return router.back();
+    if (reduced) return close();
+    setOpen(false);
     setCelebrate(true);
     leave.current = setTimeout(() => router.back(), motion.confetti.ms);
   };
+  // The screen goes once the sheet has left it.
+  const close = () => { setOpen(false); leave.current = setTimeout(() => router.back(), motion.exitMs * 2); };
 
   const symbol = bal?.ok ? formatMinor(0, bal.currency.exponent, bal.currency.code).replace(/[\d.,]/g, "") : "";
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Grabber onClose={() => router.back()} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Record a payment</Text>
+    <View style={s.screen} pointerEvents="box-none">
+      <BottomSheet visible={open} onClose={close} title="Record a payment" actionLabel={bal?.ok ? (busy ? "Recording…" : "Record payment") : undefined} onAction={save}>
         {!bal ? (
-          <Skeleton label="Loading" variant="settle" />
+          <Skeleton label="Loading" variant="fields" />
         ) : !bal.ok ? (
           <View style={s.gap}>
             <Alert variant="negative" persist>{bal.message}</Alert>
@@ -82,50 +80,48 @@ export default function Settle() {
           </View>
         ) : (
           <>
-            <View accessible style={s.hero}>
-              <View style={s.pair}>
-                <View style={s.ring}><Avatar name={nameOf(from)?.name ?? ""} uri={nameOf(from)?.avatarUrl} guest={nameOf(from)?.guest} size={72} /></View>
-                <ArrowRight size={22} color={color.slate} strokeWidth={2} />
-                <View style={s.ring}><Avatar name={nameOf(to)?.name ?? ""} uri={nameOf(to)?.avatarUrl} guest={nameOf(to)?.guest} size={72} /></View>
-              </View>
-              <Text maxFontSizeMultiplier={1.4} style={s.who}>{label(from)} paid {label(to) === "You" ? "you" : label(to)}</Text>
-            </View>
-            <View style={s.gap}>
-              <Text maxFontSizeMultiplier={1.4} style={s.label}>Amount paid</Text>
-              <AmountInput label="Amount" value={text} onChange={setText} exponent={bal.currency.exponent} symbol={symbol} invalid={!!error} />
+            <View style={s.hero}>
+              <AmountInput hero label="Amount" value={text} onChange={setText} exponent={bal.currency.exponent} symbol={symbol} invalid={!!error} />
+              <Text maxFontSizeMultiplier={1.3} style={s.who}>{label(from)} paid {label(to) === "You" ? "you" : label(to)}</Text>
               <Text maxFontSizeMultiplier={1.4} style={s.hint}>Paid less? Change the amount.</Text>
             </View>
+            <View style={s.rows}>
+              {([["From", from], ["To", to]] as const).map(([side, m], i) => (
+                <View key={side}>
+                  {i > 0 && <View style={s.hair} />}
+                  <View accessible accessibilityLabel={`${side} ${label(m)}`} style={s.row}>
+                    <Text maxFontSizeMultiplier={1.3} style={s.rowLabel}>{side}</Text>
+                    <Text maxFontSizeMultiplier={1.3} style={s.rowValue}>{label(m)}</Text>
+                    <Avatar name={nameOf(m)?.name ?? ""} uri={nameOf(m)?.avatarUrl} guest={nameOf(m)?.guest} size={32} />
+                  </View>
+                </View>
+              ))}
+            </View>
             <View accessible style={s.note}>
-              <Info size={22} color={color.slate} strokeWidth={2} />
+              <Info size={20} color={color.slate} strokeWidth={2} />
               <Text maxFontSizeMultiplier={1.4} style={s.noteText}>This only records a payment that already happened. It can't be changed once saved.</Text>
             </View>
             {checkError && <Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert>}
-            {error && <Alert variant="negative" onClose={() => setError(null)}>{error}</Alert>}
+            {error && <Alert variant="negative" inline onClose={() => setError(null)}>{error}</Alert>}
           </>
         )}
-      </ScrollView>
-      {bal?.ok && (
-        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
-          <PrimaryButton label={busy ? "Recording…" : "Record payment"} onPress={save} />
-        </View>
-      )}
+      </BottomSheet>
       {celebrate && <Confetti />}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.paper },
-  content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  heading: { marginTop: space.s16, ...type.pageTitle, color: color.obsidian },
-  footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
-  hero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },
-  pair: { flexDirection: "row", alignItems: "center", gap: space.s16 },
-  ring: { borderWidth: 3, borderColor: color.paper, borderRadius: radius.pill, borderCurve: "continuous" },
+  screen: { flex: 1 },
   gap: { gap: space.s8 },
-  who: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.brandBlack, textAlign: "center" },
-  label: { ...type.label, color: color.charcoal },
+  hero: { alignItems: "center", gap: space.s4, paddingBottom: space.s8 },
+  who: { ...type.label, fontSize: 18, color: color.obsidian, textAlign: "center" },
   hint: { ...type.fieldMessage, color: color.slate },
-  note: { flexDirection: "row", alignItems: "center", gap: space.s12, paddingVertical: space.s12, paddingHorizontal: space.s16, borderRadius: radius.card, borderCurve: "continuous", backgroundColor: color.softGrey },
-  noteText: { ...type.fieldMessage, flex: 1, color: color.charcoal },
+  rows: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, paddingVertical: space.s8 },
+  rowLabel: { ...type.fieldValue, color: color.charcoal },
+  rowValue: { ...type.label, flex: 1, color: color.obsidian, textAlign: "right" },
+  hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
+  note: { flexDirection: "row", alignItems: "flex-start", gap: space.s8, paddingVertical: space.s8 },
+  noteText: { ...type.fieldMessage, flex: 1, color: color.slate },
 });

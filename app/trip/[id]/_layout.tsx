@@ -17,7 +17,8 @@ export default function TripLayout() {
       <Stack.Screen name="add-item" options={{ presentation: "modal" }} />
       <Stack.Screen name="places" options={{ presentation: "modal" }} />
       <Stack.Screen name="add-expense" options={{ presentation: "modal" }} />
-      <Stack.Screen name="settle" options={{ presentation: "modal" }} />
+      {/* The payment screen is only the app's own bottom sheet, over the page that opened it. */}
+      <Stack.Screen name="settle" options={{ presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } }} />
     </Stack>
   );
 }

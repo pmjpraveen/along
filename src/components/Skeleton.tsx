@@ -15,7 +15,7 @@ export type SkeletonVariant =
   | "tripHeader" | "planRows"                    // the trip page's header (cover, date, name) and its day chips with plans
   | "balances" | "balanceCards" | "expenses" | "expenseDetail" | "summaryBody" | "summaryCards"
   | "dayChips" | "greetingName" | "profileName" | "profileCard"                 // the profile page's name, and its email and member-since card
-  | "fields" | "settle" | "memories" | "cover" | "block";
+  | "fields" | "memories" | "cover" | "block";
 
 const BAND = 140;   // the width of the band of light
 
@@ -97,9 +97,6 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
         return <><Box h={96} r={radius.sheet} style={s.inner}><Bar w="30%" h={28} style={on} /><Bar w="50%" h={14} style={on} /></Box><Box h={148} r={radius.sheet} style={s.inner}><Bar w="25%" h={14} style={on} /><Bar w="45%" h={34} style={on} /><Bar w="55%" h={14} style={on} /></Box></>;
       case "fields":   // a form: label above a 48-tall box
         return n(4).map((i) => <View key={i} style={s.field}><Bar w="25%" h={14} /><Box h={48} r={radius.card} /></View>);
-      case "settle":   // the Record a payment sheet: the two avatars and who paid whom, the amount, a hint and the note
-        return <><View style={s.settleHero}><Row style={s.pair}><Dot size={72} /><Bar w={24} h={24} /><Dot size={72} /></Row><Bar w="60%" h={36} style={{ borderRadius: 8 }} /></View>
-          <View style={s.field}><Bar w="28%" h={16} /><Box h={64} r={radius.card} /><Bar w="45%" h={12} /></View><Box h={64} r={radius.card} /></>;
       case "memories":   // a photo (4:3), a line of text and the byline
         return n(2).map((i) => (
           <Box key={i} r={radius.sheet} style={s.memory}><Box h={Math.round((width - space.s40 - space.s16) * 0.75)} r={radius.card} style={s.photo} /><Bar w="70%" style={on} /><Row><Box h={24} r={radius.pill} style={{ ...on, width: 24 }} /><Bar w="40%" h={12} style={on} /></Row></Box>));
@@ -162,6 +159,4 @@ const s = StyleSheet.create({
   txRow: { minHeight: 72, paddingHorizontal: space.s16, paddingVertical: space.s16 },
   split: { marginTop: space.s8 },
   personRow: { minHeight: 64, paddingVertical: space.s12 },
-  settleHero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },
-  pair: { alignItems: "center" },
 });
