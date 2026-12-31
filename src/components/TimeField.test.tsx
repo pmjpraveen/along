@@ -3,11 +3,10 @@ import { Platform } from "react-native";
 import { TimeField } from "./TimeField";
 
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
-let mockPicked: Date | null = null;
 jest.mock("@react-native-community/datetimepicker", () => {
   const { Pressable, Text } = require("react-native");
   return { __esModule: true, default: ({ onChange, value }: { onChange: (e: unknown, d: Date) => void; value: Date }) => (
-    <Pressable accessibilityRole="adjustable" accessibilityLabel="wheel" onPress={() => { const d = new Date(value); d.setHours(14, 5, 0, 0); mockPicked = d; onChange({}, d); }}><Text>wheel</Text></Pressable>
+    <Pressable accessibilityRole="adjustable" accessibilityLabel="wheel" onPress={() => { const d = new Date(value); d.setHours(14, 5, 0, 0); onChange({}, d); }}><Text>wheel</Text></Pressable>
   ) };
 });
 

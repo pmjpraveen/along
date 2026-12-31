@@ -19,7 +19,7 @@ import { FieldLabel, FieldMessage, TextField } from "../../../src/components/Tex
 import { TimeField } from "../../../src/components/TimeField";
 import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
-import { color, font, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 

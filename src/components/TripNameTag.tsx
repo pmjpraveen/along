@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { color, font, space, track } from "../theme/tokens";
+import { color, font, track } from "../theme/tokens";
 
 const R = 8;
 // Home uses the regular size; the Completed trips cards use the smaller one from their design.

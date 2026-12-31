@@ -4,12 +4,11 @@ import { KeyboardAvoidingView, Platform, StyleSheet, Text, useWindowDimensions, 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Currency, listCurrencies, loadMyProfile, setMyCountry, setMyCurrency, setMyName } from "../src/api/profile";
 import { Alert } from "../src/components/Alert";
-import { Pressable } from "../src/components/Pressable";
 import { PrimaryButton } from "../src/components/Buttons";
 import { CountryWheel } from "../src/components/CountryWheel";
 import { Flag } from "../src/components/Flag";
 import { TextField } from "../src/components/TextField";
-import { COUNTRIES, countryName, currencyOf, defaultCountry } from "../src/domain/countries";
+import { countryName, currencyOf, defaultCountry } from "../src/domain/countries";
 import { currencySymbol } from "../src/domain/money";
 import { useProfile } from "../src/stores/profile";
 import { color, font, radius, shadow, space, type } from "../src/theme/tokens";

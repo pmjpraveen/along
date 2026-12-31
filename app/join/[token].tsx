@@ -9,7 +9,7 @@ import { acceptInvite, claimGuestProfile, InvitePreview, previewInvite } from ".
 import { PrimaryButton, TextButton } from "../../src/components/Buttons";
 import { CARD_COLORS, formatRange } from "../../src/domain/trip";
 import { useSession } from "../../src/stores/session";
-import { color, font, mix, radius, space, type, pillOn, track } from "../../src/theme/tokens";
+import { color, font, radius, space, type, pillOn, track } from "../../src/theme/tokens";
 
 // Signed-out visitors keep the token and go through sign-in; Home sends them back here. The trip preview is story 2.4.
 export default function Join() {

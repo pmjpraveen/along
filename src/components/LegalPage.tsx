@@ -1,10 +1,9 @@
 import { useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LegalDoc } from "../domain/legal";
 import { longDate } from "../domain/trip";
-import { color, space, type, track, iconButtonFill } from "../theme/tokens";
+import { color, space, type, track } from "../theme/tokens";
 import { HeaderButton } from "./PinnedBack";
 
 // A plain reading page: back button, title, the date it was last updated, then headed paragraphs.

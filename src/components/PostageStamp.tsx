@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import Svg, { Circle, Defs, G, Line, Mask, Path, Rect, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, Defs, Line, Mask, Rect, Text as SvgText } from "react-native-svg";
 import { motifFor } from "../domain/motifs";
 import { postageSpec } from "../domain/recap";
 import { font } from "../theme/tokens";

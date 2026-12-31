@@ -18,7 +18,7 @@ import { BillItems } from "../../../src/components/BillItems";
 import { ExpenseItem } from "../../../src/api/expenses";
 import { scanBill } from "../../../src/scanBill";
 import { queueExpense } from "../../../src/offline/sync";
-import { FieldLabel, FieldMessage, TextField } from "../../../src/components/TextField";
+import { FieldMessage } from "../../../src/components/TextField";
 import { Button, TextButton } from "../../../src/components/Buttons";
 import { CustomAmounts } from "../../../src/components/CustomAmounts";
 import { ParticipantPicker } from "../../../src/components/ParticipantPicker";

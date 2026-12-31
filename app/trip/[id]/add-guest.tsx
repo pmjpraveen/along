@@ -1,7 +1,6 @@
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { addGuest, addMemberByEmail } from "../../../src/api/members";
 import { Chip } from "../../../src/components/Chip";

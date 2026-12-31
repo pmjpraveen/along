@@ -17,7 +17,7 @@ test("every month from 2000 to 2040 lays out correctly: seven columns, each day 
       expect(grid.every((w) => w.length === 7)).toBe(true);
       const days = grid.flat().filter((d): d is number => d !== null);
       expect(days).toEqual(Array.from({ length: daysInMonth({ year, month }) }, (_, i) => i + 1));
-      grid.forEach((week, r) => week.forEach((d, c) => { if (d !== null) expect(weekdayOf(year, month, d)).toBe(c); }));
+      grid.forEach((week) => week.forEach((d, c) => { if (d !== null) expect(weekdayOf(year, month, d)).toBe(c); }));
     }
   }
 });

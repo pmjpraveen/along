@@ -5,23 +5,23 @@ export type LegalDoc = { title: string; updated: string; intro: string; sections
 const UPDATED = "2026-10-02";
 
 export const PRIVACY: LegalDoc = {
-  title: "Privacy policy", updated: UPDATED,
+  title: "Privacy policy", updated: "2026-12-31",
   intro: "along is run by Along, based in Hubballi, Karnataka, India. It helps a group plan a trip and share the costs. This page explains what we keep, why, who can see it, and the choices you have. We have tried to say it plainly.",
   sections: [
     { heading: "What we keep", body: [
       "Your account: the name and email on the Google account you sign in with, and the profile picture Google shares, if any. You can replace the picture from Profile.",
-      "Your profile: the country, preferred currency and notification choices you set, and any profile picture you upload.",
+      "Your profile: the country and preferred currency you set, and any profile picture you upload.",
       "Trips you create or join: the name, place, dates, comment, currency and cover photo of a trip, who is on it and in what role, and the invite links made for it.",
       "What you add to a trip: itinerary plans (title, day, time, place, notes), expenses (what, how much, who paid, who shares it), recorded payments between people, and memories (photos and notes).",
       "Guests: when a trip owner adds a friend who is not on along, the name the owner typed. If that friend later joins from an invite link, the guest spot becomes theirs.",
-      "Notifications: a record of the updates sent to you (for example, that someone added you to a trip), and, if you turn on push notifications, a token that identifies your phone to Apple or Google so they can deliver them.",
+      "Updates: a record of what changed on your trips that concerns you (for example, that someone added you to a trip).",
     ] },
     { heading: "What we do not keep", body: [
       "We do not collect your phone contacts, your precise location, or your payment card or bank details. along records who paid and who owes; it never handles real money.",
       "We do not run advertising, and we do not use analytics or advertising trackers in the app.",
     ] },
     { heading: "Why we use it", body: [
-      "To run the app: sign you in, show you your trips, work out who owes whom, send the notifications you ask for, and let you invite friends. We do not use your information for anything else, and we do not sell it.",
+      "To run the app: sign you in, show you your trips, work out who owes whom, and let you invite friends. We do not use your information for anything else, and we do not sell it.",
     ] },
     { heading: "Who can see it", body: [
       "Only the people on a trip can see that trip: its plans, expenses, payments, memories and who is on it. Other people who have not joined cannot, even with the trip's name. Anyone who opens an invite link can see the trip's name, place, dates and how many people are going before they join, so only share links with people you want on the trip.",
@@ -33,7 +33,7 @@ export const PRIVACY: LegalDoc = {
       "Google signs you in. We only receive the name, email and picture you share with us, never your Google password.",
       "To suggest a cover photo for a trip, our server sends the name of the trip's main place to Unsplash, along with nothing that identifies you; if Unsplash has none, your phone asks Wikipedia. A photo from Unsplash loads straight from Unsplash, so it sees your device's network address when the cover is shown.",
       "OpenStreetMap's Nominatim service finds places when you search for one: the words you type in a place search are sent to it, along with nothing that identifies you. When you paste a map link, our server opens it to read the place name.",
-      "Apple and Google deliver push notifications, and the App Store and Google Play distribute the app. Vercel hosts our website.",
+      "The App Store and Google Play distribute the app. Vercel hosts our website.",
       "These providers handle data only to provide their service to us, under their own privacy terms. Your data may be processed in countries other than your own.",
     ] },
     { heading: "Photos and files", body: [
@@ -44,8 +44,8 @@ export const PRIVACY: LegalDoc = {
       "While a trip exists, its money records stay on it: an expense or payment that was shared stays, so everyone else's balances stay correct, even if the person who added it leaves or deletes their account.",
     ] },
     { heading: "Your choices and rights", body: [
-      "You can change your picture, country, preferred currency and notification choices in Profile, and edit or remove what you added to a trip. You can log out at any time.",
-      "You can delete your account from Profile (step by step, and what happens to your data, at getalong.xyz/delete-account). Your name then shows as Deleted user, your sign-in, picture and push tokens are removed, and your notifications are erased. Expenses and payments you shared stay on the trip. If you own a trip that other people are still on, finish or hand it over first, because a trip needs an owner.",
+      "You can change your picture, country and preferred currency in Profile, and edit or remove what you added to a trip. You can log out at any time.",
+      "You can delete your account from Profile (step by step, and what happens to your data, at getalong.xyz/delete-account). Your name then shows as Deleted user, your sign-in and picture are removed, and your record of updates is erased. Expenses and payments you shared stay on the trip. If you own a trip that other people are still on, finish or hand it over first, because a trip needs an owner.",
       "You can ask us for a copy of your information, to correct it, or to delete it, and you can object to how we use it. Depending on where you live, the law may give you more rights, such as complaining to your data protection authority. We will answer within a reasonable time.",
     ] },
     { heading: "Security", body: [

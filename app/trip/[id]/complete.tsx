@@ -11,8 +11,7 @@ import { haptic } from "../../../src/haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Check, Info, MapPin, Stamp } from "../../../src/icons";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Pressable } from "../../../src/components/Pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadTripSummary, SummaryResult } from "../../../src/api/passport";
 import { completeTrip, stampForTrip } from "../../../src/api/trips";
@@ -39,7 +38,7 @@ function StampAward({ destination, date, tripId }: { destination: string; date: 
 // before anything changes; nothing is deleted or locked by completing.
 export default function Complete() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();

@@ -15,7 +15,7 @@ import { toast } from "../../../src/stores/toast";
 import { useCallback, useRef, useState } from "react";
 import { Image } from "expo-image";
 import { cachedSource } from "../../../src/imageSource";
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { addLink, addNote, addPhoto, deleteMemory, listMemories, Memory, MemoriesResult, previewLink, updateNote } from "../../../src/api/memories";
@@ -31,7 +31,7 @@ const mint = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 // Photos and notes for this trip. Each attempt keeps its key until it succeeds, so a retry saves one memory, not two.
 export default function Memories() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();

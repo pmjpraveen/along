@@ -3,9 +3,9 @@
 
 **Theme:** light. Forest Ink cards and sections invert the canvas for emphasis; there is no full dark theme in the MLP.
 **Platform:** iOS + Android, phone-first, React Native (Expo). All sizes are density-independent: 1 unit = 1pt on iOS, 1dp on Android. Text scales with the system font size.
-**Font:** Geist Sans, one family for everything.
+**Font:** Manrope, one family for everything.
 
-Along is personal, calm and travel-oriented. Pages are plain white, text is near-black with one quieter grey, the primary action is a glossy black pill, and colour comes from trip photos and the trip card colours. Display type is Geist Medium, tightly tracked and set large at the moments that matter. Every screen says each thing once: one total, one list, one way in.
+Along is personal, calm and travel-oriented. Pages are plain white, text is near-black with one quieter grey, the primary action is a glossy black pill, and colour comes from trip photos and the trip card colours. Display type is Manrope SemiBold, tightly tracked and set large at the moments that matter. Every screen says each thing once: one total, one list, one way in.
 
 ## Current styling — the refresh that supersedes anything below that disagrees
 
@@ -138,20 +138,20 @@ Neutrals are imported from the Wise UI Kit "colours" page and hues come from the
 
 ## Tokens — Typography
 
-### Geist Sans — the only family. Contrast comes from size and tracking, not weight: Medium speaks, Light whispers. · `font.*`
-- **Weights:** Light 300, Regular 400, Medium 500 only. No SemiBold, Bold, or Black anywhere. Geist Sans is free and open source (SIL Open Font License). The `.ttf` files are bundled from `assets/fonts/`, since a device cannot read fonts installed on the developer's Mac
+### Manrope — the only family. Contrast comes from size, tracking and weight. · `font.*`
+- **Weights:** Regular 400, Medium 500, SemiBold 600 and Bold 700. Manrope is free and open source (SIL Open Font License) and is bundled from `@expo-google-fonts/manrope`
 - **Sizes:** 12, 14, 16, 18, 20, 24, 28, 32, 40, 56
 - **Line height:** 1.0 to 1.5 in general; never below 0.95, even on display, so ascenders survive Dynamic Type
 - **Letter spacing:** -2% of the font size at every size (`track(fontSize)` in `src/theme/tokens.ts`), including body and captions. Only stamps and all-caps hero text track wider
-- **Numerals:** amounts use `fontVariant: ['tabular-nums']`; Geist Sans ships tabular figures
-- **Role:** Medium for display, headings, amounts, labels, buttons, and tabs; Regular for body and captions; Light reserved for large decorative numerals only (never body text). Hierarchy comes from size and tracking
+- **Numerals:** amounts use `fontVariant: ['tabular-nums']`; Manrope ships tabular figures
+- **Role:** SemiBold for display, headings and buttons; Medium for labels, amounts and tabs; Regular for body and captions; Bold for the small spaced caps section headings.
 
 **React Native rules**
 
 - Load with `expo-font` and hold the splash screen until the fonts are ready. Never show a system-font flash.
-- Register each weight as its own family name (`GeistSans-Light`, `-Regular`, `-Medium`, matching the font files). Never combine a custom `fontFamily` with `fontWeight`; Android does not resolve it reliably.
+- Register each weight as its own family name (`Manrope-Regular`, `-Medium`, `-SemiBold`, `-Bold`). Never combine a custom `fontFamily` with `fontWeight`; Android does not resolve it reliably.
 - No italics.
-- Bundle the static `.ttf` files (Geist ships a variable font, but a fixed instance per weight is more reliable across Android devices) and keep them out of any location outside the app bundle.
+- Bundle the static `.ttf` files (one fixed instance per weight is more reliable across Android devices than a variable font).
 
 ### Type Scale
 
@@ -235,7 +235,7 @@ Letter spacing is in points. Dynamic Type stays on: body and caption scale up to
 | medium | 44 (48 on Android) | 10 vertical, 16 horizontal | 16/24 |
 | small | 30 | 4 vertical, 12 horizontal | 14/22 |
 
-- **Labels:** the design system uses Inter SemiBold; we use Geist Medium, the closest weight we ship (`type.buttonLarge`, `type.buttonSmall`).
+- **Labels:** the design system uses Inter SemiBold; we use Manrope SemiBold (`type.buttonLarge`, `type.buttonSmall`).
 - **Disabled:** primary, secondary and secondary neutral fall back to Button Grey with a Pebble label. Destructive keeps its outline in the faint border colour. Tertiary fades to the faint border colour.
 - **Touch targets:** small and medium buttons keep a 44pt (48dp) touch area through `hitSlop`; the visible pill stays the size above.
 - **Focus:** a 2px Brand Black ring, 2px outside the pill, shown for keyboard focus. It is an overlay, so it never moves the layout.
@@ -477,9 +477,10 @@ export const color = {
 
 // One family name per weight; never combine with fontWeight.
 export const font = {
-  light: 'GeistSans-Light',
-  regular: 'GeistSans-Regular',
-  medium: 'GeistSans-Medium',
+  regular: 'Manrope-Regular',
+  medium: 'Manrope-Medium',
+  semibold: 'Manrope-SemiBold',
+  bold: 'Manrope-Bold',
 } as const;
 
 export const type = {

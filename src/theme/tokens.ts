@@ -85,7 +85,7 @@ export const shadow = {
   itemLight: { shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.08, elevation: 4 },
 } as const;
 
-// Only Regular 400, Medium 500 and SemiBold 600 are used; the display moments use SemiBold.
+// Regular 400, Medium 500, SemiBold 600 and Bold 700; display moments use SemiBold, small spaced caps headings use Bold.
 export const font = { regular: "Manrope-Regular", medium: "Manrope-Medium", semibold: "Manrope-SemiBold", bold: "Manrope-Bold" } as const;
 export const handwritingFont = "Caveat_700Bold";   // marker-style handwriting, used only for the recap postcard
 export const signatureFont = "MrsSaintDelafield";   // handwriting, used only for the signature on the passport data page
@@ -94,7 +94,7 @@ export const signatureFont = "MrsSaintDelafield";   // handwriting, used only fo
 export const track = (fontSize: number) => Math.round(-0.02 * fontSize * 100) / 100;
 
 export const type = {
-  // Button labels (Figma "Body large bold" / "Body default bold"). The design system uses Inter SemiBold; Manrope Medium is the closest weight we ship.
+  // Button labels (Figma "Body large bold" / "Body default bold"). The design system uses Inter SemiBold; we use Manrope SemiBold.
   buttonLarge: { fontFamily: font.semibold, fontSize: 16, lineHeight: 24, letterSpacing: track(16) },
   // Input fields (Figma "Body default bold" label, "Body large" value, "Body default" message).
   fieldLabel: { fontFamily: font.semibold, fontSize: 14, lineHeight: 22, letterSpacing: track(14) },

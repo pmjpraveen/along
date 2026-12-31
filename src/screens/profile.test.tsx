@@ -38,7 +38,6 @@ beforeEach(() => { jest.clearAllMocks(); mockLoadMe.mockImplementation(async () 
 
 // The passport is a book: it starts closed, tapping the cover opens it onto the data page (Reduce Motion is on in tests), and the arrow turns to the next pages.
 const openBook = async () => { await fireEvent.press(await screen.findByRole("button", { name: "Open passport" })); };
-const nextPage = async () => { await fireEvent.press(screen.getAllByRole("button", { name: "Next page" }).at(-1)!); };
 const stampLabels = () => screen.queryAllByRole("button").map((x) => String(x.props.accessibilityLabel)).filter((l) => / (arrival|departure) /.test(l));
 
 test("7.4 the passport starts closed; opened, the data page is the first page and the stamps of every completed trip follow, newest first, with destination in caps and DD-MM-YYYY dates", async () => {

@@ -1,13 +1,13 @@
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { Skeleton } from "../src/components/Skeleton";
 import { History } from "../src/icons";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadMyProfile } from "../src/api/profile";
 import { useProfile } from "../src/stores/profile";
-import { listTrips, TripCard, TripListResult } from "../src/api/trips";
+import { listTrips, TripListResult } from "../src/api/trips";
 import { Alert } from "../src/components/Alert";
 import { ProgressiveBlur } from "../src/components/ProgressiveBlur";
 import { UpdateSheet } from "../src/components/UpdateSheet";
@@ -25,7 +25,6 @@ import { color, font, radius, space, type, track, iconButtonFill } from "../src/
 import { EmptyState } from "../src/components/EmptyState";
 import { Backpack } from "../src/icons";
 
-const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
 const GAP = space.s12;
 const HERO_RATIO = 0.78;   // the next trip's photo is taller than wide
 

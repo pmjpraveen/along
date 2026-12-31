@@ -74,7 +74,7 @@ DESIGN.md is the single source for tokens, type scale, components, and states. R
 - Never convey meaning by color alone — pair every color state with text or an icon. Alarm Red is for errors and destructive actions only, never decorative and never a money-sign color.
 - Every data screen has a loading skeleton, a contextual empty state with one clear action, an error state with retry, and an offline indicator. Forms keep their data on error. Validation is inline, specific, and actionable.
 - Accessibility: touch targets at least 44pt on iOS and 48dp on Android, Dynamic Type support with no fixed-height text containers (`minHeight` only), AA contrast, an accessibility label and role on every interactive element.
-- Text is Geist Sans only, except the signature on the passport's data page (`signatureFont`) and the handwriting on the recap postcard (`handwritingFont`, Caveat). Register each weight as its own family name; never combine a custom `fontFamily` with `fontWeight`.
+- Text is Manrope only (Regular, Medium, SemiBold, Bold), except the signature on the passport's data page (`signatureFont`) and the handwriting on the recap postcard (`handwritingFont`, Caveat). Register each weight as its own family name; never combine a custom `fontFamily` with `fontWeight`.
 - Prefer native components and behavior (date picker, share sheet, safe areas, back gesture). iOS and Android have the same features and flows, each with its own platform conventions.
 - Passport stamps feel collectible and travel-themed (double-ring stamp, Black caps, small dot), not like generic achievement badges.
 - Produce mockups only when asked.

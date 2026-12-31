@@ -6,7 +6,6 @@ import { useCallback, useState } from "react";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { useScrollY } from "../../../src/components/PinnedBack";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadTripSummary, SummaryResult } from "../../../src/api/passport";
 import { Alert } from "../../../src/components/Alert";
@@ -25,7 +24,7 @@ import { haptic } from "../../../src/haptics";
 import { toast } from "../../../src/stores/toast";
 import { formatMinor } from "../../../src/domain/money";
 import { CARD_COLORS, formatRange } from "../../../src/domain/trip";
-import { color, font, mix, radius, space, type, pillOn, track, tint } from "../../../src/theme/tokens";
+import { color, font, radius, space, type, pillOn, track, tint } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // A finished trip at a glance: where and when, who came, what was planned, what was spent, what is still to settle, and the way into its

@@ -12,7 +12,7 @@ import type { Impression } from "../domain/stampShape";
 import { haptic } from "../haptics";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { EASE_IN_OUT, motion } from "../theme/motion";
-import { color, passportArt, radius, space, type } from "../theme/tokens";
+import { color, passportArt, radius, type } from "../theme/tokens";
 import { PageCurl } from "./PageCurl";
 import { PassportCover } from "./PassportCover";
 import { Holder, PageRings, PassportDetails } from "./PassportDetails";

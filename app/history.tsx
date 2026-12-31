@@ -3,7 +3,7 @@ import { PinnedBack, useContentTop, useScrollY } from "../src/components/PinnedB
 import Animated from "react-native-reanimated";
 import { Skeleton } from "../src/components/Skeleton";
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listTrips, TripListResult } from "../src/api/trips";
@@ -15,7 +15,7 @@ import { TripNameTag } from "../src/components/TripNameTag";
 import { inkFor, shapeFor } from "../src/domain/stampShape";
 import { CARD_COLORS, formatRange } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
-import { color, font, mix, radius, shadow, space, type, pillOn, track, iconButtonFill } from "../src/theme/tokens";
+import { color, font, radius, shadow, space, type, pillOn, track, iconButtonFill } from "../src/theme/tokens";
 import { EmptyState } from "../src/components/EmptyState";
 import { History } from "../src/icons";
 
@@ -25,7 +25,7 @@ const CARD_H = 160;
 const STAMP_W = 140;   // half of this shows; the other half is cut off by the card's edge
 const PEEK = 20;
 export default function TripHistory() {
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();

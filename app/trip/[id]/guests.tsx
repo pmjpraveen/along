@@ -9,7 +9,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SwipeToDelete } from "../../../src/components/SwipeToDelete";
 import { Dialog } from "../../../src/components/Dialog";
 import { useCallback, useState } from "react";
-import { ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createInviteLink } from "../../../src/api/invites";
 import { listMembers, Member, removeGuest } from "../../../src/api/members";
@@ -18,7 +18,6 @@ import { Avatar } from "../../../src/components/Avatar";
 import { Button, PrimaryButton } from "../../../src/components/Buttons";
 import { ListItem } from "../../../src/components/ListItem";
 import { SegmentedControl } from "../../../src/components/SegmentedControl";
-import { Pressable } from "../../../src/components/Pressable";
 import { guestInviteMessage } from "../../../src/domain/guestInvite";
 import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
@@ -28,7 +27,7 @@ import { color, radius, space, type, iconButtonFill } from "../../../src/theme/t
 // who has joined is never removed from here.
 export default function Guests() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();

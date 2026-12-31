@@ -12,7 +12,6 @@ import { PostageStamp } from "./PostageStamp";
 import { Postmark } from "./Postmark";
 import { Stamp } from "./Stamp";
 import { shapeFor } from "../domain/stampShape";
-import Svg from "react-native-svg";
 
 export const CARD_RATIO = 7 / 5;
 const BASE = 360;   // every size below is for a 360-wide card and scales with the width

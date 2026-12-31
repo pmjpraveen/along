@@ -2,14 +2,13 @@ import { useRouter } from "expo-router";
 import Animated from "react-native-reanimated";
 import { PinnedBack, useContentTop, useScrollY } from "../src/components/PinnedBack";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signInWithEmail } from "../src/api/auth";
 import { Alert } from "../src/components/Alert";
 import { PrimaryButton } from "../src/components/Buttons";
-import { Pressable } from "../src/components/Pressable";
 import { TextField } from "../src/components/TextField";
-import { color, radius, space, type } from "../src/theme/tokens";
+import { color, space, type } from "../src/theme/tokens";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 
 // Email and password sign-in on a page of its own, for an account made in the Supabase dashboard (the App Store reviewer's). Success needs no

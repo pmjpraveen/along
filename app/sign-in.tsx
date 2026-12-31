@@ -9,7 +9,7 @@ import { AlongLogo } from "../src/components/AlongLogo";
 import { DEV_PEOPLE, devLoginEnabled, signInAsDev } from "../src/api/devAuth";
 import { Button, OutlinedButton } from "../src/components/Buttons";
 import { TripMarquee } from "../src/components/TripMarquee";
-import { color, font, radius, space, type, track } from "../src/theme/tokens";
+import { color, font, space, type, track } from "../src/theme/tokens";
 
 
 // Google's four-colour "G" mark, as its sign-in guidelines ask for.

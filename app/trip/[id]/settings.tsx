@@ -4,7 +4,7 @@ import { ChevronRight } from "../../../src/icons";
 import Animated from "react-native-reanimated";
 import { PinnedBack, useContentTop, useScrollY } from "../../../src/components/PinnedBack";
 import { useCallback, useDeferredValue, useEffect, useState } from "react";
-import { KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";

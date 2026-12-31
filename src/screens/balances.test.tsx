@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import Balances from "../../app/trip/[id]/balances";
 
 const mockLoad = jest.fn();

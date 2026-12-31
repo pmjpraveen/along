@@ -9,7 +9,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { ArrowRight, Info } from "../../../src/icons";
-import { Pressable } from "../../../src/components/Pressable";
 import { Avatar } from "../../../src/components/Avatar";
 import { Skeleton } from "../../../src/components/Skeleton";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

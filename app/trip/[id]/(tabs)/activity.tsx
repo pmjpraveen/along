@@ -4,8 +4,7 @@ import { PinnedBack, useContentTop, useScrollY } from "../../../../src/component
 import Animated from "react-native-reanimated";
 import { Skeleton } from "../../../../src/components/Skeleton";
 import { useCallback, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { Pressable } from "../../../../src/components/Pressable";
+import { StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FeedResult, lastSeen, loadFeed, markSeen } from "../../../../src/api/feed";
 import { Alert } from "../../../../src/components/Alert";
@@ -23,7 +22,7 @@ import { History } from "../../../../src/icons";
 // marked New.
 export default function Activity() {
   const { id } = useGlobalSearchParams<{ id: string }>();
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();

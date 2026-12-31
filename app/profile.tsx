@@ -7,7 +7,7 @@ import { Camera, Coins, ImagePlus, Pencil, FileText, Globe, LogOut, Shield, Tras
 const GOLD = passportArt.gold;   // the gold used for embossing on a passport cover
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useDeferredValue, useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadStamps, StampsResult } from "../src/api/passport";
@@ -39,7 +39,7 @@ const mrzLine = (text: string) => text.padEnd(MRZ_LENGTH, "<");
 const MRZ_LENGTH = 200;
 
 export default function Profile() {
-  const { top, bottom } = useSafeAreaInsets();
+  const { bottom } = useSafeAreaInsets();
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();
