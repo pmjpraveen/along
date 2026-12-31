@@ -20,7 +20,9 @@ export function Calendar({ value, onSelect, min, max }: Props) {
   const selected = parseIso(value);
   const start = selected ?? parseIso(min ?? "") ?? { year: new Date().getFullYear(), month: new Date().getMonth(), day: 1 };
   const [shown, setShown] = useState<Ym>({ year: start.year, month: start.month });
-  const grid = monthGrid(shown);
+  // Always six rows: months span four to six weeks, and a shorter one would resize the sheet and move the month arrows.
+  const weeks = monthGrid(shown);
+  const grid = [...weeks, ...Array.from({ length: 6 - weeks.length }, () => Array<null>(7).fill(null))];
   const move = (delta: number) => setShown((s) => addMonths(s, delta));
 
   return (
@@ -44,7 +46,7 @@ export function Calendar({ value, onSelect, min, max }: Props) {
       </View>
 
       {grid.map((week, r) => (
-        <View key={r} style={s.row}>
+        <View key={r} testID="week" style={s.row}>
           {week.map((day, c) => {
             if (day === null) return <View key={c} style={s.cell} />;
             const iso = isoOf(shown.year, shown.month, day);

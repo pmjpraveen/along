@@ -81,3 +81,11 @@ test("US-04 days before today are dimmed and cannot be chosen, and today and lat
   expect(screen.getByRole("button", { name: "Wednesday 14 October 2026" }).props.accessibilityState).toMatchObject({ disabled: true });
   expect(screen.getByRole("button", { name: "Thursday 15 October 2026" }).props.accessibilityState).toMatchObject({ disabled: false });
 });
+
+test("every month is six weeks tall, so paging never moves the month arrows", async () => {
+  await render(<Calendar value="2026-02-10" onSelect={jest.fn()} />);
+  for (let month = 0; month < 12; month++) {
+    expect(screen.getAllByTestId("week")).toHaveLength(6);
+    await fireEvent.press(screen.getByRole("button", { name: "Next month" }));
+  }
+});
