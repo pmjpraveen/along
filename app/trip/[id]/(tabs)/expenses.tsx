@@ -10,7 +10,7 @@ import { toast } from "../../../../src/stores/toast";
 import { BalancesView } from "../../../../src/components/BalancesView";
 import { SegmentedControl } from "../../../../src/components/SegmentedControl";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Share2 } from "../../../../src/glyphs";
 import { Pressable } from "../../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,6 +32,8 @@ import { AlongLogo } from "../../../../src/components/AlongLogo";
 import { CardPattern } from "../../../../src/components/CardPattern";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
+import { EmptyState } from "../../../../src/components/EmptyState";
+import { Receipt } from "../../../../src/icons";
 
 // The trip's money: what the trip has cost in total and who is in it, then every expense as a row (category, name, what it means for
 // me, amount). Tapping a row opens the expense with its split.
@@ -136,12 +138,8 @@ export default function Expenses() {
       </View>);
     if (ok.expenses.length === 0 && queuedCount === 0) {
       items.push(
-              <View key="empty" style={s.empty}>
-                <Image accessible accessibilityRole="image" accessibilityLabel="A receipt, a calculator and some coins" accessibilityIgnoresInvertColors source={require("../../../../assets/illustrations/no-expenses.webp")} style={s.emptyImage} resizeMode="contain" />
-                <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>No expenses yet</Text>
-                <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{canAdd ? "Add what you paid and split it in seconds." : "No expenses were added. This trip is completed, so only the owner can add one."}</Text>
-                {canAdd && <View style={s.emptyAction}><PrimaryButton label="Add expense" onPress={add} /></View>}
-              </View>
+              <EmptyState key="empty" icon={Receipt} title="No expenses yet" body={canAdd ? "Add what you paid and split it in seconds." : "No expenses were added. This trip is completed, so only the owner can add one."}
+                actions={canAdd ? [{ label: "Add expense", onPress: add }] : undefined} />
       );
     } else {
       items.push(
@@ -224,11 +222,6 @@ const s = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12, minHeight: 48 },
   heading: { flexShrink: 1, ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian, marginTop: 0 },
   gap: { gap: space.s8 },
-  empty: { alignItems: "center", gap: space.s8, paddingTop: space.s32 },
-  emptyImage: { width: 240, height: 219, marginBottom: space.s16 },
-  emptyTitle: { ...type.sheetTitle, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.obsidian },
-  emptyBody: { ...type.fieldValue, textAlign: "center", color: color.slate },
-  emptyAction: { alignSelf: "stretch", marginTop: space.s24 },
   gap16: { gap: space.s16 },
   divider: { height: 1, marginHorizontal: space.s16, backgroundColor: color.borderNeutral },   // inset, like the guest list
   dayRows: { marginTop: -space.s16, borderWidth: 1, borderColor: color.outline, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },   // the day's card, up against its heading; a swiped row is clipped to it
@@ -259,5 +252,4 @@ const s = StyleSheet.create({
   amount: { ...type.label, fontSize: 17, letterSpacing: track(17), color: color.obsidian, fontVariant: ["tabular-nums"] },
   queued: { borderStyle: "dashed", borderColor: color.slate },
   queuedRow: { flexDirection: "row", justifyContent: "space-between", gap: space.s12 },
-  body: { ...type.fieldValue, color: color.charcoal },
 });

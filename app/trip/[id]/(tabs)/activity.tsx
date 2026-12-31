@@ -16,6 +16,8 @@ import { clock12, describeEvent, describeParts, groupByDayHeading, isNew } from 
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { EmptyState } from "../../../../src/components/EmptyState";
+import { History } from "../../../../src/icons";
 
 // What changed in this trip, newest first, under a heading per day: joins, plans added, new expenses. Entries since the last visit are
 // marked New.
@@ -57,7 +59,7 @@ export default function Activity() {
             <TextButton label="Retry" onPress={load} />
           </View>
         ) : state.events.length === 0 ? (
-          <Text maxFontSizeMultiplier={1.4} style={s.body}>Nothing yet. Joins, plans and expenses will show up here as they happen.</Text>
+          <EmptyState icon={History} title="Nothing yet" body="Joins, plans and expenses will show up here as they happen." />
         ) : (
           days.map((d) => (
             <View key={d.heading}>
@@ -105,5 +107,4 @@ const s = StyleSheet.create({
   line: { ...type.fieldValue, color: color.charcoal },
   bold: { fontFamily: font.semibold, color: color.obsidian },
   time: { ...type.fieldMessage, color: color.slate, fontVariant: ["tabular-nums"] },
-  body: { ...type.fieldValue, color: color.charcoal },
 });

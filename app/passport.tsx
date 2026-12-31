@@ -12,6 +12,8 @@ import { Alert } from "../src/components/Alert";
 import { TextButton } from "../src/components/Buttons";
 import { PassportBook } from "../src/components/PassportBook";
 import { color, space, type } from "../src/theme/tokens";
+import { EmptyState } from "../src/components/EmptyState";
+import { Stamp } from "../src/icons";
 
 // My travel stamps: an arrival and a departure for each trip I completed, most recent first, two to a row. Tap one to reopen that trip's summary.
 export default function Passport() {
@@ -46,7 +48,7 @@ export default function Passport() {
           <TextButton label="Retry" onPress={load} />
         </View>
       ) : stamps.length === 0 ? (
-        <Text maxFontSizeMultiplier={1.4} style={s.body}>No stamps yet. Complete a trip and you'll get an arrival and a departure stamp.</Text>
+        <EmptyState icon={Stamp} title="No stamps yet" body="Complete a trip and you'll get an arrival and a departure stamp." />
       ) : (
         <View style={s.book}><PassportBook items={pages} holder={holder} onOpenStamp={(id) => router.push({ pathname: "/trip/[id]/summary", params: { id } })} /></View>
       )}

@@ -16,6 +16,8 @@ import { inkFor, shapeFor } from "../src/domain/stampShape";
 import { CARD_COLORS, formatRange } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
 import { color, font, mix, radius, shadow, space, type, pillOn, track, iconButtonFill } from "../src/theme/tokens";
+import { EmptyState } from "../src/components/EmptyState";
+import { History } from "../src/icons";
 
 // Completed trips, most recent first. Each is a coloured card (six colours handed out in order, oldest first) with its photo peeking over the
 // top edge, the arrival stamp (top right) and departure stamp (bottom left) faint behind the text, the dates, the name on a tilted dark tag and the place. Opens the trip's summary.
@@ -47,7 +49,7 @@ export default function TripHistory() {
             <TextButton label="Retry" onPress={load} />
           </View>
         ) : past.length === 0 ? (
-          <Text maxFontSizeMultiplier={1.4} style={s.body}>No finished trips yet. When you wrap one up, it'll live here.</Text>
+          <EmptyState icon={History} title="No finished trips yet" body="When you wrap one up, it'll live here." />
         ) : (
           <View style={s.list}>
             {past.map((t) => {
@@ -104,5 +106,4 @@ const s = StyleSheet.create({
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },
   dateText: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, color: color.obsidian, fontVariant: ["tabular-nums"] },
   place: { fontFamily: font.semibold, fontSize: 12, letterSpacing: track(12), lineHeight: 16, textAlign: "center", color: color.obsidian },
-  body: { ...type.fieldValue, color: color.charcoal },
 });

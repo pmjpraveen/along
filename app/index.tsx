@@ -2,7 +2,7 @@ import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { Skeleton } from "../src/components/Skeleton";
 import { History } from "../src/icons";
 import { useCallback, useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadMyProfile } from "../src/api/profile";
@@ -22,9 +22,10 @@ import { formatRange, nextUpFirst, toIso, tripCountdown } from "../src/domain/tr
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
 import { useSession } from "../src/stores/session";
 import { color, font, radius, space, type, track, iconButtonFill } from "../src/theme/tokens";
+import { EmptyState } from "../src/components/EmptyState";
+import { Backpack } from "../src/icons";
 
 const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
-const NO_TRIPS = require("../assets/illustrations/first-trip.webp");
 const GAP = space.s12;
 const HERO_RATIO = 0.78;   // the next trip's photo is taller than wide
 
@@ -110,17 +111,9 @@ export default function Home() {
             <TextButton label="Retry" onPress={refresh} />
           </View>
         ) : empty ? (
-          <View style={s.empty}>
-            <View style={s.emptyCenter}>
-              <Image accessible accessibilityRole="image" accessibilityLabel="A suitcase packed with travel essentials" accessibilityIgnoresInvertColors source={NO_TRIPS} style={s.emptyImage} resizeMode="contain" />
-              <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>{hasFinished ? "No trips planned" : "Plan your first trip"}</Text>
-              <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Plan new trip now with your friends"}</Text>
-            </View>
-            <View style={s.emptyAction}>
-              <Button label="Start new trip" shine={shine} onPress={() => router.push("/create-trip")} />
-              {hasFinished && <Button label="See completed trips" type="secondary" onPress={() => router.push("/history")} />}
-            </View>
-          </View>
+          <EmptyState icon={Backpack} title={hasFinished ? "No trips planned" : "Plan your first trip"}
+            body={hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Plan new trip now with your friends"}
+            actions={[{ label: "Start new trip", onPress: () => router.push("/create-trip") }, ...(hasFinished ? [{ label: "See completed trips", onPress: () => router.push("/history") }] : [])]} />
         ) : (
           <>
             <Pressable accessibilityRole="button" accessibilityLabel={`${next.name}, ${next.destination_name}, ${formatRange(next.start_date, next.end_date)}, ${tripCountdown(next.start_date, next.end_date, next.phase, today)}`} style={s.hero}
@@ -211,10 +204,4 @@ const s = StyleSheet.create({
   blurStep: { position: "absolute", left: 0, right: 0, bottom: 0 },
   gap: { gap: space.s8 },
   contentEmpty: { flexGrow: 1 },
-  empty: { flex: 1 },
-  emptyCenter: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.s8 },
-  emptyImage: { width: 180, height: 206, marginBottom: space.s16 },
-  emptyTitle: { fontFamily: font.medium, fontSize: 20, lineHeight: 28, letterSpacing: track(20), textAlign: "center", color: color.obsidian },
-  emptyBody: { ...type.fieldValue, textAlign: "center", color: color.slate },
-  emptyAction: { alignSelf: "stretch", marginTop: space.s16, gap: space.s12 },
 });

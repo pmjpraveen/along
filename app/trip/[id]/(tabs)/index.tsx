@@ -30,6 +30,8 @@ import { CARD_COLORS, dayHeading, formatRange, time12 } from "../../../../src/do
 import { mapsOpenUrl, mapsSearchUrl, parseMapsUrl, Place, stopInView } from "../../../../src/domain/maps";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { color, radius, shadow, space, type, track } from "../../../../src/theme/tokens";
+import { EmptyState } from "../../../../src/components/EmptyState";
+import { MapPin } from "../../../../src/icons";
 
 // The pin for an item: its stored coordinates, or, for items saved before the link could be read, whatever the saved link says.
 const LINE = 120;   // how far below the map a card's top passes before the map points at it
@@ -210,10 +212,7 @@ export default function Trip() {
         ) : null}
         {state === null && <View style={s.pad}><Skeleton label="Loading plans" variant="planRows" /></View>}
         {ok && ok.items.length === 0 && (
-          <View style={[s.pad, s.gap]}>
-            <Text maxFontSizeMultiplier={1.4} style={s.text}>No plans yet. Add the first thing your group will do.</Text>
-            <PrimaryButton label="Add a plan" onPress={() => add(ok.trip.start_date)} />
-          </View>
+          <EmptyState icon={MapPin} title="No plans yet" body="Add the first thing your group will do." actions={[{ label: "Add a plan", onPress: () => add(ok.trip.start_date) }]} />
         )}
         {ok && ok.items.length > 0 && (
           <View style={s.days}>
@@ -322,7 +321,6 @@ const s = StyleSheet.create({
   nav: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, flexDirection: "row", alignItems: "flex-start", gap: space.s8, paddingHorizontal: space.s20 },
   grow: { flex: 1 },
   round: { overflow: "hidden", width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
-  body: { paddingHorizontal: space.s20, paddingTop: space.s8, gap: space.s16 },
   date: { ...type.label, color: color.charcoal },
   days: { gap: space.s16 },
   list: { gap: space.s8 },
@@ -342,5 +340,4 @@ const s = StyleSheet.create({
   itemTitle: { ...type.label, flex: 1, fontSize: 17, letterSpacing: track(17), color: color.obsidian },
   note: { ...type.fieldMessage, color: color.charcoal },
   gap: { gap: space.s8 },
-  text: { ...type.fieldValue, color: color.charcoal },
 });

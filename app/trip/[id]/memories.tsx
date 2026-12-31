@@ -24,6 +24,7 @@ import { Button, PrimaryButton, TextButton } from "../../../src/components/Butto
 import { TextField } from "../../../src/components/TextField";
 import { formatDate, toIso } from "../../../src/domain/trip";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { EmptyState } from "../../../src/components/EmptyState";
 
 const mint = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -171,7 +172,7 @@ export default function Memories() {
             <TextButton label="Retry" onPress={load} />
           </View>
         ) : state.memories.length === 0 ? (
-          <Text maxFontSizeMultiplier={1.4} style={s.body}>No memories yet. Add a photo or a note to hold on to this trip.</Text>
+          <EmptyState icon={Images} title="No memories yet" body="Add a photo or a note to hold on to this trip." />
         ) : (
           state.memories.map((m) => (
             <View key={m.id} style={s.memory}>

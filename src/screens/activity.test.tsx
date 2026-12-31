@@ -62,7 +62,7 @@ test("6.5 the markers from the start of the visit stay while new entries arrive 
 test("6.5 an empty feed says what will appear", async () => {
   mockLoad.mockResolvedValue({ ok: true, events: [] });
   await render(<Activity />);
-  expect(await screen.findByText(/Nothing yet\. Joins/)).toBeTruthy();
+  expect(await screen.findByText(/Joins, plans and expenses/)).toBeTruthy();
   expect(mockMark).not.toHaveBeenCalled();
 });
 

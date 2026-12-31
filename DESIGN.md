@@ -576,6 +576,10 @@ There is no tab bar. Home (`app/index.tsx`) is the hub: the greeting and the ava
 
 Wordmark, a drifting strip of tilted photo cards (about 23.5% of screen height, 224 at most, with 24 below so their shadows are not clipped), the welcome title and one line, then Apple, Google, "or", Email and the terms line. Keep at least 24 between the welcome copy and the first button.
 
+## Empty states
+
+Every empty screen is `EmptyState`: a 56pt black disc with a grey ring and the screen's icon, an 18 semibold headline, one or two 14/22 lines, and at most small grey pill buttons. No illustrations. Loading stays a skeleton.
+
 ## Empty itinerary
 
 One line and one "Add a plan" button. Place suggestions live behind the "+" (Places to visit), not on the page.
