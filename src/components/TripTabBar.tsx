@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReducedMotion } from "../hooks/useReducedMotion";
@@ -34,7 +34,8 @@ export function TripTabBar({ state, navigation }: Props) {
   const x = useSharedValue(0);
   useEffect(() => { x.value = reduced || !w ? at * tabW : withTiming(at * tabW, { duration: motion.slideMs, easing: EASE_OUT }); }, [at, tabW, w, reduced, x]);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
-  const lift = Math.max(bottom - space.s8, space.s12);
+  // iOS lets the bar dip into the home indicator's room. Android's bottom area holds the gesture handle or the back and home buttons, so the bar sits above it.
+  const lift = Math.max(Platform.OS === "android" ? bottom + space.s8 : bottom - space.s8, space.s12);
   return (
     <>
     <View pointerEvents="none" style={[s.fade, { height: lift + H + space.s32 }]} />
