@@ -95,17 +95,17 @@ test("7.4 the trip summary shows people, activities, total spend and what is sti
   mockSummary.mockResolvedValue({ ok: true, summary });
   await render(<Summary />);
   expect(await screen.findByText("Goa, India")).toBeTruthy();
-  expect(screen.getByText("4 people")).toBeTruthy();
-  expect(screen.getByText("6 activities planned")).toBeTruthy();
+  expect(screen.getByLabelText("4 people")).toBeTruthy();
+  expect(screen.getByLabelText("6 activities planned")).toBeTruthy();
   expect(screen.getByText("₹12,345.00")).toBeTruthy();
-  expect(screen.getByText("₹450.00 still to settle")).toBeTruthy();
+  expect(screen.getByLabelText("₹450.00 still to settle")).toBeTruthy();
 });
 
 test("7.4 a fully settled trip says so, and the summary links to memories", async () => {
   mockSummary.mockResolvedValue({ ok: true, summary: { ...summary, outstanding_minor: 0, people: 1, activities: 1 } });
   await render(<Summary />);
-  expect(await screen.findByText("Everyone's settled up.")).toBeTruthy();
-  expect(screen.getByText("1 person")).toBeTruthy();
+  expect(await screen.findByLabelText("Everyone's settled up.")).toBeTruthy();
+  expect(screen.getByText("person")).toBeTruthy();   // the member avatars are also labelled "1 person"
   await fireEvent.press(screen.getByRole("button", { name: /^Memories/ }));
   expect(mockPush).toHaveBeenCalledWith({ pathname: "/trip/[id]/memories", params: { id: "t1" } });
 });

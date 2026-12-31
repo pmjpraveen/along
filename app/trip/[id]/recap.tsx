@@ -22,7 +22,7 @@ import { useReducedMotion } from "../../../src/hooks/useReducedMotion";
 import { usePullToRefresh } from "../../../src/hooks/usePullToRefresh";
 import { shareRecapImage } from "../../../src/shareRecap";
 import { toastError } from "../../../src/stores/toast";
-import { color, space, type } from "../../../src/theme/tokens";
+import { color, space, type, radius } from "../../../src/theme/tokens";
 
 // The trip as a postcard to post: highlights and a postage stamp on the front, the total spent and each person's share on the back. Tilting the phone tilts the card; the picture that gets
 // shared is a flat copy of it, photographed on demand.
@@ -119,6 +119,6 @@ const s = StyleSheet.create({
   heading: { ...type.pageTitle, color: color.brandBlack },
   gap: { gap: space.s8 },
   hint: { ...type.fieldMessage, color: color.charcoal, textAlign: "center" },
-  list: { borderRadius: 28, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
+  list: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, gap: space.s4, paddingHorizontal: space.s20, paddingTop: space.s12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.borderNeutral },
 });

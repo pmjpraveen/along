@@ -32,9 +32,16 @@ const Row = ({ children, style }: { children: ReactNode; style?: ViewStyle }) =>
 const Balances = () => (
   <>
     <Bar w="38%" />
-    <View>{[0, 1, 2].map((i) => <Row key={i} style={s.debtRow}><Dot /><Bar w="40%" /><View style={s.spacer} /><Bar w={72} /></Row>)}</View>
+    <View style={s.outlined}>{[0, 1, 2].map((i) => <Row key={i} style={s.debtRow}><Dot /><Bar w="40%" /><View style={s.spacer} /><Bar w={72} /></Row>)}</View>
     <Bar w="38%" style={s.section} />
     {[0, 1, 2].map((i) => <View key={i} style={s.outlined}><Row style={s.personHead}><Dot /><Bar w="30%" /><View style={s.spacer} /><View style={s.amounts}><Bar w={48} h={12} /><Bar w={72} /></View></Row></View>)}
+  </>
+);
+// Two number tiles and the settle-up line, as on the end trip and completed trip pages.
+const SummaryDetails = () => (
+  <>
+    <Row style={s.tilePair}><Box h={90} r={radius.card} style={s.grow} /><Box h={90} r={radius.card} style={s.grow} /></Row>
+    <Box h={56} r={radius.card} />
   </>
 );
 // A card of label and value rows with hairlines between, as on the expense form and the payment sheet.
@@ -75,9 +82,11 @@ export function Skeleton({ label, variant = "block" }: { label: string; variant?
           <Box h={tile * 2 + space.s32} r={radius.xLarge} style={{ width: "100%" }} />
           {n(2).map((i) => (<View key={i} style={{ width: tile, gap: space.s8 }}><Box h={tile} r={radius.tile} /><Bar w="70%" h={18} /><Bar w="45%" h={14} /></View>))}
         </View>;
-      case "cards":   // History: a wide card with the date pill, name tag and place
-        return n(3).map((i) => (
-          <Box key={i} h={168} r={radius.tile} style={s.cardCenter}><Bar w={96} h={20} style={{ ...on, borderRadius: 6 }} /><Bar w="70%" h={30} style={{ ...on, borderRadius: 8 }} /><Bar w="40%" h={14} style={on} /></Box>));
+      case "cards": {   // Completed trips: two cards across, each with its photo peeking over the top
+        const w = (width - space.s20 * 2 - space.s24) / 2;
+        return <View style={s.grid}>{n(4).map((i) => (<View key={i} style={{ width: w }}><Box h={20} style={s.peek} />
+          <Box h={160} r={radius.xLarge} style={s.cardFoot}><Bar w="65%" h={20} style={{ ...on, borderRadius: 6 }} /><Bar w="85%" h={30} style={{ ...on, borderRadius: 8 }} /><Bar w="55%" h={12} style={on} /></Box></View>))}</View>;
+      }
       case "stamps": {   // the Travel passport page: one closed book, 1 : 1.4, as large as the space under the heading allows
         const w = Math.floor(Math.min(width - space.s20 * 2 - 24, (height - 250) / 1.4));
         return <View style={s.center}><Box h={Math.round(w * 1.4)} r={radius.card} style={{ width: w }} /></View>;
@@ -93,7 +102,7 @@ export function Skeleton({ label, variant = "block" }: { label: string; variant?
           <Box key={i} r={radius.tile} style={s.planCard}><View style={s.planTime}><Bar w={64} h={14} style={on} /></View>
             <Row style={s.planInner}><Box h={80} r={radius.card} style={{ width: 80 }} /><View style={s.lines}><Bar w="80%" /><Bar w="100%" h={12} /><Bar w="60%" h={12} /></View></Row></Box>))}</>;
       case "balances":   // the Balances page: "Your balance" card, then the debts and totals
-        return <><View style={[s.outlined, s.inner]}><Bar w="30%" h={14} /><Bar w="60%" h={30} /></View><Balances /></>;
+        return <><View style={s.center}><Bar w="30%" h={14} /><Bar w="70%" h={30} /></View><Balances /></>;
       case "balanceCards":   // the Expenses tab's Balances view
         return <Balances />;
       case "expenses":   // the total spent card, the Transactions | Balances switch, then a day's heading and its card of transactions
@@ -106,10 +115,11 @@ export function Skeleton({ label, variant = "block" }: { label: string; variant?
           <View style={[s.outlined, s.inner]}><Row style={s.rowBetween}><Bar w="20%" h={14} /><Bar w="35%" /></Row><View style={s.hairFull} /><Row style={s.rowBetween}><Bar w="25%" h={14} /><Bar w="35%" /></Row></View>
           <Row style={{ ...s.rowBetween, ...s.split }}><Bar w="28%" /><Box h={28} r={radius.pill} style={{ width: 84 }} /></Row>
           <View style={[s.outlined, s.people]}>{n(3).map((i) => <Row key={i} style={s.personRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="22%" h={12} /></View><Bar w={72} /></Row>)}</View></>;
-      case "summaryBody":   // the completed trip page below its header: total card and the three options
-        return <><Box h={200} r={radius.sheet} style={s.inner}><Bar w="25%" h={14} style={on} /><Bar w="45%" h={40} style={on} /><Bar w="55%" h={14} style={on} /><Bar w="30%" h={14} style={on} /></Box><View style={s.options}>{n(3).map((i) => <Row key={i} style={s.optionRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="60%" h={12} /></View></Row>)}</View></>;
-      case "summaryCards":   // the end-trip page: the total in the middle, then a card of three rows
-        return <><View style={s.center}><Bar w="55%" h={40} /><Bar w="25%" h={14} /></View><Box h={170} r={radius.card} /></>;
+      case "summaryBody":   // the completed trip page below its header: the total and details, then where to go next
+        return <><View style={s.center}><Bar w="55%" h={40} /><Bar w="25%" h={14} /></View><SummaryDetails />
+          <View style={s.options}>{n(3).map((i) => <Row key={i} style={s.optionRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="60%" h={12} /></View></Row>)}</View></>;
+      case "summaryCards":   // the end-trip page: the total in the middle, two tiles, the settle-up line
+        return <><View style={s.center}><Bar w="55%" h={40} /><Bar w="25%" h={14} /></View><SummaryDetails /></>;
       case "expenseForm":   // what it was for and the amount in the middle, then the card of choices
         return <><View style={s.center}><Bar w="50%" h={18} /><Bar w="55%" h={48} /></View><RowsCard count={3} /></>;
       case "payment":   // the amount, who paid whom, and From | To
@@ -129,7 +139,7 @@ export function Skeleton({ label, variant = "block" }: { label: string; variant?
         return n(5).map((i) => <Row key={i} style={s.placeRow}><Box h={64} r={radius.card} style={{ width: 64 }} /><View style={s.lines}><Bar w="60%" /><Bar w="35%" h={12} /><Bar w="85%" h={12} /></View><Dot /></Row>);
       case "memories":   // a photo (4:3), a line of text and the byline
         return n(2).map((i) => (
-          <Box key={i} r={radius.sheet} style={s.memory}><Box h={Math.round((width - space.s40 - space.s16) * 0.75)} r={radius.card} style={s.photo} /><Bar w="70%" style={on} /><Row><Box h={24} r={radius.pill} style={{ ...on, width: 24 }} /><Bar w="40%" h={12} style={on} /></Row></Box>));
+          <View key={i} style={[s.outlined, s.memory]}><Box h={Math.round((width - space.s40 - space.s16) * 0.75)} r={radius.card} /><Bar w="70%" /><Row><Box h={24} r={radius.pill} style={{ width: 24 }} /><Bar w="40%" h={12} /></Row></View>));
       case "dayChips":
         return <Row>{n(4).map((i) => <Box key={i} h={32} r={radius.pill} style={{ width: 96 }} />)}</Row>;
       case "greetingName":
@@ -173,19 +183,22 @@ const s = StyleSheet.create({
   avatars: { gap: -space.s8, marginTop: space.s8 },
   section: { marginTop: space.s8 },
   field: { gap: space.s8 },
-  options: { borderRadius: radius.sheet, borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space.s24 },
+  peek: { marginHorizontal: space.s16, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
+  cardFoot: { alignItems: "center", justifyContent: "flex-end", gap: space.s8, paddingBottom: space.s16 },
+  options: { borderRadius: radius.card, borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   optionRow: { padding: space.s16 },
   memory: { padding: space.s8, gap: space.s12 },
-  photo: { backgroundColor: color.paper },
   spacer: { flex: 1 },
   outlined: { borderWidth: 1, borderColor: color.outline, borderRadius: radius.card, borderCurve: "continuous" },
-  debtRow: { gap: space.s12, minHeight: 48, paddingVertical: space.s4 },
+  debtRow: { gap: space.s12, minHeight: 64, paddingHorizontal: space.s16 },
   personHead: { gap: space.s12, minHeight: 48, padding: space.s16 },
   amounts: { alignItems: "flex-end", gap: space.s8 },
   rowsCard: { borderWidth: 1, borderColor: color.borderNeutral, borderRadius: radius.card, borderCurve: "continuous" },
   formRow: { minHeight: 56, paddingHorizontal: space.s16, paddingVertical: space.s8 },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   hairFull: { height: 1, backgroundColor: color.outline },
+  tilePair: { gap: space.s12 },
   people: { paddingHorizontal: space.s16 },
   planCard: { backgroundColor: color.softGrey, padding: space.s4 },
   planTime: { paddingHorizontal: space.s12, paddingVertical: space.s12 },

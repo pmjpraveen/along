@@ -17,6 +17,7 @@ import { Stamp } from "../../../src/components/Stamp";
 import { inkFor, shapeFor } from "../../../src/domain/stampShape";
 import { TripCover } from "../../../src/components/TripCover";
 import { TripNameTag } from "../../../src/components/TripNameTag";
+import { TripSummaryCards } from "../../../src/components/TripSummaryCards";
 import { listMembers, Member } from "../../../src/api/members";
 import { deleteTrip, loadTripStatus } from "../../../src/api/trips";
 import { Dialog } from "../../../src/components/Dialog";
@@ -118,16 +119,7 @@ export default function Summary() {
         {state === null && <View style={s.content}><Skeleton label="Loading trip summary details" variant="summaryBody" /></View>}
         {sm && (
           <View style={s.content}>
-            <View accessible style={s.total}>
-              <Text maxFontSizeMultiplier={1.4} style={s.label}>Total spent</Text>
-              <Text maxFontSizeMultiplier={1.3} style={s.big}>{money(sm.total_spend_minor)}</Text>
-              <Text maxFontSizeMultiplier={1.4} style={s.body}>
-                {sm.outstanding_minor === 0 ? "Everyone's settled up." : `${money(sm.outstanding_minor)} still to settle`}
-              </Text>
-              <View style={s.line} />
-              <Text maxFontSizeMultiplier={1.4} style={s.body}>{sm.people} {sm.people === 1 ? "person" : "people"}</Text>
-              <Text maxFontSizeMultiplier={1.4} style={s.body}>{sm.activities} {sm.activities === 1 ? "activity" : "activities"} planned</Text>
-            </View>
+            <TripSummaryCards summary={sm} />
             <View style={s.list}>
               <ListItem title="Recap" subtitle="A card to share, with the trip's highlights" leading={icon(Share2)} trailing="chevron" onPress={() => go("recap")} />
               <View style={s.hair} />
@@ -174,12 +166,7 @@ const s = StyleSheet.create({
   badge: { alignSelf: "center" },
   place: { flexDirection: "row", alignItems: "center", gap: space.s4 },
   gap: { gap: space.s8 },
-  body: { ...type.fieldValue, color: color.charcoal },
-  total: { gap: space.s4, padding: space.s20, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
-  label: { ...type.fieldValue, color: color.charcoal },
-  big: { ...type.display, fontSize: 40, lineHeight: 46, letterSpacing: track(40), color: color.brandBlack, fontVariant: ["tabular-nums"] },
-  line: { height: 1, backgroundColor: color.borderNeutral, marginVertical: space.s8 },
-  list: { borderRadius: radius.sheet, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
+  list: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   iconDanger: { backgroundColor: tint.danger },

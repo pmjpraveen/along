@@ -68,10 +68,10 @@ test("7.2 a completion that earned no stamp (the trip has not started) shows non
 test("7.5 the owner sees people, activities, total spend and the outstanding balance before confirming", async () => {
   await render(<Complete />);
   expect(await screen.findByText("Goa, India · 1 Dec - 5 Dec")).toBeTruthy();
-  expect(screen.getByText("4 people")).toBeTruthy();
-  expect(screen.getByText("6 activities planned")).toBeTruthy();
+  expect(screen.getByLabelText("4 people")).toBeTruthy();
+  expect(screen.getByLabelText("6 activities planned")).toBeTruthy();
   expect(screen.getByText("₹12,345.00")).toBeTruthy();
-  expect(screen.getByText("₹450.00 still to settle")).toBeTruthy();
+  expect(screen.getByLabelText("₹450.00 still to settle")).toBeTruthy();
   expect(mockComplete).not.toHaveBeenCalled();
 });
 
@@ -97,5 +97,5 @@ test("7.5 when the summary cannot be loaded there is no confirm button, only ret
 test("7.5 a settled trip says so before confirming", async () => {
   mockSummary.mockResolvedValue({ ok: true, summary: { ...summary, outstanding_minor: 0 } });
   await render(<Complete />);
-  expect(await screen.findByText("Everyone's settled up.")).toBeTruthy();
+  expect(await screen.findByLabelText("Everyone's settled up.")).toBeTruthy();
 });

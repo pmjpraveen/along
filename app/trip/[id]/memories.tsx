@@ -136,14 +136,13 @@ export default function Memories() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never" refreshControl={pull} contentContainerStyle={[s.content, { paddingTop: contentTop, paddingBottom: bottom + space.s24 }]}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="never" refreshControl={pull} contentContainerStyle={[s.content, { paddingTop: contentTop, paddingBottom: space.s24 }]}>
         <View style={s.head}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Memories</Text>
           <Text maxFontSizeMultiplier={1.4} style={s.body}>Photos and notes from the trip, shared with everyone on it.</Text>
         </View>
 
         <View style={s.add}>
-          <PrimaryButton label={busy && pending ? "Uploading…" : "Add a photo"} onPress={pickPhoto} />
           {linking ? (
             <View style={s.linkBox}>
               <TextField label="Google Photos link" placeholder="Paste a shared album or photo link" value={link} onChangeText={(v) => { setLink(v); setLinkError(null); }}
@@ -208,6 +207,10 @@ export default function Memories() {
           ))
         )}
       </Animated.ScrollView>
+      {/* The one primary action stays at the bottom, as on the Guests page. */}
+      <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+        <PrimaryButton label={busy && pending ? "Uploading…" : "Add a photo"} onPress={pickPhoto} />
+      </View>
       <BottomSheet visible={!!menu} onClose={() => setMenu(null)} onClosed={() => { const next = after.current; after.current = null; next?.(); }} title="Options">
         <SheetRows>
           {menu?.type === "note" && <ListItem title="Edit note" leading={<View style={s.icon}><Pencil size={22} color={color.iconInk} strokeWidth={1.75} /></View>} trailing="chevron" onPress={() => startEdit(menu)} />}
@@ -240,7 +243,8 @@ const s = StyleSheet.create({
   more: { position: "absolute", top: space.s12, right: space.s12, zIndex: 1, width: 36, height: 36, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
   icon: { width: 44, height: 44, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
   iconDanger: { backgroundColor: tint.danger },
-  memory: { gap: space.s12, padding: space.s8, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
+  memory: { gap: space.s12, padding: space.s8, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral },
+  footer: { paddingHorizontal: space.s20, paddingTop: space.s12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.borderNeutral },
   linkBox: { gap: space.s12 },
   linkCard: { borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.paper },
   linkPicture: { width: "100%", aspectRatio: 16 / 9, alignItems: "center", justifyContent: "center", backgroundColor: color.neutralWash },

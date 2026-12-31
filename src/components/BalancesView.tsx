@@ -77,8 +77,8 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
       {transfers.length > 0 && (
         <>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={[s.section, !showMine && s.sectionFirst]}>Who owes whom</Text>
-          <View>
-            {[...transfers].sort((x, y) => Number(y.from === mine?.memberId || y.to === mine?.memberId) - Number(x.from === mine?.memberId || x.to === mine?.memberId)).map((x) => {
+          <View style={s.debts}>
+            {[...transfers].sort((x, y) => Number(y.from === mine?.memberId || y.to === mine?.memberId) - Number(x.from === mine?.memberId || x.to === mine?.memberId)).map((x, i) => {
               const text = x.from === mine?.memberId ? `You owe ${nameOf(x.to)}` : x.to === mine?.memberId ? `${nameOf(x.from)} owes you` : `${nameOf(x.from)} owes ${nameOf(x.to)}`;
               const amount = formatMinor(x.amountMinor, state.currency.exponent, state.currency.code);
               const payer = whoIs(x.from);
@@ -90,11 +90,16 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
                   {canSettle(x) && <ChevronRight size={22} color={color.slate} strokeWidth={2} />}
                 </>
               );
-              return canSettle(x) ? (
-                <Pressable key={`${x.from}-${x.to}`} accessibilityRole="button" accessibilityLabel={`Record a payment: ${text}, ${amount}`}
+              return (
+                <View key={`${x.from}-${x.to}`}>
+                  {i > 0 && <View style={s.hair} />}
+                  {canSettle(x) ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={`Record a payment: ${text}, ${amount}`}
                   onPress={() => open_(x)} style={({ pressed }) => [s.row, pressed && s.pressed]}>{content}</Pressable>
               ) : (
-                <View key={`${x.from}-${x.to}`} accessible style={s.row}>{content}</View>
+                <View accessible style={s.row}>{content}</View>
+                  )}
+                </View>
               );
             })}
           </View>
@@ -143,9 +148,9 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
 
 const s = StyleSheet.create({
   gap: { gap: space.s8 },
-  mine: { gap: space.s4, padding: space.s20, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
+  mine: { alignItems: "center", gap: space.s4, paddingVertical: space.s16 },
   mineLabel: { ...type.fieldValue, color: color.charcoal },
-  mineText: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.brandBlack, fontVariant: ["tabular-nums"] },
+  mineText: { ...type.display, textAlign: "center", fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.brandBlack, fontVariant: ["tabular-nums"] },
   section: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian, marginTop: space.s16, marginBottom: space.s12 },
   cards: { gap: space.s12 },
   card: { padding: space.s16, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
@@ -159,7 +164,9 @@ const s = StyleSheet.create({
   fact: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: space.s12, minHeight: 28 },
   factLabel: { ...type.fieldMessage, color: color.slate, flexShrink: 1 },
   factValue: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"] },
-  row: { flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 48, paddingVertical: space.s4 },
+  debts: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline, overflow: "hidden" },
+  hair: { height: 1, backgroundColor: color.outline, marginHorizontal: space.s16 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 64, paddingHorizontal: space.s16, paddingVertical: space.s8 },
   rowName: { ...type.fieldValue, flex: 1, color: color.obsidian },
   rowAmount: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"], textAlign: "right" },
   pressed: { opacity: 0.7 },
