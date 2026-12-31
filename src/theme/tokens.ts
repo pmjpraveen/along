@@ -123,3 +123,6 @@ export const iconButtonFill = { backgroundColor: color.paper, borderWidth: 1, bo
 
 // The band of light on a loading placeholder.
 export const shimmer = "linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0))";
+
+// The blue payment card behind Total spent: bright at the top left, deepening to the bottom right.
+export const blueCardFill = { backgroundColor: palette.blue[700], experimental_backgroundImage: `linear-gradient(135deg, ${palette.blue[600]}, ${palette.blue[700]} 55%, ${palette.blue[800]})` } as const;

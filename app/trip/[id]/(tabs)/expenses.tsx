@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../../src/api/balances";
 import { deleteExpense, ExpensesResult, listExpenses, loadExpenseAccess } from "../../../../src/api/expenses";
 import { Alert } from "../../../../src/components/Alert";
-import { glossFill, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
+import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { CategoryIcon } from "../../../../src/components/CategoryIcon";
 import { short } from "../../../../src/domain/trip";
 import { groupByDay } from "../../../../src/domain/expenseDays";
@@ -27,8 +27,9 @@ import { formatMinor, moneyParts } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { color, font, radius, shadow, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { color, font, radius, shadow, space, type, track, iconButtonFill, blueCardFill, palette } from "../../../../src/theme/tokens";
 import { AlongLogo } from "../../../../src/components/AlongLogo";
+import Svg, { Path } from "react-native-svg";
 import { CardPattern } from "../../../../src/components/CardPattern";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
@@ -121,8 +122,11 @@ export default function Expenses() {
         {/* Shaped like a payment card (85.6 x 54), and no shorter when large text needs more room. */}
         <View style={[s.summary, { minHeight: (screenW - space.s20 * 2) / 1.586 }]}>
           <CardPattern>
-            <View style={s.watermark}><AlongLogo width={(screenW - space.s20 * 2) * 1.05} /></View>
+            <View style={s.watermark}><AlongLogo width={(screenW - space.s20 * 2) * 1.05} fill={palette.blue[300]} /></View>
           </CardPattern>
+          <View style={s.ribbon} pointerEvents="none">
+            <Svg width={38} height={76}><Path d="M3 -3H35V72L19 58L3 72Z" fill={color.brandBlack} stroke={palette.blue[300]} strokeWidth={3} strokeLinejoin="round" /></Svg>
+          </View>
           <View style={s.cardTop}>
             <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={s.cardName}>{ok.trip?.name ?? ""}</Text>
           </View>
@@ -229,16 +233,17 @@ const s = StyleSheet.create({
   dayInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   dayTitle: { ...type.fieldMessage, fontSize: 12, lineHeight: 18, textTransform: "uppercase", fontFamily: font.bold, letterSpacing: 1, flex: 1, color: color.obsidian, fontVariant: ["tabular-nums"] },
   dayTotal: { ...type.fieldMessage, fontSize: 12, lineHeight: 18, textTransform: "uppercase", fontFamily: font.bold, letterSpacing: 1, textAlign: "right", color: color.charcoal, fontVariant: ["tabular-nums"] },
-  summary: { ...glossFill, overflow: "hidden", justifyContent: "space-between", gap: space.s16, padding: space.s24, borderRadius: radius.card, borderCurve: "continuous", ...shadow.itemLight },
+  summary: { ...blueCardFill, overflow: "hidden", justifyContent: "space-between", gap: space.s16, padding: space.s24, borderRadius: radius.card, borderCurve: "continuous", ...shadow.itemLight },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   cardName: { ...type.label, flex: 1, color: color.paper },
   watermark: { position: "absolute", right: -space.s24, bottom: 0 },
   inner: { gap: space.s4 },
-  innerLabel: { ...type.fieldMessage, color: color.paper, opacity: 0.7 },
+  innerLabel: { ...type.fieldMessage, color: palette.blue[200] },
   amountRow: { flexDirection: "row", alignItems: "flex-start", gap: space.s4 },
   symbol: { ...type.display, fontSize: 26, lineHeight: 32, marginTop: space.s4, color: color.paper },
   total: { flexShrink: 1, ...type.display, fontSize: 44, lineHeight: 52, letterSpacing: track(44), color: color.paper, fontVariant: ["tabular-nums"] },
   balance: { ...type.label, color: color.paper },
+  ribbon: { position: "absolute", top: 0, right: space.s24 },
   section: { ...type.fieldValue, color: color.charcoal, marginTop: space.s16 },
   // Opaque, so the red Delete behind a swiped row stays hidden until the row is moved.
   tx: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 72, paddingVertical: space.s16, paddingHorizontal: space.s16, backgroundColor: color.paper },
