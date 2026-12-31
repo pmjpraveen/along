@@ -24,7 +24,7 @@ The app moved from the green look to a neutral one. Where a section further down
 - The big amount input is only for the main Amount. Per-person fields in a split are ordinary inputs on the same row as the person's name, with the percent sign after the number. When a split adds up, nothing is shown; only what is left or over is.
 
 **Choices**
-- Chips (`Chip`): 32pt pills. Selected `#444444` with a white label; unselected `#f4f4f4` at 85% with a `#444444` label. The touch area is taller than the pill.
+- Chips (`Chip`): 32pt pills. Selected is the glossy black fill with a white label; unselected white with a 1pt `color.outline` border and an Obsidian label. A plain status tag (`Badge` info) is the same white outlined pill. Greys are neutral, never green-tinted. The touch area is taller than the pill.
 - Checkboxes and radios: chosen is a black fill with a white tick or dot; unchosen is a grey outline.
 - Calendar: the selected day or range is `#444444` with white numbers; weeks start on Sunday.
 
@@ -442,7 +442,7 @@ Example Component Prompts
 
 1. Primary button: the shared `Button`, a 52 tall pill with the glossy black gradient and a white `type.buttonLarge` label; held, the gradient goes a shade darker.
 
-2. Chip: the shared `Chip`, 32 tall pill; selected `color.iconInk` with a white label, unselected `color.softGrey` at 85% with an `iconInk` label.
+2. Chip: the shared `Chip`, 32 tall pill; selected glossy black with a white label, unselected white with a `color.outline` border.
 
 3. Participant avatar item: a circular avatar (photo, or initials in `color.iconInk` on `color.softGrey`), name below in `type.fieldMessage`, one line. Guest: dashed 1.5px `color.slate` ring plus a Guest tag.
 

@@ -18,8 +18,8 @@ export const palette = {
 export const product = {
   content: { primary: "#0f0f0f", secondary: "rgba(15,15,15,0.5)", tertiary: "rgba(15,15,15,0.5)" },   // primary text, then the same ink at half strength for everything secondary or quieter
   interactive: { secondary: "#868685" },                                         // placeholder text and disabled labels
-  background: { screen: "#ffffff", neutral: "rgba(22,51,0,0.08)" },              // #16330014
-  border: { neutral: "rgba(14,15,12,0.12)" },                                     // #0e0f0c1f
+  background: { screen: "#ffffff", neutral: "rgba(15,15,15,0.05)" },
+  border: { neutral: "rgba(15,15,15,0.1)" },
   sentiment: { negative: palette.red[600], positive: palette.green[700], warning: palette.yellow[300] },
 } as const;
 
@@ -41,8 +41,8 @@ export const color = {
    dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: palette.magenta[600], mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", skeleton: "#e8e8e8", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: palette.yellow[900], updateGold: palette.yellow[300], alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
-  // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.
-  neutralSolid: "#ecefeb",
+  // The neutral wash flattened onto white, for surfaces that overlap and so must not show through each other.
+  neutralSolid: "#f3f3f3",
   // Not in the Figma palette.
   signalBlue: palette.blue[800],
 } as const;

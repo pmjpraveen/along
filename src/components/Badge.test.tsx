@@ -9,7 +9,7 @@ const boxOf = (label: string) => flat(screen.getByText(label).parent!);
 test("each variant has its own tint and text colour, from the design system's palette", async () => {
   const cases: [BadgeVariant, string, string, string][] = [
     ["error", "Error", tint.error, color.alarmRed],
-    ["info", "Info", color.neutralWash, color.charcoal],
+    ["info", "Info", color.paper, color.obsidian],
     ["success", "Success", tint.success, color.charcoal],
     ["warning", "Alert/warning", tint.warning, color.darkGold],
     ["neutral", "Neutral", tint.neutral, color.signalBlue],
