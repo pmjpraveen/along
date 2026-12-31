@@ -5,7 +5,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { PASSPORTS } from "../domain/countries";
+import { PASSPORTS, countryName } from "../domain/countries";
 import { Half, bookHalves, lastSpread } from "../domain/passportBook";
 import { scatter } from "../domain/passportPage";
 import type { Impression } from "../domain/stampShape";
@@ -218,7 +218,7 @@ function PageView({ half, idx, w, h, cellW, count, holder, light, onOpenStamp, o
     const base = (holder?.country && PASSPORTS[holder.country]?.cover) || passportArt.defaultCover;
     return (
       <View style={[s.pageRight, { width: w, height: h, backgroundColor: base }, !light && s.coverShadow]}>
-        <View style={[s.page, s.pageRight, { width: w, height: h }]}><PassportCover w={w} h={h} base={base} /></View>
+        <View style={[s.page, s.pageRight, { width: w, height: h }]}><PassportCover w={w} h={h} base={base} country={holder?.country ? countryName(holder.country) : undefined} /></View>
       </View>
     );
   }

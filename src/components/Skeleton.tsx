@@ -88,7 +88,7 @@ export function Skeleton({ label, variant = "block" }: { label: string; variant?
           <Box h={160} r={radius.xLarge} style={s.cardFoot}><Bar w="65%" h={20} style={{ ...on, borderRadius: 6 }} /><Bar w="85%" h={30} style={{ ...on, borderRadius: 8 }} /><Bar w="55%" h={12} style={on} /></Box></View>))}</View>;
       }
       case "stamps": {   // the Travel passport page: one closed book, 1 : 1.4, as large as the space under the heading allows
-        const w = Math.floor(Math.min(width - space.s20 * 2 - 24, (height - 250) / 1.4));
+        const w = Math.floor(Math.min(width - 24, (height - 250) / 1.4));
         return <View style={s.center}><Box h={Math.round(w * 1.4)} r={radius.card} style={{ width: w }} /></View>;
       }
       case "inviteCard":   // the join preview card

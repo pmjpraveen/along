@@ -62,9 +62,9 @@ export default function Passport() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  head: { gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
-  heading: { ...type.pageTitle, color: color.brandBlack },
+  head: { alignItems: "center", gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
+  heading: { ...type.pageTitle, textAlign: "center", color: color.brandBlack },
   gap: { gap: space.s8 },
-  book: { flex: 1 },
-  body: { ...type.fieldValue, color: color.charcoal },
+  book: { flex: 1, marginHorizontal: -space.s20 },   // the book takes the full width, past the page's side margins
+  body: { ...type.fieldValue, textAlign: "center", color: color.charcoal },
 });
