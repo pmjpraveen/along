@@ -30,7 +30,7 @@ import { LeatherTexture } from "../src/components/LeatherTexture";
 import { PassportShine } from "../src/components/PassportShine";
 import { compactDate } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
-import { color, font, radius, space, type, passportArt, track, iconButtonFill, tint } from "../src/theme/tokens";
+import { color, font, radius, space, type, passportArt, track, tint, shadow } from "../src/theme/tokens";
 
 // Me: a big avatar, my details, and my Travel Passport (a count of trips and one stamp per completed trip, most recent first).
 // Tap a stamp to reopen that trip's summary.
@@ -108,7 +108,7 @@ export default function Profile() {
     setConfirmDelete(false);
     if (!r.ok) setError(r.message);
   };
-  const icon = (I: typeof Globe, danger?: boolean) => <View style={[s.icon, danger && s.iconDanger]}><I size={20} color={danger ? color.alarmRed : color.iconInk} strokeWidth={1.75} /></View>;
+  const icon = (I: typeof Globe, danger?: boolean) => <View style={[s.icon, danger && s.iconDanger]}><I size={24} color={danger ? color.alarmRed : color.obsidian} strokeWidth={1.5} /></View>;
   // The cover takes its colour from the passport of my country (teal until one is chosen).
   const passport = me?.country ? PASSPORTS[me.country] : undefined;
   const cover = passport?.cover ?? passportArt.defaultCover;
@@ -119,20 +119,35 @@ export default function Profile() {
     <View style={s.screen}>
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} style={s.scroll} refreshControl={pull} contentContainerStyle={[s.content, { paddingTop: contentTop, paddingBottom: bottom + space.s24 }]}>
 
-        <View style={s.avatar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Change profile picture" onPress={() => (me?.avatarUrl ? open("photo") : changePhoto())} hitSlop={space.s8}>
-            <Avatar name={me?.name ?? ""} uri={me?.avatarUrl} size={72} />
-            <View style={s.camera}>{me?.avatarUrl ? <Pencil size={22} color={color.iconInk} strokeWidth={2} /> : <Camera size={22} color={color.iconInk} strokeWidth={2} />}</View>
-          </Pressable>
-          {me ? <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.name}>{me.name}</Text> : <Skeleton label="Loading your name" variant="profileName" />}
-        </View>
+        <Text maxFontSizeMultiplier={1.2} style={s.heading}>Profile</Text>
 
-        {!me && <Skeleton label="Loading your details" variant="profileCard" />}
-        {me && (
-          <View accessible style={s.card}>
-            <View style={s.row}><Text maxFontSizeMultiplier={1.4} style={s.label}>Email</Text><Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.value}>{me.email}</Text></View>
+        {/* Who I am on the left, what I have done on the right. */}
+        <View style={s.hero}>
+          <View style={s.who}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Change profile picture" onPress={() => (me?.avatarUrl ? open("photo") : changePhoto())} hitSlop={space.s8}>
+              <Avatar name={me?.name ?? ""} uri={me?.avatarUrl} size={96} />
+              <View style={s.camera}>{me?.avatarUrl ? <Pencil size={18} color={color.iconInk} strokeWidth={2} /> : <Camera size={18} color={color.iconInk} strokeWidth={2} />}</View>
+            </Pressable>
+            {me ? (
+              <>
+                <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} numberOfLines={2} style={s.name}>{me.name}</Text>
+                <Text maxFontSizeMultiplier={1.3} numberOfLines={1} ellipsizeMode="middle" style={s.email}>{me.email}</Text>
+              </>
+            ) : <Skeleton label="Loading your name" variant="profileName" />}
           </View>
-        )}
+          <View style={s.stats}>
+            {[
+              { label: "Trips", value: state?.ok ? String(stamps.length) : "–" },
+              { label: "Places", value: state?.ok ? String(new Set(stamps.map((x) => x.destination_name)).size) : "–" },
+              { label: "Member since", value: me?.since.slice(0, 4) ?? "–" },
+            ].map((x, i) => (
+              <View key={x.label} accessible accessibilityLabel={`${x.label}: ${x.value}`} style={[s.stat, i > 0 && s.statLine]}>
+                <Text maxFontSizeMultiplier={1.3} style={s.statValue}>{x.value}</Text>
+                <Text maxFontSizeMultiplier={1.3} style={s.statLabel}>{x.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
 
         <Pressable accessibilityRole="button" accessibilityLabel="Passport" accessibilityHint="Opens your passport" disabled={!state?.ok} dip={false}
           onPress={() => router.push("/passport")} style={[s.card, s.passportCard]} onLayout={(e) => setCoverSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}>
@@ -182,24 +197,23 @@ export default function Profile() {
 
         {error && <Alert variant="negative">{error}</Alert>}
 
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.group}>Settings</Text>
-        <View style={s.list}>
-          <ListItem title="Country" subtitle={countryName(me?.country ?? null)} leading={icon(Globe)} trailing="chevron" onPress={() => open("country")} />
-          <View style={s.hair} />
-          <ListItem title="Preferred currency" subtitle={me?.currency ? `${currencies.find((c) => c.code === me.currency)?.name ?? me.currency} · ${me.currency}` : "Not set. New trips use INR"} leading={icon(Coins)} trailing="chevron" onPress={openCurrency} />
+        <View style={s.prefs}>
+          {[
+            { title: "Country", value: countryName(me?.country ?? null), art: me?.country ? <Flag code={me.country} width={40} /> : <Globe size={28} color={color.obsidian} strokeWidth={1.5} />, onPress: () => open("country") },
+            { title: "Preferred currency", value: me?.currency ? `${currencies.find((c) => c.code === me.currency)?.name ?? me.currency} · ${me.currency}` : "Not set. New trips use INR", art: <Coins size={28} color={color.obsidian} strokeWidth={1.5} />, onPress: openCurrency },
+          ].map((c) => (
+            <Pressable key={c.title} accessibilityRole="button" accessibilityLabel={`${c.title}, ${c.value}`} onPress={c.onPress} style={s.pref}>
+              <View style={s.prefArt}>{c.art}</View>
+              <Text maxFontSizeMultiplier={1.3} style={s.prefTitle}>{c.title}</Text>
+              <Text maxFontSizeMultiplier={1.3} style={s.prefValue}>{c.value}</Text>
+            </Pressable>
+          ))}
         </View>
 
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.group}>Support</Text>
         <View style={s.list}>
           <ListItem title="Privacy policy" leading={icon(Shield)} trailing="chevron" onPress={() => router.push("/privacy")} />
-          <View style={s.hair} />
           <ListItem title="Terms of use" leading={icon(FileText)} trailing="chevron" onPress={() => router.push("/terms")} />
-        </View>
-
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.group}>Account</Text>
-        <View style={s.list}>
           <ListItem title="Log out" leading={icon(LogOut)} trailing="chevron" onPress={logOut} />
-          <View style={s.hair} />
           <ListItem title="Delete account" subtitle="Shared expenses stay on trips" leading={icon(Trash2, true)} destructive trailing="chevron" onPress={() => setConfirmDelete(true)} />
         </View>
         <Text accessibilityLabel={appVersionLabel()} maxFontSizeMultiplier={1.3} style={s.version}>{appVersionLabel()}</Text>
@@ -239,15 +253,23 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  avatar: { alignItems: "center", gap: space.s12, marginVertical: space.s8 },
+  prefs: { flexDirection: "row", gap: space.s12, zIndex: 1 },   // above the rows, whose white would cut the shadow off
+  pref: { flex: 1, padding: space.s16, gap: space.s4, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.paper, ...shadow.floating },
+  prefArt: { minHeight: 40, justifyContent: "center", marginBottom: space.s8 },
+  prefTitle: { ...type.label, color: color.obsidian },
+  prefValue: { ...type.fieldMessage, color: color.charcoal },
+  heading: { ...type.pageTitle, color: color.obsidian },
+  hero: { flexDirection: "row", alignItems: "center", gap: space.s16, padding: space.s20, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.paper, ...shadow.floating },
+  who: { flex: 3, alignItems: "center", gap: space.s8 },
+  name: { ...type.sheetTitle, fontSize: 24, lineHeight: 30, letterSpacing: track(24), color: color.obsidian, textAlign: "center" },
+  email: { ...type.fieldMessage, color: color.charcoal },
+  stats: { flex: 2 },
+  stat: { paddingVertical: space.s12 },
+  statLine: { borderTopWidth: 1, borderTopColor: color.outline },
+  statValue: { ...type.sheetTitle, fontSize: 22, lineHeight: 28, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  statLabel: { ...type.fieldMessage, color: color.obsidian },
   camera: { position: "absolute", right: -2, bottom: -2, width: 28, height: 28, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, borderWidth: 1, borderColor: color.borderNeutral, alignItems: "center", justifyContent: "center" },
   card: { padding: space.s20, gap: space.s12, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
-  name: { ...type.sheetTitle, fontSize: 26, lineHeight: 32, letterSpacing: track(26), color: color.obsidian, textAlign: "center" },
-  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s16, minHeight: 32 },
-  label: { ...type.fieldValue, color: color.charcoal },
-  value: { ...type.fieldValue, flexShrink: 1, color: color.obsidian },
-  section: { ...type.fieldValue, color: color.obsidian },
   cover: { height: 80, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
   inset: { flex: 1, paddingHorizontal: space.s12, paddingTop: space.s8 },
   page: { flex: 1, paddingHorizontal: space.s16, paddingTop: space.s16, borderTopLeftRadius: radius.tile, borderTopRightRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.paper, gap: 2 },
@@ -258,11 +280,9 @@ const s = StyleSheet.create({
   passportTitle: { ...type.fieldValue, fontFamily: font.semibold, letterSpacing: 2, textTransform: "uppercase", color: GOLD },
   frame: { position: "absolute", top: 6, left: 6, right: 6, bottom: 6, borderRadius: radius.tile, borderCurve: "continuous", borderWidth: 1, borderColor: passportArt.goldFrame },
   gap: { gap: space.s8 },
-  group: { ...type.fieldValue, fontFamily: font.semibold, color: color.obsidian, marginTop: space.s8 },
-  list: { borderRadius: radius.sheet, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
-  hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
-  icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  iconDanger: { backgroundColor: tint.danger },
+  list: { marginHorizontal: -space.s16 },   // rows pad themselves, so their icons line up with the cards
+  icon: { width: 40, height: 24, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
+  iconDanger: { height: 40, backgroundColor: tint.danger },
   flag: { width: 40, alignItems: "center" },
   body: { ...type.fieldValue, color: color.charcoal },
   version: { ...type.fieldMessage, color: color.charcoal, textAlign: "center", marginTop: space.s8 },

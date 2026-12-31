@@ -584,6 +584,8 @@ Every page uses it except Home and the trip page with the map. Slide-up screens 
 
 Every sheet and slide-up screen has a `Grabber` at its top edge: 48 by 5, `color.softGreyDeep`, 8 from the top. It is the close button (label "Close", 96 by 44 touch area).
 
+Profile: large title, then a raised white card (`shadow.floating`) with avatar, name and email on the left and Trips, Places and Member since on the right; the passport card; Country and Preferred currency as two raised cards side by side; then plain rows with 24pt line icons, with no dividers, headings or boxes.
+
 ## Empty states
 
 Every empty screen is `EmptyState`: a 56pt black disc with a grey ring and the screen's icon, an 18 semibold headline, one or two 14/22 lines, and at most small grey pill buttons. No illustrations. Loading stays a skeleton: `color.skeleton` shapes with a soft white diagonal band (45°, 140 wide) sweeping left to right every 1.4 s; with Reduce Motion the shapes hold still.

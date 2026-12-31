@@ -7,7 +7,7 @@ import { Pressable } from "./Pressable";
 import { initialsOf } from "../domain/initials";
 import { color, font, radius } from "../theme/tokens";
 
-export const AVATAR_SIZES = [16, 24, 32, 40, 48, 56, 72] as const;
+export const AVATAR_SIZES = [16, 24, 32, 40, 48, 56, 72, 96] as const;
 export type AvatarSize = (typeof AVATAR_SIZES)[number];
 
 type Props = {
@@ -23,7 +23,7 @@ type Props = {
 };
 
 // The design system's avatar (Figma "avatar"): a circle with initials on light grey (#444444, medium weight), a
-// photo, or an icon. Seven sizes, 16 to 72. Guests keep the same size and spacing as everyone, with a dashed ring.
+// photo, or an icon. Eight sizes, 16 to 96. Guests keep the same size and spacing as everyone, with a dashed ring.
 export function Avatar({ name = "", uri, size = 40, icon, guest = false, selected = false, badge, notification = false, tint }: Props) {
   const label = [name, guest ? "guest" : null, selected ? "selected" : null, notification ? "has a notification" : null].filter(Boolean).join(", ");
   const dot = Math.max(8, Math.round(size * 0.22));
