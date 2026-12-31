@@ -26,7 +26,7 @@ const fill = async (amount: string, title: string) => {
   await fireEvent.changeText(await screen.findByLabelText("Amount"), amount);
   await fireEvent.changeText(screen.getByLabelText("Title"), title);
 };
-const save = async () => fireEvent.press(screen.getByRole("button", { name: "Add expense" }));
+const save = async () => fireEvent.press(await screen.findByRole("button", { name: "Add expense" }));
 
 test("US-05 amount + title + Save logs an expense with an equal split among everyone, payer left to the server default", async () => {
   mockCreate.mockResolvedValue({ ok: true });
@@ -81,7 +81,7 @@ test("US-06 picking myself again sends no explicit payer", async () => {
   await fill("900", "Dinner");
   await fireEvent.press(screen.getByRole("button", { name: /Change who paid/ }));
   await fireEvent.press(screen.getByRole("radio", { name: "Ben" }));
-  await fireEvent.press(screen.getByRole("button", { name: /Change who paid/ }));
+  await fireEvent.press(await screen.findByRole("button", { name: /Change who paid/ }));
   await fireEvent.press(screen.getByRole("radio", { name: "You" }));
   await save();
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
@@ -148,9 +148,9 @@ test("5.1 custom amounts show what is left live and save with the custom method 
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.changeText(screen.getByLabelText("Amount for You"), "700");
   await fireEvent.changeText(screen.getByLabelText("Amount for Ben"), "200");
   expect(screen.getByText(/₹100.00 still to assign/)).toBeTruthy();
@@ -169,9 +169,9 @@ test("5.1 custom amounts show what is left live and save with the custom method 
 test("5.1 going over the total is called out and blocked", async () => {
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.changeText(screen.getByLabelText("Amount for You"), "800");
   await fireEvent.changeText(screen.getByLabelText("Amount for Ben"), "300");
   expect(screen.getByText(/Over by ₹100.00/)).toBeTruthy();
@@ -182,8 +182,8 @@ test("5.1 going over the total is called out and blocked", async () => {
 test("5.1 switching to custom starts from the current equal split so the user only adjusts", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Amounts" }));
   expect(screen.getByLabelText("Amount for You").props.value).toBe("300.00");
   expect(screen.queryByText(/Fully assigned/)).toBeNull();
 });
@@ -192,9 +192,9 @@ test("5.2 percentages that total 100% save each calculated share and the basis p
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1001", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.changeText(screen.getByLabelText("Percent for You"), "60");
   await fireEvent.changeText(screen.getByLabelText("Percent for Ben"), "40");
   expect(screen.queryByText(/Totals 100%/)).toBeNull();
@@ -209,9 +209,9 @@ test("5.2 percentages that total 100% save each calculated share and the basis p
 test("5.2 percentages under or over 100% are called out and blocked", async () => {
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.changeText(screen.getByLabelText("Percent for You"), "60");
   await fireEvent.changeText(screen.getByLabelText("Percent for Ben"), "30");
   expect(screen.getByText(/10.00% still to assign/)).toBeTruthy();
@@ -224,8 +224,8 @@ test("5.2 percentages under or over 100% are called out and blocked", async () =
 test("5.2 switching to percent starts from an equal percentage split", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Percent" }));
   expect(screen.getByLabelText("Percent for You").props.value).toBe("33.34");
   expect(screen.getByLabelText("Percent for Ben").props.value).toBe("33.33");
   expect(screen.queryByText(/Totals 100%/)).toBeNull();
@@ -235,9 +235,9 @@ test("5.3 shares calculate proportional amounts live and save with the shares as
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1000", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
   await fireEvent.press(screen.getByRole("checkbox", { name: "Rahul, guest" }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.changeText(screen.getByLabelText("Shares for You"), "3");
   await fireEvent.changeText(screen.getByLabelText("Shares for Ben"), "1");
   expect(screen.getByText("₹750.00")).toBeTruthy();
@@ -255,8 +255,8 @@ test("5.3 switching to shares starts everyone at one share, and a person set to 
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   expect(screen.getByLabelText("Shares for You").props.value).toBe("1");
   await fireEvent.changeText(screen.getByLabelText("Shares for Ben"), "0");
   await save();
@@ -269,8 +269,8 @@ test("5.3 switching to shares starts everyone at one share, and a person set to 
 test("5.3 nobody with a share blocks the save with a specific message", async () => {
   await render(<AddExpense />);
   await fill("900", "Hotel");
-  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   await fireEvent.press(screen.getByRole("button", { name: /Change who's in/ }));
+  await fireEvent.press(screen.getByRole("tab", { name: "Shares" }));
   for (const n of ["You", "Ben"]) await fireEvent.changeText(screen.getByLabelText(`Shares for ${n}`), "0");
   await fireEvent.changeText(screen.getByLabelText("Shares for Rahul"), "0");
   await save();
@@ -350,6 +350,7 @@ test("US-07 the day chips are the trip's days, and the chosen day is the date th
   mockCreate.mockResolvedValue({ ok: true });
   await render(<AddExpense />);
   await fill("1000", "Dinner");
+  await fireEvent.press(screen.getByRole("button", { name: /Change date/ }));
   expect(await screen.findByRole("tab", { name: "Day 1, 1 Dec" })).toBeTruthy();
   expect(screen.getByRole("tab", { name: "Day 3, 3 Dec" })).toBeTruthy();
   await fireEvent.press(screen.getByRole("tab", { name: "Day 2, 2 Dec" }));
@@ -364,7 +365,7 @@ test("US-07 a date outside the trip is never blocked: today shows as its own cho
     mockCreate.mockResolvedValue({ ok: true });
     await render(<AddExpense />);
     await fill("500", "Late bill");
-    expect(await screen.findByRole("tab", { name: "10 Feb" })).toBeTruthy();   // not numbered: it is not a day of the trip
+    expect(await screen.findByRole("button", { name: "Date, 10 Feb. Change date" })).toBeTruthy();   // not numbered: it is not a day of the trip
     await save();
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
     expect(mockCreate.mock.calls[0][0]).toMatchObject({ date: "2027-02-10" });
@@ -373,7 +374,8 @@ test("US-07 a date outside the trip is never blocked: today shows as its own cho
   }
 });
 
-test("US-07 Other date opens a calendar so any date can be chosen", async () => {
+test("US-07 the date row opens a calendar so any date can be chosen", async () => {
   await render(<AddExpense />);
-  expect(await screen.findByRole("tab", { name: "Other date" })).toBeTruthy();
+  await fireEvent.press(await screen.findByRole("button", { name: /Change date/ }));
+  expect(await screen.findByRole("tab", { name: "Day 1, 1 Dec" })).toBeTruthy();
 });

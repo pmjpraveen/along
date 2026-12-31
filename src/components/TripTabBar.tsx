@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { EASE_OUT, motion } from "../theme/motion";
 import { Plus } from "../icons";
-import { color, font, radius, space } from "../theme/tokens";
+import { color, font, radius, shadow, space } from "../theme/tokens";
 import { glossFill, glossPressed } from "./Buttons";
 import { Pressable } from "./Pressable";
 import { useAddMenu } from "./TripAddMenu";
@@ -71,11 +71,11 @@ const s = StyleSheet.create({
   fade: { position: "absolute", left: 0, right: 0, bottom: 0, experimental_backgroundImage: `linear-gradient(to bottom, rgba(255,255,255,0), ${color.paper} 60%)` },
   row: { position: "absolute", left: space.s16, right: space.s16, flexDirection: "row", alignItems: "center", gap: space.s12 },
   pill: {
-    flex: 1, minHeight: H, flexDirection: "row", alignItems: "center", padding: space.s4, overflow: "hidden", borderRadius: radius.pill, borderCurve: "continuous",
-    backgroundColor: color.buttonGrey,
+    flex: 1, minHeight: H, flexDirection: "row", alignItems: "center", padding: space.s4 - 1, borderRadius: radius.pill, borderCurve: "continuous",
+    backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline, ...shadow.itemLight,
   },
   tab: { flex: 1, minHeight: H - space.s8, alignItems: "center", justifyContent: "center", gap: space.s4, borderRadius: radius.pill, borderCurve: "continuous" },
-  thumb: { position: "absolute", left: space.s4, top: space.s4, height: H - space.s8, backgroundColor: color.paper, borderRadius: radius.pill, borderCurve: "continuous" },
+  thumb: { position: "absolute", left: space.s4 - 1, top: space.s4 - 1, height: H - space.s8, backgroundColor: color.softGrey, borderRadius: radius.pill, borderCurve: "continuous" },
   icon: { width: 25, height: 25 },
   label: { fontFamily: font.medium, fontSize: 11, lineHeight: 14 },
   labelOn: { fontFamily: font.semibold },

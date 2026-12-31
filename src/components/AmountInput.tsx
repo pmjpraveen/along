@@ -2,7 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { color, radius, space, type, track } from "../theme/tokens";
 
-type Props = { label: string; value: string; onChange: (v: string) => void; exponent: number; symbol: string; invalid?: boolean; compact?: boolean; suffix?: boolean; hero?: boolean };
+type Props = { label: string; value: string; onChange: (v: string) => void; exponent: number; symbol: string; invalid?: boolean; compact?: boolean; suffix?: boolean; hero?: boolean; autoFocus?: boolean };
 
 // Keeps the text a valid partial amount for the currency: digits, one dot, at most `exponent` decimals.
 export function sanitizeAmount(text: string, exponent: number): string {
@@ -14,7 +14,7 @@ export function sanitizeAmount(text: string, exponent: number): string {
 
 // `compact` makes it an ordinary input (48pt tall, regular text) for the per-person fields in a split; the main amount stays big.
 // `suffix` puts the symbol after the number (a percent sign), instead of before it (a currency sign).
-export function AmountInput({ label, value, onChange, exponent, symbol, invalid, compact, suffix, hero }: Props) {
+export function AmountInput({ label, value, onChange, exponent, symbol, invalid, compact, suffix, hero, autoFocus }: Props) {
   const [focused, setFocused] = useState(false);
   // `hero` is the big total on the Add expense screen: no box, centred, in the blocky display face, sized to what is typed so the sign sits against the number.
   if (hero) {
@@ -23,7 +23,7 @@ export function AmountInput({ label, value, onChange, exponent, symbol, invalid,
       <View style={s.hero}>
         <Text maxFontSizeMultiplier={1.2} style={s.heroSymbol}>{symbol}</Text>
         <View style={{ width: [...shown].reduce((w, ch) => w + (ch === "." ? 15 : 33), 8) }}>
-          <TextInput accessibilityLabel={label} value={value} onChangeText={(t) => onChange(sanitizeAmount(t, exponent))} keyboardType={exponent === 0 ? "number-pad" : "decimal-pad"}
+          <TextInput autoFocus={autoFocus} accessibilityLabel={label} value={value} onChangeText={(t) => onChange(sanitizeAmount(t, exponent))} keyboardType={exponent === 0 ? "number-pad" : "decimal-pad"}
             maxFontSizeMultiplier={1.2} style={[s.heroInput, invalid && s.heroInvalid]} placeholder={shown} placeholderTextColor={color.pebble} />
         </View>
       </View>

@@ -275,7 +275,7 @@ Left-aligned large title in `heading` type (Forest Ink or Obsidian) that collaps
 ### Trip Bottom Bar
 **Role:** Navigation inside a trip (`src/components/TripTabBar.tsx`). Home has no bar.
 
-A Button Grey pill holding Trip, Expenses and Activity (25pt icon over an 11pt label; the selected tab has a white pill that slides, black ink and a semibold label), with a round 64pt glossy black "+" beside it at the same height. A white fade sits behind it so the page scrolls under. The "+" opens "Add to trip": itinerary item, places to visit, guest, expense.
+A white pill with a 1px outline and a light shadow, holding Trip, Expenses and Activity (25pt icon over an 11pt label; the selected tab has a Soft Grey pill that slides, black ink and a semibold label), with a round 64pt glossy black "+" beside it at the same height. A white fade sits behind it so the page scrolls under. The "+" opens "Add to trip": itinerary item, places to visit, guest, expense.
 
 ### Segmented Control
 **Role:** Switch between two or three views of one screen (Transactions and Balances).
@@ -321,6 +321,11 @@ Paper pill, 8 vertical padding. Left: 24 circular chip on Soft Grey with the cur
 **Role:** Fast expense entry: the amount is the hero of the screen.
 
 Centered `amount-xl` numerals in Forest Ink, currency symbol beside it in Slate Medium 24, numeric keypad, formatting driven by the currency's minor-unit exponent. Title, payer, and participants sit below in standard inputs and rows.
+
+### Add Expense Form
+**Role:** Log an expense in as few steps as possible (`app/trip/[id]/add-expense.tsx`).
+
+Close, title and "Scan bill" on one row. Then the amount (focused on open) and "What was it for?". Then one bordered card of three rows, each showing its default: Paid by (You), Date (today or the trip day) and Split (Everyone, with the amount each). Paid by and Date open a sheet; Split opens in place with the four methods. One "Add expense" button at the bottom.
 
 ### Input Field
 **Role:** Text fields for titles, notes, and search.
