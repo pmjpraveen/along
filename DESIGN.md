@@ -13,7 +13,7 @@ The app moved from the green look to a neutral one. Where a section further down
 
 **Text and icons**
 - Primary text `#0f0f0f` (`color.obsidian`, `color.brandBlack`). Secondary and quieter text `rgba(15,15,15,0.5)` (`color.charcoal`, `color.slate`); there is one grey, not two.
-- Icons on a grey tile are `#444444` (`color.iconInk`). Red stays for destructive things only (Delete trip, Delete account, errors).
+- Icons on a grey tile are `#444444` (`color.iconInk`). Red stays for destructive things only (Delete trip, Delete account, errors). A delete row has a red title, subtext and icon on a red 50 circle (`tint.danger`).
 
 **Buttons** (`Button`)
 - All buttons are pills (`radius.pill`). Primary: black gradient (`#4f4f4f`, `#262626` at 50%, `#000000`, no shadow), white label, 52 tall when large. Held: the same gloss a shade darker (`#404040`, `#1c1c1c`, `#000000`). Secondary and secondary-neutral: white fill, 1px `#e8e8e8` border (`color.outline`), `#0f0f0f` label; held `#ececec`. Disabled: Button Grey fill, grey label. Destructive: white fill, red border and label. Tertiary: no fill, underlined `#0f0f0f` label.

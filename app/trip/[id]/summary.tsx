@@ -25,7 +25,7 @@ import { haptic } from "../../../src/haptics";
 import { toast } from "../../../src/stores/toast";
 import { formatMinor } from "../../../src/domain/money";
 import { CARD_COLORS, formatRange } from "../../../src/domain/trip";
-import { color, font, mix, radius, space, type, pillOn, track } from "../../../src/theme/tokens";
+import { color, font, mix, radius, space, type, pillOn, track, tint } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // A finished trip at a glance: where and when, who came, what was planned, what was spent, what is still to settle, and the way into its
@@ -67,7 +67,7 @@ export default function Summary() {
     toast("Trip deleted");
     router.replace("/");
   };
-  const icon = (I: typeof Receipt, danger?: boolean) => <View style={s.icon}><I size={20} color={danger ? color.alarmRed : color.iconInk} strokeWidth={1.75} /></View>;
+  const icon = (I: typeof Receipt, danger?: boolean) => <View style={[s.icon, danger && s.iconDanger]}><I size={20} color={danger ? color.alarmRed : color.iconInk} strokeWidth={1.75} /></View>;
   const sm = state?.ok ? state.summary : null;
   const money = (minor: number) => (sm ? formatMinor(minor, sm.exponent, sm.currency) : "");
   const { band } = look;
@@ -140,7 +140,7 @@ export default function Summary() {
             </View>
             {isOwner && (
               <View style={s.list}>
-                <ListItem title="Delete trip" subtitle="Removes it for everyone" leading={icon(Trash2, true)} destructive trailing="chevron" onPress={() => { setDeleteError(null); setConfirming(true); }} />
+                <ListItem title="Delete trip" subtitle="Removes it for everyone" leading={icon(Trash2, true)} destructive onPress={() => { setDeleteError(null); setConfirming(true); }} />
               </View>
             )}
           </View>
@@ -183,4 +183,5 @@ const s = StyleSheet.create({
   list: { borderRadius: radius.sheet, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  iconDanger: { backgroundColor: tint.danger },
 });

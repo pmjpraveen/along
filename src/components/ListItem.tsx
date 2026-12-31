@@ -38,7 +38,7 @@ export function ListItem({ title, subtitle, overline, leading, trailing = "none"
     return <View style={shell}>{body}<Switch accessibilityLabel={title} value={checked} onValueChange={() => { haptic.select(); onPress?.(); }} trackColor={{ true: color.brandBlack, false: color.inputBorder }} thumbColor={color.paper} ios_backgroundColor={color.inputBorder} /></View>;
   if (trailing === "button")
     return <View accessible accessibilityActions={actions} onAccessibilityAction={(e) => onAction?.(e.nativeEvent.actionName)} style={shell}>{body}<Button label={buttonLabel ?? "Change"} type="secondary" size="small" onPress={onPress ?? (() => {})} /></View>;
-  if (trailing === "none" || !onPress) return <View accessible style={shell}>{body}</View>;
+  if (!onPress) return <View accessible style={shell}>{body}</View>;
   const role = trailing === "checkbox" ? "checkbox" : trailing === "radio" ? "radio" : "button";
   return (
     <Pressable accessibilityRole={role} accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title} accessibilityState={{ checked, disabled: !!disabled }}

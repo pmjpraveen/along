@@ -46,7 +46,7 @@ const PATHS = {
   Scale: `<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>`,
   Search: `<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>`,
   Settings: `<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>`,
-  Share2: `<path d="M12 15V4M8 8l4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>`,
+  Share2: `<circle cx="17.500" cy="5.500" r="2.750"/><circle cx="6" cy="12" r="2.750"/><circle cx="17.500" cy="18.500" r="2.750"/><path d="M8.400 10.650l6.700-3.800M8.400 13.350l6.700 3.800"/>`,
   Shield: `<path d="M12 3l8 3v6c0 4.500-3.500 7.500-8 9-4.500-1.500-8-4.500-8-9V6z"/><path d="M9 12l2.500 2.500L15.500 10"/>`,
   Stamp: `<circle cx="12" cy="7" r="3.500"/><path d="M9.500 10l-1 4M14.500 10l1 4M5 21h14"/><rect x="4" y="14" width="16" height="4" rx="1.500"/>`,
   Square: `<rect x="4" y="4" width="16" height="16" rx="4"/>`,

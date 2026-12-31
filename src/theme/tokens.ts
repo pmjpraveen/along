@@ -60,6 +60,7 @@ export const categoryColors = {
 // Badge fills: a pale shade of each status colour behind its label.
 export const tint = {
   error: palette.red[100],
+  danger: palette.red[50],   // the circle behind a delete row's icon
   success: palette.green[100],
   warning: palette.yellow[100],
   neutral: palette.teal[100],

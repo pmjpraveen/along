@@ -23,7 +23,7 @@ import { googlePhotosUrl } from "../../../src/domain/googlePhotos";
 import { Button, PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { TextField } from "../../../src/components/TextField";
 import { formatDate, toIso } from "../../../src/domain/trip";
-import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill, tint } from "../../../src/theme/tokens";
 import { EmptyState } from "../../../src/components/EmptyState";
 
 const mint = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -211,7 +211,7 @@ export default function Memories() {
       <BottomSheet visible={!!menu} onClose={() => setMenu(null)} onClosed={() => { const next = after.current; after.current = null; next?.(); }} title="Options">
         <SheetRows>
           {menu?.type === "note" && <ListItem title="Edit note" leading={<View style={s.icon}><Pencil size={22} color={color.iconInk} strokeWidth={1.75} /></View>} trailing="chevron" onPress={() => startEdit(menu)} />}
-          {menu && <ListItem title="Delete" subtitle="Removes it for everyone on the trip" leading={<View style={s.icon}><Trash2 size={22} color={color.alarmRed} strokeWidth={1.75} /></View>} trailing="chevron" onPress={() => startDelete(menu)} />}
+          {menu && <ListItem title="Delete" subtitle="Removes it for everyone on the trip" leading={<View style={[s.icon, s.iconDanger]}><Trash2 size={22} color={color.alarmRed} strokeWidth={1.75} /></View>} trailing="chevron" onPress={() => startDelete(menu)} />}
         </SheetRows>
       </BottomSheet>
       <BottomSheet visible={!!editing} onClose={() => setEditing(null)} title="Edit note" actionLabel={actionBusy ? "Saving…" : "Save changes"} onAction={saveEdit} actionBusy={actionBusy} actionDisabled={!draft.trim()}>
@@ -239,6 +239,7 @@ const s = StyleSheet.create({
   add: { gap: space.s12 },
   more: { position: "absolute", top: space.s12, right: space.s12, zIndex: 1, width: 36, height: 36, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, alignItems: "center", justifyContent: "center" },
   icon: { width: 44, height: 44, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  iconDanger: { backgroundColor: tint.danger },
   memory: { gap: space.s12, padding: space.s8, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
   linkBox: { gap: space.s12 },
   linkCard: { borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.paper },

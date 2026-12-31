@@ -30,7 +30,7 @@ import { LeatherTexture } from "../src/components/LeatherTexture";
 import { PassportShine } from "../src/components/PassportShine";
 import { compactDate } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
-import { color, font, radius, space, type, passportArt, track, iconButtonFill } from "../src/theme/tokens";
+import { color, font, radius, space, type, passportArt, track, iconButtonFill, tint } from "../src/theme/tokens";
 
 // Me: a big avatar, my details, and my Travel Passport (a count of trips and one stamp per completed trip, most recent first).
 // Tap a stamp to reopen that trip's summary.
@@ -108,7 +108,7 @@ export default function Profile() {
     setConfirmDelete(false);
     if (!r.ok) setError(r.message);
   };
-  const icon = (I: typeof Globe, danger?: boolean) => <View style={s.icon}><I size={20} color={danger ? color.alarmRed : color.iconInk} strokeWidth={1.75} /></View>;
+  const icon = (I: typeof Globe, danger?: boolean) => <View style={[s.icon, danger && s.iconDanger]}><I size={20} color={danger ? color.alarmRed : color.iconInk} strokeWidth={1.75} /></View>;
   // The cover takes its colour from the passport of my country (teal until one is chosen).
   const passport = me?.country ? PASSPORTS[me.country] : undefined;
   const cover = passport?.cover ?? passportArt.defaultCover;
@@ -262,6 +262,7 @@ const s = StyleSheet.create({
   list: { borderRadius: radius.sheet, borderCurve: "continuous", borderWidth: 1, borderColor: color.borderNeutral, overflow: "hidden" },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  iconDanger: { backgroundColor: tint.danger },
   flag: { width: 40, alignItems: "center" },
   body: { ...type.fieldValue, color: color.charcoal },
   version: { ...type.fieldMessage, color: color.charcoal, textAlign: "center", marginTop: space.s8 },
