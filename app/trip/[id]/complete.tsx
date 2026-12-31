@@ -18,7 +18,7 @@ import { completeTrip, stampForTrip } from "../../../src/api/trips";
 import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { TripSummaryCards } from "../../../src/components/TripSummaryCards";
 import { formatRange } from "../../../src/domain/trip";
-import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { color, radius, space, type } from "../../../src/theme/tokens";
 
 // The stamp is pressed down onto the page: a touch large and faint, then settled. With Reduce Motion it only fades in.
 function StampAward({ destination, date, tripId }: { destination: string; date: string; tripId: string }) {
@@ -97,12 +97,12 @@ export default function Complete() {
             <TripSummaryCards summary={s0} />
             {done ? (
               <View accessible style={s.note}>
-                <View style={s.icon}><Check size={22} color={color.iconInk} strokeWidth={2} /></View>
+                <Check size={18} color={color.slate} strokeWidth={1.75} />
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>It's in your history now. Everything is still here, and balances stay open until they're settled.</Text>
               </View>
             ) : (
               <View accessible style={s.note}>
-                <View style={s.icon}><Info size={22} color={color.iconInk} strokeWidth={2} /></View>
+                <Info size={18} color={color.slate} strokeWidth={1.75} />
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>
                   The trip moves to your history. Nothing is deleted or locked: expenses, the itinerary and everyone's balances stay exactly as they are, and you can still settle up.
                 </Text>
@@ -111,7 +111,7 @@ export default function Complete() {
             {done && stamp && s0 && <StampAward destination={stamp.split(",")[0].trim()} date={s0.start_date} tripId={id} />}
             {done && stamp && (
               <View accessible style={s.note}>
-                <View style={s.icon}><Stamp size={22} color={color.iconInk} strokeWidth={2} /></View>
+                <Stamp size={18} color={color.slate} strokeWidth={1.75} />
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>Passport stamp added: {stamp}</Text>
               </View>
             )}
@@ -128,15 +128,13 @@ export default function Complete() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   stampAward: { width: 240, alignSelf: "center" },
   head: { gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },
   meta: { flexDirection: "row", alignItems: "center", gap: space.s8 },
   gap: { gap: space.s8 },
   body: { ...type.fieldValue, color: color.charcoal, flexShrink: 1 },
-  note: { flexDirection: "row", alignItems: "flex-start", gap: space.s12, paddingVertical: space.s8 },
-  icon: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  noteText: { ...type.fieldValue, color: color.charcoal, flex: 1, paddingTop: space.s8 },
+  note: { flexDirection: "row", alignItems: "flex-start", gap: space.s8, paddingVertical: space.s8 },
+  noteText: { ...type.fieldMessage, color: color.slate, flex: 1 },
   footer: { position: "absolute", left: 0, right: 0, bottom: 0, gap: space.s4, paddingHorizontal: space.s20, paddingTop: space.s12, backgroundColor: color.paper, borderTopWidth: 1, borderTopColor: color.borderNeutral },
 });

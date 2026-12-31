@@ -93,8 +93,8 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
           {n(3).map((i) => <Row key={i} style={s.personRow}><Dot size={40} /><View style={s.lines}><Bar w="40%" /><Bar w="22%" h={12} /></View><Bar w={72} /></Row>)}</>;
       case "summaryBody":   // the completed trip page below its header: total card and the three options
         return <><Box h={200} r={radius.sheet} style={s.inner}><Bar w="25%" h={14} style={on} /><Bar w="45%" h={40} style={on} /><Bar w="55%" h={14} style={on} /><Bar w="30%" h={14} style={on} /></Box><View style={s.options}>{n(3).map((i) => <Row key={i} style={s.optionRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="60%" h={12} /></View></Row>)}</View></>;
-      case "summaryCards":   // the end-trip page: people and plans card, total spent card
-        return <><Box h={96} r={radius.sheet} style={s.inner}><Bar w="30%" h={28} style={on} /><Bar w="50%" h={14} style={on} /></Box><Box h={148} r={radius.sheet} style={s.inner}><Bar w="25%" h={14} style={on} /><Bar w="45%" h={34} style={on} /><Bar w="55%" h={14} style={on} /></Box></>;
+      case "summaryCards":   // the end-trip page: the total in the middle, then a card of three rows
+        return <><View style={s.center}><Bar w="55%" h={40} /><Bar w="25%" h={14} /></View><Box h={170} r={radius.card} /></>;
       case "fields":   // a form: label above a 48-tall box
         return n(4).map((i) => <View key={i} style={s.field}><Bar w="25%" h={14} /><Box h={48} r={radius.card} /></View>);
       case "memories":   // a photo (4:3), a line of text and the byline
