@@ -11,12 +11,13 @@ import { BalancesView } from "../../../../src/components/BalancesView";
 import { SegmentedControl } from "../../../../src/components/SegmentedControl";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Share2 } from "../../../../src/glyphs";
 import { Pressable } from "../../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../../src/api/balances";
 import { deleteExpense, ExpensesResult, listExpenses, loadExpenseAccess } from "../../../../src/api/expenses";
 import { Alert } from "../../../../src/components/Alert";
-import { Button, glossFill, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
+import { glossFill, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { CategoryIcon } from "../../../../src/components/CategoryIcon";
 import { short } from "../../../../src/domain/trip";
 import { groupByDay } from "../../../../src/domain/expenseDays";
@@ -187,7 +188,6 @@ export default function Expenses() {
                   })}
             </View>);
         }
-        items.push(<Button key="export" label="Export expenses" type="secondaryNeutral" size="medium" align="center" onPress={() => setExporting(true)} />);
       }
     }
   }
@@ -196,7 +196,14 @@ export default function Expenses() {
     <GestureHandlerRootView style={s.screen}>
       <Animated.ScrollView testID="expenses-scroll" onScroll={onScroll} scrollEventThrottle={16} style={[s.scroll, { marginTop: barH }]} contentInsetAdjustmentBehavior="never" refreshControl={pull}
         stickyHeaderIndices={sticky} contentContainerStyle={[s.content, { paddingTop: space.s8, paddingBottom: bottom + space.s64 + space.s32 }]}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Expenses</Text>
+        <View style={s.titleRow}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Expenses</Text>
+          {ok && ok.expenses.length > 0 ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Export expenses" onPress={() => setExporting(true)} style={s.round}>
+              <Share2 size={22} color={color.obsidian} strokeWidth={1.75} />
+            </Pressable>
+          ) : null}
+        </View>
         {items}
       </Animated.ScrollView>
       <PinnedBack onPress={back} scrollY={scrollY} />
@@ -214,7 +221,8 @@ const s = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian, marginTop: 0 },
+  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12, minHeight: 48 },
+  heading: { flexShrink: 1, ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian, marginTop: 0 },
   gap: { gap: space.s8 },
   empty: { alignItems: "center", gap: space.s8, paddingTop: space.s32 },
   emptyImage: { width: 240, height: 219, marginBottom: space.s16 },
