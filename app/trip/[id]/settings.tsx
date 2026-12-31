@@ -25,6 +25,7 @@ import { PlacesField } from "../../../src/components/PlacesField";
 import { FieldLabel, TextField } from "../../../src/components/TextField";
 import { CARD_COLORS, formatDate, formatRange, toIso } from "../../../src/domain/trip";
 import { color, radius, space, type } from "../../../src/theme/tokens";
+import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 type Draft = { name: string; destination: string; more: string[]; cardColor: number; start: string; end: string; currency: string };
 
@@ -34,6 +35,7 @@ type Draft = { name: string; destination: string; more: string[]; cardColor: num
 export default function TripSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();
@@ -216,7 +218,7 @@ export default function TripSettings() {
       </Animated.ScrollView>
       <PinnedBack title="Trip details" onPress={back} scrollY={scrollY} />
       {!!x && owner && (
-        <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
           <Button label={saving ? "Saving…" : "Save changes"} onPress={save} type={dirty ? "primary" : "secondaryNeutral"} disabled={!dirty && !saving} busy={saving} />
         </View>
       )}

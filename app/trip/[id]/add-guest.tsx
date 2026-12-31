@@ -11,6 +11,7 @@ import { TextField } from "../../../src/components/TextField";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 import { color, space, type } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
+import { Grabber } from "../../../src/components/Grabber";
 
 // For friends without the app: the owner adds them by name so they can be included in the plan and expenses, and they can claim
 // their spot later from an invite link.
@@ -40,6 +41,7 @@ export default function AddGuest() {
 
   return (
     <View style={s.screen}>
+      <Grabber />
       <View style={s.content}>
         <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Add a guest</Text>

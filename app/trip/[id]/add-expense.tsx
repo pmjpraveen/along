@@ -7,7 +7,7 @@ import { haptic } from "../../../src/haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Camera, ChevronRight } from "../../../src/icons";
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { reduceMotionNow } from "../../../src/motionPref";
 import { motion } from "../../../src/theme/motion";
@@ -31,8 +31,10 @@ import { expenseDayChoices } from "../../../src/domain/expenseDays";
 import { BottomSheet, SheetRows } from "../../../src/components/BottomSheet";
 import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
-import { color, radius, space, splitColors, type } from "../../../src/theme/tokens";
+import { color, radius, space, splitColors, type , shadow } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
+import { Grabber } from "../../../src/components/Grabber";
+import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
 const METHODS: { key: Method; label: string }[] = [
@@ -60,6 +62,7 @@ function Row({ label, value, detail, onPress, accessibilityLabel, expanded }: { 
 export default function AddExpense() {
   const { id, expenseId } = useLocalSearchParams<{ id: string; expenseId?: string }>();
   const { top, bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const router = useRouter();
   const key = useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`).current;
   const [form, setForm] = useState<FormData | null>(null);
@@ -218,6 +221,7 @@ export default function AddExpense() {
   return (
     // The offset is how far down the sheet starts, which the keyboard maths cannot see.
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
+      <Grabber />
       <View style={s.body}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
         <View style={s.header}>
@@ -282,7 +286,10 @@ export default function AddExpense() {
       </ScrollView>
       {canScan && (
         <View style={s.scan} pointerEvents="box-none">
-          <Button label="Scan bill" align="center" size="medium" busy={scanning} onPress={() => setPickingBill(true)} icon={<Camera size={20} color={color.paper} />} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Scan bill" accessibilityState={{ busy: scanning, disabled: scanning }} disabled={scanning} onPress={() => setPickingBill(true)} style={s.scanPill}>
+            {scanning ? <ActivityIndicator color={color.obsidian} /> : <Camera size={20} color={color.obsidian} />}
+            <Text maxFontSizeMultiplier={1.3} style={s.scanLabel}>Scan bill</Text>
+          </Pressable>
         </View>
       )}
       </View>
@@ -292,9 +299,9 @@ export default function AddExpense() {
       )}
       {formError && <Alert variant="negative" onClose={() => setFormError(null)}>{formError}</Alert>}
       {form && (
-        <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
           {/* Neutral until there is an amount and a name, then the one green action; pressing it early still explains what is missing. */}
-          <Button label={busy ? "Saving…" : editing ? "Save changes" : "Add expense"} onPress={save} type={liveMinor && title.trim() ? "primary" : "secondaryNeutral"} size="large" />
+          <Button label={busy ? "Saving…" : editing ? "Save changes" : "Add expense"} onPress={save} type="primary" size="large" />
         </View>
       )}
       <BottomSheet visible={pickingPayer} onClose={() => setPickingPayer(false)} title="Paid by">
@@ -326,6 +333,8 @@ const s = StyleSheet.create({
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
   body: { flex: 1 },
   scan: { position: "absolute", left: 0, right: 0, bottom: space.s12, alignItems: "center" },
+  scanPill: { flexDirection: "row", alignItems: "center", gap: space.s8, minHeight: 56, paddingHorizontal: space.s24, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, ...shadow.floating },
+  scanLabel: { ...type.label, color: color.obsidian },
   underScan: { paddingBottom: 88 },   // the last row can scroll clear of the floating button
   header: { gap: space.s8 },
   heading: { ...type.pageTitle, color: color.obsidian },

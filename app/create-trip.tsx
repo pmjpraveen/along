@@ -17,6 +17,7 @@ import { toIso, TripDraft, TripErrors, validateTrip } from "../src/domain/trip";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 import { color, radius, space, type } from "../src/theme/tokens";
 import { HeaderButton } from "../src/components/PinnedBack";
+import { Grabber } from "../src/components/Grabber";
 
 // New trips start in my preferred currency (Profile > Settings), or INR when none is set; it can be changed in Trip settings until money is added.
 
@@ -67,6 +68,7 @@ export default function CreateTrip() {
 
   return (
     <View style={s.screen}>
+      <Grabber />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
         <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>

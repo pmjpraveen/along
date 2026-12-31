@@ -10,6 +10,8 @@ import { EASE_IN_OUT, motion } from "../theme/motion";
 import { color, radius, space, type, iconButtonFill } from "../theme/tokens";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Button, ButtonType } from "./Buttons";
+import { Grabber } from "./Grabber";
+import { useKeyboardHeight } from "../hooks/useKeyboardHeight";
 
 // List rows put their own 16pt of padding inside, so inside a sheet they are pulled out by the same 16pt: their icons and text then line up with
 // the close button and the title (all 20pt from the edge) and the pressed highlight still reaches the sheet's sides.
@@ -39,6 +41,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
   // iPhone), which would leave a big empty band under the last row, and no iPhone's home indicator needs more than 34pt.
   const insetBottom = useSafeAreaInsets().bottom;
   const bottom = Platform.OS === "ios" ? Math.min(insetBottom, 34) : insetBottom;
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const reduceMotion = useReducedMotion();   // with Reduce Motion the sheet fades in and out instead of moving
   const { height: screenH } = useWindowDimensions();
   const y = useSharedValue(screenH);         // sheet offset from its resting place; screenH = fully off screen
@@ -97,6 +100,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
         </Animated.View>
         <Animated.View onLayout={(e) => { sheetH.value = e.nativeEvent.layout.height; }}
           style={[s.sheet, tall && s.tall, { paddingBottom: actionLabel ? 0 : bottom }, sheetStyle]}>
+          <Grabber />
           {/* The whole top (close button, title and body) is the drag handle: grab it anywhere to move or dismiss the sheet. */}
           <GestureDetector gesture={drag}>
             <View>
@@ -114,7 +118,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
             {children}
           </ScrollView>
           {actionLabel && onAction && (
-            <View style={[s.footer, { paddingBottom: bottom + space.s16 }]}>
+            <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s16 }]}>
               <Button label={actionLabel} onPress={onAction} busy={actionBusy} disabled={actionDisabled} type={actionType} size="large" />
             </View>
           )}

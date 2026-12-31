@@ -20,11 +20,14 @@ import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { formatMinor, parseMinor } from "../../../src/domain/money";
 import { color, radius, space, type, track } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
+import { Grabber } from "../../../src/components/Grabber";
+import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 // Confirm who pays whom and how much (pre-filled from the suggested payment), then record it. Records are permanent.
 export default function Settle() {
   const { id, from, to, amount } = useLocalSearchParams<{ id: string; from: string; to: string; amount: string }>();
   const { bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const router = useRouter();
   const key = useRef(`${Date.now()}-${Math.random().toString(36).slice(2)}`).current;
   const [bal, setBal] = useState<BalancesResult | null>(null);
@@ -69,6 +72,7 @@ export default function Settle() {
   const symbol = bal?.ok ? formatMinor(0, bal.currency.exponent, bal.currency.code).replace(/[\d.,]/g, "") : "";
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <Grabber />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
         <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Record a payment</Text>
@@ -104,7 +108,7 @@ export default function Settle() {
         )}
       </ScrollView>
       {bal?.ok && (
-        <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
           <PrimaryButton label={busy ? "Recording…" : "Record payment"} onPress={save} />
         </View>
       )}

@@ -21,12 +21,15 @@ import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
 import { color, font, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { HeaderButton } from "../../../src/components/PinnedBack";
+import { Grabber } from "../../../src/components/Grabber";
+import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 // Plan details (also the edit form when opened with an itemId): pick the day, then name, location, time and an optional message. The day defaults to the one you came from (or the
 // trip's first), so the common case is a name and Save. The kind of plan defaults to "activity".
 export default function AddItem() {
   const { id, day, itemId } = useLocalSearchParams<{ id: string; day?: string; itemId?: string }>();
   const { bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(day ?? "");
@@ -105,6 +108,7 @@ export default function AddItem() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <Grabber />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
         <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
@@ -148,7 +152,7 @@ export default function AddItem() {
         </View>
         {formError && <Alert variant="negative">{formError}</Alert>}
       </ScrollView>
-      <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+      <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
         {/* Neutral until there is a name, then the one green action; pressing it early still explains what is missing. */}
         <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type={title.trim() && !missing ? "primary" : "secondaryNeutral"} size="large" />
       </View>

@@ -10,11 +10,13 @@ import { PrimaryButton } from "../src/components/Buttons";
 import { Pressable } from "../src/components/Pressable";
 import { TextField } from "../src/components/TextField";
 import { color, radius, space, type } from "../src/theme/tokens";
+import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 
 // Email and password sign-in on a page of its own, for an account made in the Supabase dashboard (the App Store reviewer's). Success needs no
 // navigation: the session store flips and the route guard moves to Home.
 export default function SignInEmail() {
   const { bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const { scrollY, onScroll } = useScrollY();
   const contentTop = useContentTop();
   const router = useRouter();
@@ -49,7 +51,7 @@ export default function SignInEmail() {
         {error && <Alert variant="negative">{error}</Alert>}
       </Animated.ScrollView>
       <PinnedBack title="Sign in with email" onPress={() => (router.canGoBack() ? router.back() : router.replace("/sign-in"))} scrollY={scrollY} />
-      <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+      <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
         <PrimaryButton label={busy ? "Signing in…" : "Sign in"} onPress={submit} />
       </View>
     </KeyboardAvoidingView>

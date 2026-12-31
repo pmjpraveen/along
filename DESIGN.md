@@ -339,7 +339,7 @@ Centered `amount-xl` numerals in Forest Ink, currency symbol beside it in Slate 
 ### Add Expense Form
 **Role:** Log an expense in as few steps as possible (`app/trip/[id]/add-expense.tsx`).
 
-Close and title on one row; on a new expense "Scan bill" floats bottom centre above the footer, a black pill with a camera icon, hidden while the keyboard is open. Then the amount (focused on open) and "What was it for?". Then one bordered card of three rows, each showing its default: Paid by (You), Date (today or the trip day) and Split (Everyone, with the amount each). Paid by and Date open a sheet; Split opens in place with the four methods. One "Add expense" button at the bottom.
+Close and title on one row; on a new expense "Scan bill" floats bottom centre above the footer, a white pill with a camera icon, no border, lifted by a wide faint shadow (`shadow.floating`), hidden while the keyboard is open. Then the amount (focused on open) and "What was it for?". Then one bordered card of three rows, each showing its default: Paid by (You), Date (today or the trip day) and Split (Everyone, with the amount each). Paid by and Date open a sheet; Split opens in place with the four methods. One "Add expense" button at the bottom.
 
 ### Input Field
 **Role:** Text fields for titles, notes, and search.
@@ -354,7 +354,7 @@ Close and title on one row; on a new expense "Scan bill" floats bottom centre ab
 ### Bottom Sheet
 **Role:** Participant picker, split configuration, and other focused tasks.
 
-Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scrim at 40% opacity. Primary action in a full-width bar pinned above the inset.
+Paper, 28 top radius, 24 padding, the `Grabber`, and a Forest Ink scrim at 40% opacity. Primary action in a full-width bar pinned above the inset.
 
 ## Interaction States
 
@@ -581,6 +581,8 @@ Wordmark, a drifting strip of tilted photo cards (about 23.5% of screen height, 
 `PinnedBack`: a plain back arrow (no circle) and at most one action on the right, then the page title large and bold (`type.pageTitle`) in the content. On scroll the row turns white and a small title fades in at the centre.
 
 Every page uses it except Home and the trip page with the map. Slide-up screens start with a bare cross (`HeaderButton kind="close"`) over the same large title.
+
+Every sheet and slide-up screen has a `Grabber` at its top edge: 48 by 5, `color.softGreyDeep`, 8 from the top.
 
 ## Empty states
 

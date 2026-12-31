@@ -80,6 +80,7 @@ export const radius = { small: 10, pill: 9999, input: 12, card: 16, tile: 24, sh
 export const shadow = {
   sheetOverMap: { boxShadow: "0 -6px 20px rgba(0,0,0,0.14)" },   // a soft lift along the top of the plans sheet where it meets the trip map
   snackbar: { boxShadow: "0 8px 28px rgba(0,0,0,0.22)" },   // the toast's wide soft drop
+  floating: { boxShadow: "0 6px 28px rgba(0,0,0,0.14)" },   // a white button lifted off the page by a wide, faint shadow
   itemLight: { shadowColor: "#000000", shadowOffset: { width: 0, height: 6 }, shadowRadius: 10, shadowOpacity: 0.08, elevation: 4 },
 } as const;
 

@@ -14,12 +14,14 @@ import { currencySymbol } from "../src/domain/money";
 import { useProfile } from "../src/stores/profile";
 import { color, font, radius, shadow, space, type } from "../src/theme/tokens";
 import { HeaderButton } from "../src/components/PinnedBack";
+import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 
 // First sign-in: ask for the name and the country, nothing else. Both can be changed later in Profile. The country also sets the
 // currency new trips start with. Leaving this screen needs a saved country, so it is never asked twice.
 export default function Onboarding() {
   const router = useRouter();
   const { top, bottom } = useSafeAreaInsets();
+  const kb = useKeyboardHeight();   // above the keyboard there is no home indicator to clear
   const { height } = useWindowDimensions();
   const me = useProfile((s) => s.me);
   const setMe = useProfile((s) => s.set);
@@ -82,7 +84,7 @@ export default function Onboarding() {
           </>
         )}
       </View>
-      <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
+      <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
         {step === "name"
           ? <PrimaryButton label="Continue" onPress={next} />
           : <PrimaryButton label={busy ? "Saving…" : `Continue as ${countryName(country)}`} onPress={finish} disabled={busy} />}
