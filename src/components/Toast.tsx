@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, StyleSheet, Text } from "react-native";
+import { AccessibilityInfo, Platform, StyleSheet, Text } from "react-native";
+import { FullWindowOverlay } from "react-native-screens";
 import { Pressable } from "./Pressable";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,7 +27,7 @@ export function Toast() {
   }, [n, message, action, o]);
   const style = useAnimatedStyle(() => ({ opacity: o.value }));
   if (!n) return null;
-  return (
+  const pill = (
     <Animated.View pointerEvents={action && live ? "box-none" : "none"} style={[s.wrap, { bottom: bottom + 96 }, style]}>
       <Text maxFontSizeMultiplier={1.3} style={s.text}>{message}</Text>
       {action && live && (
@@ -36,6 +37,9 @@ export function Toast() {
       )}
     </Animated.View>
   );
+  // On iOS a slide-up screen is presented above the app's root view, so the toast goes in the window itself. Android draws it on top already.
+  // Not modal to VoiceOver: by default the overlay hides the whole app behind it.
+  return Platform.OS === "ios" ? <FullWindowOverlay unstable_accessibilityContainerViewIsModal={false}>{pill}</FullWindowOverlay> : pill;
 }
 
 const s = StyleSheet.create({
