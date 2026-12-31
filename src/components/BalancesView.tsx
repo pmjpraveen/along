@@ -7,14 +7,12 @@ import { describeBalance } from "../domain/balance";
 import { formatMinor } from "../domain/money";
 import { haptic } from "../haptics";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { Check, ChevronDown, ChevronRight, FileText } from "../icons";
+import { Check, ChevronDown, ChevronRight } from "../icons";
 import { motion } from "../theme/motion";
 import { color, font, radius, space, type, track } from "../theme/tokens";
-import { exportBalancesPdf } from "../exportBalances";
-import { toast } from "../stores/toast";
 import { Alert } from "./Alert";
 import { Avatar } from "./Avatar";
-import { Button, TextButton } from "./Buttons";
+import { TextButton } from "./Buttons";
 import { Skeleton } from "./Skeleton";
 
 // Shown once the last payment is recorded: a check settles in with a gentle spring and a fade (just a fade with Reduce Motion).
@@ -49,7 +47,6 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
   // Only a trip that had payments to make and now has none earns the moment; a trip that never owed anything does not.
   const hadDebts = useRef(false);
   const [settled, setSettled] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [open, setOpen] = useState<string | null>(null);   // whose breakdown is showing
   useEffect(() => {
     if (!state?.ok) return;
@@ -139,16 +136,6 @@ export function BalancesView({ state, tripId, onRetry, showMine = true }: { stat
         })}
       </View>
 
-      <View style={s.export}>
-        <Button label={exporting ? "Making PDF…" : "Export as PDF"} type="secondaryNeutral" size="large" disabled={exporting} icon={<FileText size={22} color={color.brandBlack} strokeWidth={2} />}
-          onPress={async () => {
-            setExporting(true);
-            const r = await exportBalancesPdf({ tripName: state.tripName ?? "Trip", currency: state.currency, rows: state.rows, transfers: state.transfers }, new Date());
-            setExporting(false);
-            if (!r.ok) toast(r.message);
-          }} />
-      </View>
-
       {settled && <AllSettled />}
     </>
   );
@@ -176,7 +163,6 @@ const s = StyleSheet.create({
   rowName: { ...type.fieldValue, flex: 1, color: color.obsidian },
   rowAmount: { ...type.label, color: color.obsidian, fontVariant: ["tabular-nums"], textAlign: "right" },
   pressed: { opacity: 0.7 },
-  export: { marginTop: space.s16 },
   ring: { padding: 2, borderRadius: radius.pill, backgroundColor: color.paper },   // white ring so a photo-less avatar does not blend into the grey card
   line: { ...type.fieldValue, flex: 1, color: color.obsidian },
   settled: { flexDirection: "row", alignItems: "center", gap: space.s16, paddingVertical: space.s8 },

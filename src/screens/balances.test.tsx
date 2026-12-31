@@ -3,8 +3,6 @@ import Balances from "../../app/trip/[id]/balances";
 
 const mockLoad = jest.fn();
 jest.mock("../api/balances", () => ({ loadBalances: (...a: unknown[]) => mockLoad(...a) }));
-const mockExport = jest.fn();
-jest.mock("../exportBalances", () => ({ exportBalancesPdf: (...a: unknown[]) => mockExport(...a) }));
 jest.mock("../hooks/useTripRealtime", () => ({ useTripRealtime: jest.fn() }));
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => ({ id: "t1" }), useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() }),
@@ -55,25 +53,4 @@ test("US-14 an open card adds up: paid, minus share, plus payments already recor
   expect(screen.getByText("−₹3,200.00")).toBeTruthy();
   expect(screen.getByText("−₹300.00")).toBeTruthy();                              // 4,000 − 3,200 = 800, but 500 is what is still owed, so 300 was already paid back
   expect(screen.getByText("Payments already recorded")).toBeTruthy();
-});
-
-test("US-14 Export as PDF hands the balances to the exporter", async () => {
-  mockExport.mockResolvedValue({ ok: true });
-  mockLoad.mockResolvedValue({ ok: true, tripName: "Goa", currency: { code: "INR", exponent: 2 }, rows: [row("p", "Praveen", 1000, true, 500, 1500), row("m", "Mohan", -1000, false, 1500, 500)], transfers: [{ from: "m", to: "p", amountMinor: 1000 }] });
-  await render(<Balances />);
-  await fireEvent.press(await screen.findByRole("button", { name: "Export as PDF" }));
-  await waitFor(() => expect(mockExport).toHaveBeenCalledTimes(1));
-  const [input] = mockExport.mock.calls[0];
-  expect(input.tripName).toBe("Goa");
-  expect(input.rows).toHaveLength(2);
-  expect(input.transfers).toEqual([{ from: "m", to: "p", amountMinor: 1000 }]);
-});
-
-test("US-14 a failed PDF export shows why and the button comes back", async () => {
-  mockExport.mockResolvedValue({ ok: false, message: "Couldn't make the PDF. Update the app and try again." });
-  mockLoad.mockResolvedValue({ ok: true, currency: { code: "INR", exponent: 2 }, rows: [row("p", "Praveen", 0, true)], transfers: [] });
-  await render(<Balances />);
-  await fireEvent.press(await screen.findByRole("button", { name: "Export as PDF" }));
-  await waitFor(() => expect(mockExport).toHaveBeenCalled());
-  expect(await screen.findByRole("button", { name: "Export as PDF" })).toBeTruthy();
 });

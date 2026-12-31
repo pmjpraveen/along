@@ -65,14 +65,6 @@ test("7.2 a completion that earned no stamp (the trip has not started) shows non
   expect(screen.queryByText(/Passport stamp added/)).toBeNull();
 });
 
-test("7.3 after completing, one tap goes straight to adding a photo while the trip is fresh", async () => {
-  mockComplete.mockResolvedValue({ ok: true });
-  await render(<Complete />);
-  await fireEvent.press(await ready());
-  await fireEvent.press(await screen.findByRole("button", { name: "Add a photo to Memories" }));
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: "/trip/[id]/memories", params: { id: "t1" } });
-});
-
 test("7.5 the owner sees people, activities, total spend and the outstanding balance before confirming", async () => {
   await render(<Complete />);
   expect(await screen.findByText("Goa, India · 1 Dec - 5 Dec")).toBeTruthy();

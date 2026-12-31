@@ -28,7 +28,7 @@ import { TextButton } from "../src/components/Buttons";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { LeatherTexture } from "../src/components/LeatherTexture";
 import { PassportShine } from "../src/components/PassportShine";
-import { compactDate, longDate } from "../src/domain/trip";
+import { compactDate } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
 import { color, font, radius, space, type, passportArt, track } from "../src/theme/tokens";
 
@@ -130,15 +130,11 @@ export default function Profile() {
         {!me && <Skeleton label="Loading your details" variant="profileCard" />}
         {me && (
           <View accessible style={s.card}>
-            <>
-              <View style={s.row}><Text maxFontSizeMultiplier={1.4} style={s.label}>Email</Text><Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.value}>{me.email}</Text></View>
-              <View style={s.line} />
-              <View style={s.row}><Text maxFontSizeMultiplier={1.4} style={s.label}>Member since</Text><Text maxFontSizeMultiplier={1.4} style={s.value}>{longDate(me.since)}</Text></View>
-            </>
+            <View style={s.row}><Text maxFontSizeMultiplier={1.4} style={s.label}>Email</Text><Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.value}>{me.email}</Text></View>
           </View>
         )}
 
-        <Pressable accessibilityRole="button" accessibilityLabel={`Passport, total trips ${stamps.length}`} accessibilityHint="Opens your passport" disabled={!state?.ok} dip={false}
+        <Pressable accessibilityRole="button" accessibilityLabel="Passport" accessibilityHint="Opens your passport" disabled={!state?.ok} dip={false}
           onPress={() => router.push("/passport")} style={[s.card, s.passportCard]} onLayout={(e) => setCoverSize({ w: Math.round(e.nativeEvent.layout.width), h: Math.round(e.nativeEvent.layout.height) })}>
           {/* The whole card is the passport cover: colour of my country's passport, a faint grain, and a gold embossed frame and title. */}
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -173,12 +169,10 @@ export default function Profile() {
             <>
             <View style={s.cover}>
               <View style={s.inset}>
-              {/* The passport's page: two machine-readable lines, then the trip count; it runs off the bottom like a page in a cover. */}
+              {/* The passport's page: two machine-readable lines; it runs off the bottom like a page in a cover. */}
               <View style={s.page}>
                 <Text numberOfLines={1} ellipsizeMode="clip" maxFontSizeMultiplier={1.2} style={s.mrz}>{mrzLine(`<<${passport?.iso3 ?? "ALONG"}<<${mrzName}<<MEMBERSINCE${compactDate(me?.since ?? "")}<<`)}</Text>
                 <Text numberOfLines={1} ellipsizeMode="clip" maxFontSizeMultiplier={1.2} style={s.mrz}>{mrzLine(`TRIPS${String(stamps.length).padStart(3, "0")}`)}</Text>
-                <Text maxFontSizeMultiplier={1.3} style={[s.label, { marginTop: space.s12 }]}>Total trips</Text>
-                <Text maxFontSizeMultiplier={1.2} style={s.count}>{stamps.length}</Text>
               </View>
               </View>
             </View>
@@ -250,16 +244,14 @@ const s = StyleSheet.create({
   camera: { position: "absolute", right: -2, bottom: -2, width: 28, height: 28, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.paper, borderWidth: 1, borderColor: color.borderNeutral, alignItems: "center", justifyContent: "center" },
   card: { padding: space.s20, gap: space.s12, borderRadius: radius.sheet, borderCurve: "continuous", backgroundColor: color.softGrey },
   name: { ...type.sheetTitle, fontSize: 26, lineHeight: 32, letterSpacing: track(26), color: color.obsidian, textAlign: "center" },
-  line: { height: 1, backgroundColor: color.borderNeutral },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s16, minHeight: 32 },
   label: { ...type.fieldValue, color: color.charcoal },
   value: { ...type.fieldValue, flexShrink: 1, color: color.obsidian },
   section: { ...type.fieldValue, color: color.obsidian },
-  cover: { height: 172, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
+  cover: { height: 80, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
   inset: { flex: 1, paddingHorizontal: space.s12, paddingTop: space.s8 },
   page: { flex: 1, paddingHorizontal: space.s16, paddingTop: space.s16, borderTopLeftRadius: radius.tile, borderTopRightRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.paper, gap: 2 },
   mrz: { fontFamily: font.medium, fontSize: 11, lineHeight: 16, letterSpacing: 0, color: color.charcoal },
-  count: { ...type.display, fontSize: 56, letterSpacing: track(56), lineHeight: 60, color: color.obsidian, fontVariant: ["tabular-nums"] },
   // The passport card is inset 8 on the left, right and bottom, so its cover sits close to the edge; the title keeps the usual text margin.
   passportCard: { paddingTop: space.s20, paddingHorizontal: space.s8, paddingBottom: space.s8, backgroundColor: "transparent", overflow: "hidden" },
   passportTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.s12 },

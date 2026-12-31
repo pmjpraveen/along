@@ -66,11 +66,7 @@ export default function Complete() {
 
   const s0 = summary?.ok ? summary.summary : null;
   const footer = done ? (
-    <>
-      <PrimaryButton label="Done" onPress={() => router.back()} />
-      <TextButton label="Share a recap card" onPress={() => router.replace({ pathname: "/trip/[id]/recap", params: { id } })} />
-      <TextButton label="Add a photo to Memories" onPress={() => router.replace({ pathname: "/trip/[id]/memories", params: { id } })} />
-    </>
+    <PrimaryButton label="Done" onPress={() => router.back()} />
   ) : s0 ? (
     <>
       <PrimaryButton label={busy ? "Completing…" : "Complete trip"} onPress={confirm} />

@@ -16,7 +16,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../../src/api/balances";
 import { deleteExpense, ExpensesResult, listExpenses, loadExpenseAccess } from "../../../../src/api/expenses";
 import { Alert } from "../../../../src/components/Alert";
-import { AvatarGroup } from "../../../../src/components/Avatar";
 import { PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { CategoryIcon } from "../../../../src/components/CategoryIcon";
 import { short } from "../../../../src/domain/trip";
@@ -27,7 +26,7 @@ import { formatMinor } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { categoryColors, color, radius, space, splitColors, type, track } from "../../../../src/theme/tokens";
+import { categoryColors, color, radius, space, type, track } from "../../../../src/theme/tokens";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
 
@@ -121,7 +120,6 @@ export default function Expenses() {
           </View>
           {mine && bal?.ok && <Text maxFontSizeMultiplier={1.4} style={s.balance}>{describeBalance(mine.net, mine.name, true, bal.currency.exponent, bal.currency.code)}</Text>}
         </View>
-        {!!ok.members?.length && <AvatarGroup people={ok.members.map((m, i) => ({ ...m, tint: splitColors[i % splitColors.length] }))} size={40} max={4} onPress={() => router.push({ pathname: "/trip/[id]/guests", params: { id } })} />}
       </View>);
     if (ok.expenses.length === 0 && queuedCount === 0) {
       items.push(

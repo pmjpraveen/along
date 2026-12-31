@@ -80,7 +80,7 @@ test("US-31 opening the cover shows the data page: my name, nationality, issue d
 test("7.4 an empty passport shows zero trips, and its page says how to earn a stamp; a failure offers retry", async () => {
   mockStamps.mockResolvedValueOnce({ ok: true, stamps: [] });
   await render(<Profile />);
-  expect(await screen.findByLabelText("Passport, total trips 0")).toBeTruthy();
+  expect(await screen.findByLabelText("Passport")).toBeTruthy();
   mockStamps.mockResolvedValueOnce({ ok: true, stamps: [] });
   await render(<Passport />);
   expect(await screen.findByText(/No stamps yet/)).toBeTruthy();
@@ -117,12 +117,11 @@ test("7.4 a summary that cannot be loaded explains why", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(/isn't available/);
 });
 
-test("the profile shows who I am and how many trips I have completed", async () => {
+test("the profile shows who I am and a way into my passport", async () => {
   mockStamps.mockResolvedValue({ ok: true, stamps: [stamp("a", "Goa, India", "2025-12-01", "2025-12-05"), stamp("b", "Lisbon", "2026-06-10", "2026-06-14")] });
   await render(<Profile />);
   expect(await screen.findByText("asha@along.test")).toBeTruthy();
-  expect(screen.getByText("29 Sep 2026")).toBeTruthy();
-  expect(screen.getByLabelText("Passport, total trips 2")).toBeTruthy();
+  expect(screen.getByLabelText("Passport")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Back" })).toBeTruthy();
 });
 
@@ -224,7 +223,7 @@ test("Privacy policy and Terms of use open their pages", async () => {
 test("stamps are not on the profile; tapping the passport opens the passport page", async () => {
   mockStamps.mockResolvedValue({ ok: true, stamps: [stamp("a", "Goa, India", "2025-12-01", "2025-12-05")] });
   await render(<Profile />);
-  const passport = await screen.findByRole("button", { name: /^Passport, total trips 1/ });
+  const passport = await screen.findByRole("button", { name: "Passport" });
   expect(screen.queryByLabelText(/^Goa, India, /)).toBeNull();
   await fireEvent.press(passport);
   expect(mockPush).toHaveBeenLastCalledWith("/passport");
