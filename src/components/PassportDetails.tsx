@@ -133,8 +133,8 @@ const s = StyleSheet.create({
   label: { fontFamily: font.semibold, fontSize: 9, letterSpacing: 1.2, color: color.slate },
   value: { fontFamily: font.semibold, fontSize: 14, letterSpacing: 0.2, color: INK },
   signature: { marginTop: 18, gap: 0 },
-  signed: { fontFamily: signatureFont, fontSize: 34, lineHeight: 40, color: "#1d2a5c", marginLeft: 6, marginTop: 2 },
-  line: { height: 1, backgroundColor: "rgba(60,40,10,0.3)", marginTop: -4 },
+  signed: { fontFamily: signatureFont, fontSize: 34, lineHeight: 58, color: "#1d2a5c", marginLeft: 6, marginTop: -6 },   // the tall line keeps the script's loops from being cut off
+  line: { height: 1, backgroundColor: "rgba(60,40,10,0.3)", marginTop: -12 },
   grow: { flex: 1 },
   mrz: { backgroundColor: "rgba(60,40,10,0.06)", borderRadius: 3, paddingVertical: 6, paddingHorizontal: 4, gap: 1, alignSelf: "flex-start" },
   mrzLine: { flexDirection: "row" },
