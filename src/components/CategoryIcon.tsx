@@ -1,4 +1,4 @@
-import { BedDouble, Car, Compass, Fuel, Receipt, ShoppingBag, ShoppingBasket, Ticket, Utensils } from "../icons";
+import { BedDouble, Car, Compass, Fuel, Receipt, ShoppingBag, ShoppingBasket, Ticket, Utensils } from "../glyphs";
 import { StyleSheet, View } from "react-native";
 import { color, radius } from "../theme/tokens";
 
@@ -10,7 +10,7 @@ export function CategoryIcon({ category, size = 40, onGrey, fill }: { category?:
   const Icon = ICON[(category as keyof typeof ICON) ?? "other"] ?? Receipt;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[s.circle, onGrey && s.white, fill ? { backgroundColor: fill } : null, { width: size, height: size }]}>
-      <Icon size={Math.round(size * 0.5)} color={fill ? color.obsidian : color.iconInk} strokeWidth={1.75} />
+      <Icon size={22} color={fill ? color.obsidian : color.iconInk} strokeWidth={1.75} />
     </View>
   );
 }

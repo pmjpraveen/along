@@ -50,7 +50,7 @@ export function CountryWheel({ value, onChange, rows = 7 }: { value: string; onC
           const on = i === index;
           return (
             <Pressable accessibilityRole="button" accessibilityLabel={item.name} accessibilityState={{ selected: on }} onPress={() => { list.current?.scrollToIndex({ index: i, animated: true }); setIndex(i); onChange(item.code); }} style={[s.row, { opacity: FADE[d] }]}>
-              <View style={s.arrow}>{on && <ArrowRight size={28} color={color.brandBlack} />}</View>
+              <View style={s.arrow}>{on && <ArrowRight size={22} color={color.brandBlack} />}</View>
               <Flag code={item.code} width={Math.round(SIZE[d] * 1.2)} />
               <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={[s.name, { fontSize: SIZE[d], letterSpacing: track(SIZE[d]) }, on && s.nameOn]}>{item.name}</Text>
             </Pressable>

@@ -34,7 +34,7 @@ export function PlaceSearchField({ label, placeholder, value, onChangeText, onPi
           {places.map((p, i) => (
             <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`${p.title}, ${p.subtitle}`} onPress={() => pick(p)}
               style={({ pressed }) => [s.row, i > 0 && s.rule, pressed && s.pressed]}>
-              <MapPin size={18} color={color.slate} strokeWidth={1.75} />
+              <MapPin size={22} color={color.slate} strokeWidth={1.75} />
               <View style={s.text}>
                 <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.title}>{p.title}</Text>
                 {!!p.subtitle && <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={s.sub}>{p.subtitle}</Text>}

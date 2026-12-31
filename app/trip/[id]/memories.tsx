@@ -177,18 +177,18 @@ export default function Memories() {
             <View key={m.id} style={s.memory}>
               {m.canManage && (
                 <Pressable accessibilityRole="button" accessibilityLabel={`Options for this ${m.type === "link" ? "link" : m.type === "photo" ? "photo" : "note"}`} hitSlop={space.s8} onPress={() => setMenu(m)} style={s.more}>
-                  <MoreHorizontal size={18} color={color.iconInk} strokeWidth={2} />
+                  <MoreHorizontal size={22} color={color.iconInk} strokeWidth={2} />
                 </Pressable>
               )}
               {m.type === "link" && m.linkUrl && (
                 <Pressable accessibilityRole="link" accessibilityLabel={`${m.linkTitle ?? "Google Photos"}, opens in Google Photos`} dip={false} onPress={() => Linking.openURL(m.linkUrl!)} style={s.linkCard}>
                   <View style={s.linkPicture}>
-                    {m.linkImage ? <Image accessibilityIgnoresInvertColors source={{ uri: m.linkImage }} style={s.fill} /> : <Images size={40} color={color.slate} strokeWidth={1.5} />}
+                    {m.linkImage ? <Image accessibilityIgnoresInvertColors source={{ uri: m.linkImage }} style={s.fill} /> : <Images size={22} color={color.slate} strokeWidth={1.5} />}
                     <View style={s.linkBadge}><Text maxFontSizeMultiplier={1.2} style={s.linkBadgeText}>Google Photos</Text></View>
                   </View>
                   <View style={s.linkText}>
                     <Text maxFontSizeMultiplier={1.4} numberOfLines={2} style={s.linkTitle}>{m.linkTitle ?? "Photos on Google Photos"}</Text>
-                    <View style={s.linkOpen}><Text maxFontSizeMultiplier={1.4} style={s.meta}>Open in Google Photos</Text><ExternalLink size={14} color={color.charcoal} strokeWidth={1.75} /></View>
+                    <View style={s.linkOpen}><Text maxFontSizeMultiplier={1.4} style={s.meta}>Open in Google Photos</Text><ExternalLink size={22} color={color.charcoal} strokeWidth={1.75} /></View>
                   </View>
                 </Pressable>
               )}
@@ -230,7 +230,7 @@ export default function Memories() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   head: { gap: space.s8, marginTop: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },
   divider: { height: 1, backgroundColor: color.borderNeutral, marginVertical: space.s8 },

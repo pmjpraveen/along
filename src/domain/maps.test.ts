@@ -1,4 +1,4 @@
-import { isMapsUrl, isShortLink, OSM_ZOOM, parseMapsUrl, TILE, tilesFor } from "./maps";
+import { glideView, stopInView, isMapsUrl, isShortLink, OSM_ZOOM, parseMapsUrl, TILE, tilesFor } from "./maps";
 
 const cases: [string, string, { lat: number; lng: number; name: string | null }][] = [
   ["place link with pin", "https://www.google.com/maps/place/Fish+Curry+Place/@15.4989,73.8278,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x1!8m2!3d15.5001!4d73.8003",
@@ -150,4 +150,22 @@ test("US-04 a pinch settles on a whole zoom level: twice as far apart is one in,
   expect(pinchSteps(1.5)).toBe(1);
   expect(pinchSteps(0)).toBe(0);
   expect(pinchSteps(NaN)).toBe(0);
+});
+
+test("US-05 the trip map points at no plan at the top, then the last card past the line, and the last plan at the end", () => {
+  const cards = [{ id: "b", y: 500 }, { id: "a", y: 300 }, { id: "c", y: 900 }];
+  expect(stopInView(cards, 460, true, false)).toBeNull();
+  expect(stopInView(cards, 200, false, false)).toBeNull();
+  expect(stopInView(cards, 460, false, false)).toBe("a");
+  expect(stopInView(cards, 600, false, false)).toBe("b");
+  expect(stopInView(cards, 460, false, true)).toBe("c");
+});
+
+test("US-05 the trip map glides from one view to the next, pulling back on a long hop", () => {
+  const from = { zoom: 13, center: { lat: 15, lng: 74 } }, near = { zoom: 13, center: { lat: 15.001, lng: 74 } }, far = { zoom: 13, center: { lat: 16, lng: 74 } };
+  expect(glideView(from, far, 0, 400).center.lat).toBeCloseTo(15);
+  expect(glideView(from, far, 1, 400)).toBe(far);
+  expect(glideView(from, far, 0.5, 400).center.lat).toBeCloseTo(15.5, 1);
+  expect(glideView(from, far, 0.5, 400).zoom).toBeLessThan(11);
+  expect(glideView(from, near, 0.5, 400).zoom).toBeCloseTo(13);
 });

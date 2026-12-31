@@ -7,10 +7,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createItem, loadItinerary, updateItem } from "../../../src/api/itinerary";
+import { cascadeDayTimes, createItem, loadItinerary, updateItem } from "../../../src/api/itinerary";
 import { resolveLocation, ResolvedLocation } from "../../../src/api/location";
 import { Alert } from "../../../src/components/Alert";
-import { Button } from "../../../src/components/Buttons";
+import { Button, glossFill } from "../../../src/components/Buttons";
 import { MapPreview } from "../../../src/components/MapPreview";
 import { PlaceSearchField } from "../../../src/components/PlaceSearchField";
 import { Skeleton } from "../../../src/components/Skeleton";
@@ -96,6 +96,7 @@ export default function AddItem() {
     const r = itemId
       ? await updateItem({ id: itemId, version, title, day: date, startTime: time, location: loc ?? undefined, description: message })
       : await createItem({ tripId: id, title, type: "activity", day: date, startTime: time, participantIds: [], location: loc ?? undefined, description: message });
+    if (r.ok && itemId) await cascadeDayTimes(id, date, itemId);   // the day's later plans follow the first one's new time or place
     setBusy(false);
     if (r.ok) { haptic.success(); toast(itemId ? "Plan updated" : "Plan added"); router.back(); }
     else setFormError(r.message);
@@ -141,7 +142,7 @@ export default function AddItem() {
               style={{ minHeight: 140, paddingBottom: 56 }} status={dictation.error ? "error" : undefined} />
             {dictation.available && <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? "Stop dictating" : "Dictate message"} accessibilityState={{ selected: dictation.listening }}
               onPress={() => { haptic.tap(); dictation.toggle(); }} style={[s.mic, dictation.listening && s.micOn]}>
-              {dictation.listening ? <Square size={18} color={color.paper} strokeWidth={2} /> : <Mic size={20} color={color.iconInk} strokeWidth={1.75} />}
+              {dictation.listening ? <Square size={22} color={color.paper} strokeWidth={2} /> : <Mic size={22} color={color.iconInk} strokeWidth={1.75} />}
             </Pressable>}
           </View>
           {dictation.error && <FieldMessage status="error">{dictation.error}</FieldMessage>}
@@ -159,12 +160,12 @@ export default function AddItem() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.s8 },
   field: { gap: space.s8 },
-  mic: { position: "absolute", right: space.s8, bottom: space.s8, width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  micOn: { backgroundColor: color.brandBlack },
+  mic: { position: "absolute", right: space.s8, bottom: space.s8, width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  micOn: { ...glossFill },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
 });

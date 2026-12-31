@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Image, Linking, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { appleSignInAvailable, signInWithApple, signInWithGoogle } from "../src/api/auth";
@@ -8,9 +8,9 @@ import { Alert } from "../src/components/Alert";
 import { AlongLogo } from "../src/components/AlongLogo";
 import { DEV_PEOPLE, devLoginEnabled, signInAsDev } from "../src/api/devAuth";
 import { Button, OutlinedButton } from "../src/components/Buttons";
+import { TripMarquee } from "../src/components/TripMarquee";
 import { color, font, radius, space, type, track } from "../src/theme/tokens";
 
-const FRIENDS = require("../assets/illustrations/friends.jpg");   // 1200 x 800
 
 // Google's four-colour "G" mark, as its sign-in guidelines ask for.
 function GoogleG({ size }: { size: number }) {
@@ -37,8 +37,6 @@ function AppleLogo({ size }: { size: number }) {
 
 export default function SignIn() {
   const { top, bottom } = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const photoW = width - space.s20 * 2;
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [which, setWhich] = useState<"apple" | "google" | null>(null);   // the button that was pressed, so only it shows the spinner
@@ -79,9 +77,8 @@ export default function SignIn() {
   return (
     <View style={[s.screen, { paddingTop: top + space.s16, paddingBottom: bottom + space.s16 }]}>
       <View style={s.hero}>
-        <View accessible accessibilityRole="image" accessibilityLabel="along" style={s.logo}><AlongLogo width={125} fill={color.brandBlack} /></View>
-        <Image accessible accessibilityRole="image" accessibilityLabel="A group of friends with their luggage, ready to travel" accessibilityIgnoresInvertColors
-          source={FRIENDS} resizeMode="contain" style={{ width: photoW, height: photoW * 0.6 }} />
+        <View accessible accessibilityRole="image" accessibilityLabel="along" style={s.logo}><AlongLogo width={162} fill={color.brandBlack} /></View>
+        <TripMarquee />
         <View style={s.copy}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Welcome to Along</Text>
           <Text maxFontSizeMultiplier={1.4} style={s.body}>Plan the trips, split the costs and keep the memories, together with your group.</Text>
@@ -116,14 +113,14 @@ const s = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: space.s20, backgroundColor: color.paper },
   hero: { flex: 1, alignItems: "center", gap: space.s16 },
   logo: { marginTop: space.s8 },
-  copy: { alignItems: "center", gap: space.s8, paddingHorizontal: space.s12, marginTop: space.s8, marginBottom: space.s16 },
-  heading: { fontFamily: font.semibold, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.brandBlack },
-  body: { ...type.body, fontSize: 17, letterSpacing: track(17), lineHeight: 24, textAlign: "center", color: color.slate },
+  copy: { alignItems: "center", gap: space.s8, paddingHorizontal: space.s12, marginBottom: space.s16 },
+  heading: { fontFamily: font.medium, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.brandBlack },
+  body: { ...type.fieldValue, textAlign: "center", color: color.slate },
   actions: { gap: space.s12 },
   or: { flexDirection: "row", alignItems: "center", gap: space.s16, marginVertical: space.s4 },
-  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.borderNeutral },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: color.outline },
   orLabel: { ...type.fieldMessage, color: color.pebble },
-  legal: { ...type.fieldMessage, textAlign: "center", color: color.slate, marginTop: space.s12 },
+  legal: { ...type.fieldMessage, textAlign: "center", color: color.slate, marginTop: space.s16 },
   link: { color: color.brandBlack, textDecorationLine: "underline" },
   dev: { gap: space.s8, marginTop: space.s16 },
   devLabel: { ...type.label, color: color.charcoal },

@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { motion } from "../theme/motion";
-import { splashStripes } from "../theme/tokens";
+import { confettiColors } from "../theme/tokens";
 
 // Party poppers for the payment-recorded moment: brand-coloured pieces burst from the bottom-left and bottom-right corners, arc up and inward,
 // then fall back. Each piece follows a simple projectile path; its launch strength comes from its index (no randomness). Only transform and opacity
@@ -28,7 +28,7 @@ function Piece({ i, p, width, height }: { i: number; p: { value: number }; width
       ],
     };
   });
-  return <Animated.View style={[s.piece, { width: wide ? 14 : 8, height: wide ? 8 : 14, backgroundColor: splashStripes[i % splashStripes.length] }, style]} />;
+  return <Animated.View style={[s.piece, { width: wide ? 14 : 8, height: wide ? 8 : 14, backgroundColor: confettiColors[i % confettiColors.length] }, style]} />;
 }
 
 export function Confetti() {

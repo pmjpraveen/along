@@ -1,11 +1,10 @@
 import { Redirect, useFocusEffect, useRouter } from "expo-router";
 import { Skeleton } from "../src/components/Skeleton";
-import { Bell, History } from "../src/icons";
+import { History } from "../src/icons";
 import { useCallback, useEffect, useState } from "react";
 import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { unreadCount } from "../src/api/notifications";
 import { loadMyProfile } from "../src/api/profile";
 import { useProfile } from "../src/stores/profile";
 import { listTrips, TripCard, TripListResult } from "../src/api/trips";
@@ -21,12 +20,11 @@ import { Button, TextButton } from "../src/components/Buttons";
 import { TripCover } from "../src/components/TripCover";
 import { formatRange, nextUpFirst, toIso, tripCountdown } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
-import { useMyNotificationsRealtime } from "../src/hooks/useTripRealtime";
 import { useSession } from "../src/stores/session";
 import { color, font, radius, space, type, track } from "../src/theme/tokens";
 
 const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
-const NO_TRIPS = require("../assets/illustrations/no-trips.png");
+const NO_TRIPS = require("../assets/illustrations/first-trip.webp");
 const GAP = space.s12;
 const HERO_RATIO = 0.78;   // the next trip's photo is taller than wide
 
@@ -46,7 +44,7 @@ function BlurFill() {
   return solid ? null : <BlurView pointerEvents="none" intensity={40} tint="dark" style={StyleSheet.absoluteFill} />;
 }
 
-// Home: a greeting with notifications and profile on top, then the trips I'm planning (history sits beside the title), and the one primary
+// Home: a greeting with profile on top, then the trips I'm planning (history sits beside the title), and the one primary
 // action pinned at the bottom. Sign-in leaves invite links waiting; this sends me back to them.
 // The button's glint plays once each time the app opens, not on every return to Home.
 let shineShown = false;
@@ -61,15 +59,12 @@ export default function Home() {
   const setMe = useProfile((s) => s.set);
   const name = me?.name ?? null;
   const [shine] = useState(() => { const first = !shineShown; shineShown = true; return first ? 2 : 0; });
-  const [unread, setUnread] = useState(0);
   const refresh = useCallback(() => {
     listTrips().then(setTrips);
-    unreadCount().then(setUnread);
   }, []);
   useFocusEffect(refresh);
   useFocusEffect(useCallback(() => { loadMyProfile().then((p) => { if (p) setMe(p); }); }, [setMe]));
-  useMyNotificationsRealtime(() => { unreadCount().then(setUnread); });
-  const pull = usePullToRefresh(() => Promise.all([listTrips().then(setTrips), unreadCount().then(setUnread)]));
+  const pull = usePullToRefresh(() => listTrips().then(setTrips));
   // First time in: the name and country are asked before anything else (a person who has a country has done this).
   if (me && !me.country) return <Redirect href="/onboarding" />;
   if (pending) return <Redirect href={{ pathname: "/join/[token]", params: { token: pending } }} />;
@@ -92,12 +87,8 @@ export default function Home() {
             <Text maxFontSizeMultiplier={1.3} style={s.hi}>Hi,</Text>
             {me ? <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.name}>{firstName || "traveller"}</Text> : <Skeleton label="Loading your name" variant="greetingName" />}
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => router.push("/notifications")} style={s.round}>
-            <Bell size={20} color={color.brandBlack} strokeWidth={1.75} />
-            {unread > 0 && <View style={s.dot} />}
-          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Profile and travel passport" onPress={() => router.push("/profile")} hitSlop={space.s4}>
-            <Avatar name={name ?? ""} uri={me?.avatarUrl} size={40} />
+            <Avatar name={name ?? ""} uri={me?.avatarUrl} size={48} />
           </Pressable>
         </View>
 
@@ -106,7 +97,7 @@ export default function Home() {
         {!empty && (        <View style={s.sectionRow}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Next up</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Trip history" onPress={() => router.push("/history")} style={s.roundSmall} hitSlop={space.s8}>
-            <History size={18} color={color.brandBlack} strokeWidth={1.75} />
+            <History size={22} color={color.brandBlack} strokeWidth={1.75} />
           </Pressable>
         </View>
         )}
@@ -120,9 +111,11 @@ export default function Home() {
           </View>
         ) : empty ? (
           <View style={s.empty}>
-            <Image accessible accessibilityRole="image" accessibilityLabel="A traveller sitting on a bag, reading a map" accessibilityIgnoresInvertColors source={NO_TRIPS} style={s.emptyImage} resizeMode="contain" />
-            <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>No trips planned</Text>
-            <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Pick a place, invite your friends and start planning."}</Text>
+            <View style={s.emptyCenter}>
+              <Image accessible accessibilityRole="image" accessibilityLabel="A suitcase packed with travel essentials" accessibilityIgnoresInvertColors source={NO_TRIPS} style={s.emptyImage} resizeMode="contain" />
+              <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.emptyTitle}>{hasFinished ? "No trips planned" : "Plan your first trip"}</Text>
+              <Text maxFontSizeMultiplier={1.4} style={s.emptyBody}>{hasFinished ? "All your trips are wrapped up. Start a new one, or look back at the old ones." : "Plan new trip now with your friends"}</Text>
+            </View>
             <View style={s.emptyAction}>
               <Button label="Start new trip" shine={shine} onPress={() => router.push("/create-trip")} />
               {hasFinished && <Button label="See completed trips" type="secondary" onPress={() => router.push("/history")} />}
@@ -195,9 +188,8 @@ const s = StyleSheet.create({
   greeting: { flex: 1 },
   hi: { ...type.fieldMessage, color: color.obsidian },
   name: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.obsidian },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
-  dot: { position: "absolute", top: 8, right: 10, width: 9, height: 9, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.alarmRed },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },
   hero: { borderRadius: radius.xLarge, borderCurve: "continuous", overflow: "hidden" },
@@ -219,9 +211,10 @@ const s = StyleSheet.create({
   blurStep: { position: "absolute", left: 0, right: 0, bottom: 0 },
   gap: { gap: space.s8 },
   contentEmpty: { flexGrow: 1 },
-  empty: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.s8 },
-  emptyImage: { width: 150, height: 150, marginBottom: space.s4 },
-  emptyTitle: { ...type.sheetTitle, fontSize: 24, lineHeight: 30, letterSpacing: track(24), textAlign: "center", color: color.obsidian },
+  empty: { flex: 1 },
+  emptyCenter: { flex: 1, alignItems: "center", justifyContent: "center", gap: space.s8 },
+  emptyImage: { width: 180, height: 206, marginBottom: space.s16 },
+  emptyTitle: { fontFamily: font.medium, fontSize: 20, lineHeight: 28, letterSpacing: track(20), textAlign: "center", color: color.obsidian },
   emptyBody: { ...type.fieldValue, textAlign: "center", color: color.slate },
   emptyAction: { alignSelf: "stretch", marginTop: space.s16, gap: space.s12 },
 });

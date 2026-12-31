@@ -12,7 +12,6 @@ const mockCountry = jest.fn();
 const mockCurrency = jest.fn();
 const mockSignOut = jest.fn();
 const mockDelete = jest.fn();
-const mockPref = jest.fn();
 const mockUploadAvatar = jest.fn();
 const mockRemoveAvatar = jest.fn();
 const mockPick = jest.fn();
@@ -22,10 +21,6 @@ jest.mock("../api/profile", () => ({
   loadMyProfile: (...a: unknown[]) => mockLoadMe(...a),
   listCurrencies: async () => [{ code: "INR", name: "Indian rupee" }, { code: "USD", name: "US dollar" }], setMyCurrency: (...a: unknown[]) => mockCurrency(...a), uploadAvatar: (...a: unknown[]) => mockUploadAvatar(...a), removeAvatar: (...a: unknown[]) => mockRemoveAvatar(...a),
   setMyCountry: (...a: unknown[]) => mockCountry(...a), signOut: (...a: unknown[]) => mockSignOut(...a), deleteMyAccount: (...a: unknown[]) => mockDelete(...a),
-}));
-jest.mock("../api/notifications", () => ({
-  loadPreferences: async () => ({ ok: true, enabled: { trip_invitation: true, itinerary_change: true, new_expense: false, balance_change: true, settlement_update: true } }),
-  setPreference: (...a: unknown[]) => mockPref(...a),
 }));
 const mockDeleteTrip = jest.fn();
 let mockOwner = true;
@@ -191,17 +186,6 @@ test("a failed currency save says why", async () => {
   await fireEvent.press(await screen.findByRole("button", { name: /^Preferred currency/ }));
   await fireEvent.press(await screen.findByRole("radio", { name: /US dollar/ }));
   expect(await screen.findByText("Couldn't save your currency. Try again.")).toBeTruthy();
-});
-
-test("notification choices load, and switching one saves it; a failed save puts it back and says why", async () => {
-  mockStamps.mockResolvedValue({ ok: true, stamps: [] });
-  mockPref.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, message: "Couldn't save your choice. Try again." });
-  await render(<Profile />);
-  await fireEvent.press(await screen.findByRole("button", { name: /^Notifications/ }));
-  const expenses = await screen.findByRole("switch", { name: /New expenses/ });
-  expect(expenses.props.value ?? expenses.props.accessibilityState?.checked).toBeFalsy();
-  await fireEvent(screen.getByRole("switch", { name: /People joining/ }), "valueChange", false);
-  expect(mockPref).toHaveBeenCalledWith("trip_invitation", false);
 });
 
 test("Log out signs out once", async () => {

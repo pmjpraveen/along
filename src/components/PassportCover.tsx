@@ -36,7 +36,7 @@ export function PassportCover({ w: width, h: height, base }: Props) {
       <Line x1={-35} y1={19} x2={35} y2={19} />
     </G>
   );
-  const logoW = 112;
+  const logoW = 170;   // the letters are the middle 60%; the rest is the line running in and out
   const title = (fill: string, dx = 0, dy = 0) => (
     <>
       <SvgText x={cx + dx} y={py + dy} fontSize={20} fontFamily={font.semibold} letterSpacing={5} textAnchor="middle" fill={fill}>PASSPORT</SvgText>

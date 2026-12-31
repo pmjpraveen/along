@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #222222;
-  --color-body: #6a6a6a;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1c0a1e;
+  --color-body: #6b5c6d;
   --color-page: #fafafa;
   --color-soft: #f4f4f4;
   --color-line: #e6e6e6;
-  --color-card-0: #ffc091;
+  --color-brand: #1c0a1e; /* the logo */
+  --color-card-0: #ffc3fe; /* the brand's complement: the accent of the site */
   --color-card-1: #e5ebff;
   --color-card-2: #ebe0d9;
   --color-card-3: #d9e0ab;
   --color-card-4: #def6ff;
   --color-card-5: #fff27b;
+  --shadow-soft: 0 1px 3px rgba(28,10,30,0.02), 0 14px 40px -20px rgba(28,10,30,0.1);
 }
 
 html { overflow-x: clip; }

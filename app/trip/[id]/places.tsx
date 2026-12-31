@@ -102,13 +102,13 @@ export default function Places() {
         {places?.map((p) => (
           <View key={p.id} style={s.card}>
             {p.photo ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo }} contentFit="cover" style={s.photo} />
-              : <View style={[s.photo, s.noPhoto]}>{p.kind === "eat" ? <Utensils size={28} color={color.charcoal} strokeWidth={1.75} /> : <Compass size={28} color={color.charcoal} strokeWidth={1.75} />}</View>}
+              : <View style={[s.photo, s.noPhoto]}>{p.kind === "eat" ? <Utensils size={22} color={color.charcoal} strokeWidth={1.75} /> : <Compass size={22} color={color.charcoal} strokeWidth={1.75} />}</View>}
             <View style={s.text}>
               <Text style={s.title}>{p.title}</Text>
               <Text style={s.meta}>{p.km === null ? p.label : `${p.label} · ${p.km < 1 ? "under 1 km away" : `${p.km} km away`}`}</Text>
               {!!p.summary && <Text numberOfLines={4} style={s.summary}>{p.summary}</Text>}
               {added.has(p.id)
-                ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={16} color={color.obsidian} strokeWidth={3} /><Text style={s.doneText}>Added</Text></View>
+                ? <View accessible accessibilityLabel={`${p.title} added`} style={s.done}><Check size={22} color={color.obsidian} strokeWidth={3} /><Text style={s.doneText}>Added</Text></View>
                 : <Button label={adding === p.id ? "Adding…" : `Add to ${day ? short(day) : "trip"}`} onPress={() => add(p)} type="secondaryNeutral" size="small" disabled={!day || adding !== null} align="start" />}
             </View>
           </View>
@@ -121,7 +121,7 @@ export default function Places() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s32, gap: space.s16 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   help: { ...type.body, color: color.charcoal },
   group: { gap: space.s4 },

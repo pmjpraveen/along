@@ -26,7 +26,7 @@ export function Card({ children, onPress, disabled, selected, style, accessibili
 function Tick() {
   return (
     <View style={s.check}>
-      <Check size={12} color={color.paper} strokeWidth={3} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+      <Check size={22} color={color.paper} strokeWidth={3} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </View>
   );
 }

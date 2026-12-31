@@ -1,4 +1,5 @@
-import { createItem, deleteItem, moveItem, reorderDay, updateItem } from "./itinerary";
+import { supabase } from "./supabase";
+import { cascadeDayTimes, createItem, deleteItem, moveItem, reorderDay, updateItem } from "./itinerary";
 
 const mockRpc = jest.fn();
 jest.mock("./supabase", () => ({ supabase: { rpc: (...a: unknown[]) => mockRpc(...a) } }));
@@ -82,4 +83,23 @@ test("US-04 rearranging sends the day's plans in the new order, and a stale list
   expect(mockRpc).toHaveBeenCalledWith("reorder_itinerary_day", { p_trip: "t1", p_day: "2026-12-02", p_ids: ["b", "a"] });
   mockRpc.mockResolvedValue({ error: { message: "stale_order", code: "P0001" } });
   expect(await reorderDay("t1", "2026-12-02", ["b"])).toMatchObject({ ok: false, stale: true });
+});
+
+describe("US-04 cascadeDayTimes", () => {
+  it("US-04 sends the later plans' new times with the versions it read", async () => {
+    const row = (id: string, t: string, lat: number) => ({ id, version: 3, title: id, type: "activity", day_date: "2026-12-02", start_time: t, end_time: null, sort_order: 0, latitude: lat, longitude: 0 });
+    const from = jest.fn((table: string) => ({
+      select: () => table === "itinerary_items_flagged" ? { eq: () => Promise.resolve({ data: [row("a", "08:00:00", 0), row("b", "08:10:00", 0.1)], error: null }) }
+        : table === "trips" ? { eq: () => ({ single: () => Promise.resolve({ data: { name: "x", start_date: "2026-12-01", end_date: "2026-12-05" }, error: null }) }) }
+        : { eq: () => Promise.resolve({ data: [], error: null }) },
+    }));
+    mockRpc.mockResolvedValue({ error: null });
+    const rpc = mockRpc;
+    (supabase as any).from = from;
+    expect(await cascadeDayTimes("t1", "2026-12-02", "a")).toEqual({ ok: true, changed: 1 });
+    expect(rpc).toHaveBeenCalledWith("apply_itinerary_times", { p_trip: "t1", p_day: "2026-12-02", p_times: [{ id: "b", version: 3, start: "08:55:00", end: null }] });
+    rpc.mockClear();
+    expect(await cascadeDayTimes("t1", "2026-12-02", "b")).toEqual({ ok: true, changed: 0 });   // not the day's first plan: nothing moves
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });

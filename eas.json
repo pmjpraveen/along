@@ -15,10 +15,12 @@
     "preview": {
       "distribution": "internal",
       "autoIncrement": true,
+      "ios": { "image": "macos-tahoe-26.6-xcode-27.2" },
       "channel": "preview"
     },
     "production": {
       "autoIncrement": true,
+      "ios": { "image": "macos-tahoe-26.6-xcode-27.2" },
       "channel": "production"
     }
   },

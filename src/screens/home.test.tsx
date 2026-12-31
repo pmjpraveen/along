@@ -8,12 +8,10 @@ const mockPush = jest.fn();
 const mockRedirect = jest.fn();
 let mockCountry: string | null = "IN";
 jest.mock("../api/trips", () => ({ listTrips: (...a: unknown[]) => mockList(...a) }));
-jest.mock("../api/notifications", () => ({ unreadCount: async () => 0 }));
 jest.mock("../api/profile", () => ({ loadMyProfile: async () => ({ name: "Asha", email: "asha@along.test", since: "2026-09-29", country: mockCountry, avatarUrl: null, currency: null }) }));
 jest.mock("../api/supabase", () => ({ supabase: {} }));
 let mockUpdate: { storeUrl: string } | null = null;
 jest.mock("../hooks/useAppUpdate", () => ({ useAppUpdate: () => mockUpdate }));
-jest.mock("../hooks/useTripRealtime", () => ({ useMyNotificationsRealtime: jest.fn() }));
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }), Redirect: (p: { href: unknown }) => { mockRedirect(p.href); return null; },
   useFocusEffect: (cb: () => void) => require("react").useEffect(cb, [cb]), useIsFocused: () => true,
@@ -42,12 +40,10 @@ test("US-HOME the next trip card shows who is going: the first face and how many
   expect(screen.getByText("+2")).toBeTruthy();
 });
 
-test("notifications, profile and history are one tap from the top of Home", async () => {
+test("profile and history are one tap from the top of Home", async () => {
   mockList.mockResolvedValue({ ok: true, trips: [trip({})] });
   await render(<Home />);
   await screen.findByText("Goa with the gang");
-  await fireEvent.press(screen.getByRole("button", { name: "Notifications" }));
-  expect(mockPush).toHaveBeenLastCalledWith("/notifications");
   await fireEvent.press(screen.getByRole("button", { name: "Profile and travel passport" }));
   expect(mockPush).toHaveBeenLastCalledWith("/profile");
   await fireEvent.press(screen.getByRole("button", { name: "Trip history" }));
@@ -57,8 +53,8 @@ test("notifications, profile and history are one tap from the top of Home", asyn
 test("Home with no trips shows the empty state with one Start new trip button, and no Planning or invite sections", async () => {
   mockList.mockResolvedValue({ ok: true, trips: [] });
   await render(<Home />);
-  expect(await screen.findByText("No trips planned")).toBeTruthy();
-  expect(screen.getByText("Pick a place, invite your friends and start planning.")).toBeTruthy();
+  expect(await screen.findByText("Plan your first trip")).toBeTruthy();
+  expect(screen.getByText("Plan new trip now with your friends")).toBeTruthy();
   expect(screen.queryByText("Planning")).toBeNull();
   expect(screen.queryByText("Invite friends")).toBeNull();
   expect(screen.getAllByRole("button", { name: "Start new trip" })).toHaveLength(1);

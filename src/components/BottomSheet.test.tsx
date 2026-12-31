@@ -25,7 +25,7 @@ test("the close button is a 48pt circle on light grey with a generous touch area
   const onClose = jest.fn();
   await render(<BottomSheet visible onClose={onClose} title="Header" />);
   const close = screen.getByRole("button", { name: "Close" });
-  expect(flat(close)).toMatchObject({ width: 48, height: 48, borderRadius: 9999, backgroundColor: color.softGrey });
+  expect(flat(close)).toMatchObject({ width: 48, height: 48, borderRadius: 9999, backgroundColor: color.buttonGrey });
   expect((close.props.hitSlop as number) * 2 + 44).toBeGreaterThanOrEqual(48);
   await fireEvent.press(close);
   expect(onClose).toHaveBeenCalledTimes(1);

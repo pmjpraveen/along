@@ -13,7 +13,7 @@ function Item({ q, a, on, toggle }: { q: string; a: string; on: boolean; toggle:
     gsap.to(plus.current, { rotate: on ? 45 : 0, duration: d ? 0.25 : 0, overwrite: true });
   }, [on]);
   return (
-    <div className="rounded-[1.5rem] bg-soft px-5 sm:px-7">
+    <div className="rounded-[1.5rem] bg-white shadow-soft px-5 sm:px-7">
       <button onClick={toggle} aria-expanded={on} className="group flex w-full items-center justify-between gap-5 py-5 text-left text-lg font-medium tracking-tight sm:py-6 md:text-xl">
         {q}
         <span ref={plus} className="grid size-9 shrink-0 place-items-center rounded-full bg-white/70 text-xl leading-none transition-colors duration-150 group-hover:bg-white">+</span>

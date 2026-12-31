@@ -10,7 +10,7 @@ test("a text avatar shows initials in #444444 on light grey, in a circle", async
   expect(screen.getByText("JW")).toBeTruthy();
   expect(flat(screen.getByText("JW")).color).toBe(color.iconInk);
   const circle = flat(screen.getByText("JW").parent!);
-  expect(circle).toMatchObject({ width: 56, height: 56, borderRadius: 9999, backgroundColor: color.softGrey });   // solid, so overlapping avatars do not show through each other
+  expect(circle).toMatchObject({ width: 56, height: 56, borderRadius: 9999, backgroundColor: color.buttonGrey });   // solid, so overlapping avatars do not show through each other
 });
 
 test("all seven sizes render at exactly that size, and the initials scale with the circle", async () => {

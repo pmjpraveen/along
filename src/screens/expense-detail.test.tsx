@@ -13,7 +13,7 @@ jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({
 const expense = (o: object = {}) => ({ ok: true, expense: {
   id: "e1", version: 2, title: "Dinner", amountMinor: 90000, date: "2026-12-02", category: "food", paidBy: "Asha", addedBy: "Ben", canEdit: true, method: "shares",
   currency: { code: "INR", exponent: 2 },
-  people: [{ name: "Asha", guest: false, isMe: true, owedMinor: 60000, value: 2 }, { name: "Rahul", guest: true, isMe: false, owedMinor: 30000, value: 1 }], ...o } });
+  items: [{ name: "Fish thali", amountMinor: 62000 }, { name: "Prawn fry", amountMinor: 48000 }], people: [{ name: "Asha", guest: false, isMe: true, owedMinor: 60000, value: 2 }, { name: "Rahul", guest: true, isMe: false, owedMinor: 30000, value: 1 }], ...o } });
 beforeEach(() => jest.clearAllMocks());
 
 test("an expense shows its total, who paid and added it, and each person's share with its percentage and how it was split", async () => {
@@ -43,4 +43,16 @@ test("someone who cannot edit has no Edit expense button, and a load failure off
   mockLoad.mockResolvedValueOnce({ ok: false, message: "No connection." });
   await render(<ExpenseDetail />);
   expect(await screen.findByRole("button", { name: "Retry" })).toBeTruthy();
+});
+
+test("6.1 an expense scanned from a bill lists its items with their prices, and one without items shows no list", async () => {
+  mockLoad.mockResolvedValue(expense());
+  const { unmount } = await render(<ExpenseDetail />);
+  expect(await screen.findByText("Fish thali")).toBeTruthy();
+  expect(screen.getByLabelText("Prawn fry, ₹480.00")).toBeTruthy();
+  unmount();
+  mockLoad.mockResolvedValue(expense({ items: [] }));
+  await render(<ExpenseDetail />);
+  expect(await screen.findByText("Dinner")).toBeTruthy();
+  expect(screen.queryByText(/Items on the bill/)).toBeNull();
 });

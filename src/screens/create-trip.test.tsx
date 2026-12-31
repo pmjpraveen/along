@@ -16,7 +16,7 @@ const mockProfile = jest.fn();
 jest.mock("../api/profile", () => ({ loadMyProfile: (...a: unknown[]) => mockProfile(...a) }));
 const mockUploadUrl = jest.fn();
 const mockPhoto = jest.fn();
-jest.mock("../api/placePhoto", () => ({ findPlacePhoto: (...a: unknown[]) => mockPhoto(...a) }));
+jest.mock("../api/tripPhoto", () => ({ findTripPhoto: (...a: unknown[]) => mockPhoto(...a) }));
 jest.mock("../api/trips", () => ({ createTrip: (...a: unknown[]) => mockCreate(...a), uploadCover: (...a: unknown[]) => mockUploadCover(...a), uploadCoverFromUrl: (...a: unknown[]) => mockUploadUrl(...a) }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace, back: jest.fn() }) }));
 jest.mock("react-native-safe-area-context", () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
@@ -116,7 +116,7 @@ test("US-01 the Location search stays on top: each place picked becomes a chip b
 test("US-01 the first place picked gets a suggested photo as the trip cover, a photo the user chooses wins, and no photo is fine", async () => {
   jest.useFakeTimers();
   mockSearch.mockResolvedValue({ ok: true, places: [{ id: "1", title: "Gokarna", subtitle: "Kumta, Karnataka, India", lat: 14.5, lng: 74.3 }] });
-  mockPhoto.mockResolvedValue("https://img/gokarna.jpg");
+  mockPhoto.mockResolvedValue({ url: "https://img/gokarna.jpg", credit: "from Wikipedia", link: null });
   mockCreate.mockResolvedValue({ ok: true, tripId: "t9" });
   await render(<CreateTrip />);
   await fireEvent.changeText(screen.getByLabelText("Trip name"), "Coast");
@@ -127,7 +127,7 @@ test("US-01 the first place picked gets a suggested photo as the trip cover, a p
   expect(await screen.findByText(/A photo of Gokarna from Wikipedia/)).toBeTruthy();
   expect(mockPhoto).toHaveBeenCalledWith("Gokarna, India", expect.anything());
   await submit();
-  await waitFor(() => expect(mockUploadUrl).toHaveBeenCalledWith("t9", "https://img/gokarna.jpg"));
+  await waitFor(() => expect(mockUploadUrl).toHaveBeenCalledWith("t9", "https://img/gokarna.jpg", undefined));
   expect(mockUploadCover).not.toHaveBeenCalled();
   jest.useRealTimers();
 });
@@ -135,7 +135,7 @@ test("US-01 the first place picked gets a suggested photo as the trip cover, a p
 test("US-01 a photo the user picks is used instead of the suggested one", async () => {
   jest.useFakeTimers();
   mockSearch.mockResolvedValue({ ok: true, places: [{ id: "1", title: "Gokarna", subtitle: "Kumta, Karnataka, India", lat: 14.5, lng: 74.3 }] });
-  mockPhoto.mockResolvedValue("https://img/gokarna.jpg");
+  mockPhoto.mockResolvedValue({ url: "https://img/gokarna.jpg", credit: "from Wikipedia", link: null });
   mockPick.mockResolvedValue({ canceled: false, assets: [{ uri: "file:///mine.jpg", mimeType: "image/jpeg" }] });
   mockCreate.mockResolvedValue({ ok: true, tripId: "t9" });
   await render(<CreateTrip />);

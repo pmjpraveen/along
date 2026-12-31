@@ -83,7 +83,7 @@ export default function Settle() {
             <View accessible style={s.hero}>
               <View style={s.pair}>
                 <View style={s.ring}><Avatar name={nameOf(from)?.name ?? ""} uri={nameOf(from)?.avatarUrl} guest={nameOf(from)?.guest} size={72} /></View>
-                <ArrowRight size={24} color={color.slate} strokeWidth={2} />
+                <ArrowRight size={22} color={color.slate} strokeWidth={2} />
                 <View style={s.ring}><Avatar name={nameOf(to)?.name ?? ""} uri={nameOf(to)?.avatarUrl} guest={nameOf(to)?.guest} size={72} /></View>
               </View>
               <Text maxFontSizeMultiplier={1.4} style={s.who}>{label(from)} paid {label(to) === "You" ? "you" : label(to)}</Text>
@@ -94,7 +94,7 @@ export default function Settle() {
               <Text maxFontSizeMultiplier={1.4} style={s.hint}>Paid less? Change the amount.</Text>
             </View>
             <View accessible style={s.note}>
-              <Info size={20} color={color.slate} strokeWidth={2} />
+              <Info size={22} color={color.slate} strokeWidth={2} />
               <Text maxFontSizeMultiplier={1.4} style={s.noteText}>This only records a payment that already happened. It can't be changed once saved.</Text>
             </View>
             {error && <Alert variant="negative">{error}</Alert>}
@@ -114,7 +114,7 @@ export default function Settle() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
   hero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },

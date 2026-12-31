@@ -5,7 +5,7 @@ import { clampTilt, RecapCard as Card, recapInk, TripFacts, postageSpec } from "
 import { formatMinor } from "../domain/money";
 import { EASE_OUT, motion } from "../theme/motion";
 import { color, font, mix, handwritingFont, postcardArt } from "../theme/tokens";
-import { LOGO_RATIO, LogoPaths } from "./AlongLogo";
+import { AlongLogo } from "./AlongLogo";
 import { Avatar, AvatarGroup } from "./Avatar";
 import { CardTexture } from "./CardTexture";
 import { PostageStamp } from "./PostageStamp";
@@ -111,7 +111,7 @@ export function RecapCardFace({ card, facts, side, cur, bg, width, tripId, desti
 
       <View style={{ position: "absolute", left: u(30), bottom: u(26), flexDirection: "row", alignItems: "center", gap: u(5) }}>
         <Text allowFontScaling={false} style={[s.sub, { fontSize: u(10) }]}>Made with</Text>
-        <Svg width={u(30)} height={u(30) * LOGO_RATIO} viewBox="0 0 404 156"><LogoPaths fill={color.brandBlack} /></Svg>
+        <AlongLogo width={u(46)} fill={color.brandBlack} />
       </View>
       <View style={{ position: "absolute", right: u(30), bottom: u(26), borderWidth: u(1.5), borderColor: postcardArt.blue, paddingHorizontal: u(7), paddingVertical: u(2), backgroundColor: postcardArt.cream }}>
         <Text allowFontScaling={false} style={[s.head, { fontSize: u(11), lineHeight: u(14), letterSpacing: u(1.6), color: postcardArt.blue }]}>AIR MAIL</Text>

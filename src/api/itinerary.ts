@@ -1,4 +1,4 @@
-import type { Item, ItemType } from "../domain/itinerary";
+import { groupByDay, rescheduleDay, type Item, type ItemType } from "../domain/itinerary";
 import type { ResolvedLocation } from "./location";
 import { supabase } from "./supabase";
 
@@ -120,5 +120,24 @@ export async function restoreItem(itemId: string): Promise<DeleteItemResult> {
     return { ok: false, message: isOffline(error.message) ? OFFLINE : "Couldn't bring the plan back. Try again." };
   } catch {
     return { ok: false, message: OFFLINE };
+  }
+}
+
+// After the day's first timed plan was edited (pass its id as `firstId`) or the day was rearranged (leave it out), shifts the later timed plans
+// to follow it by distance. Reads the day fresh, so it works on the saved state; a failure leaves the saved times as they are.
+export async function cascadeDayTimes(tripId: string, day: string, firstId?: string): Promise<{ ok: boolean; changed: number }> {
+  try {
+    const loaded = await loadItinerary(tripId);
+    if (!loaded.ok) return { ok: false, changed: 0 };
+    const dayItems = loaded.items.filter((i) => i.day_date === day);
+    if (firstId && groupByDay(dayItems)[0]?.items.find((i) => i.start_time)?.id !== firstId) return { ok: true, changed: 0 };
+    const changed = rescheduleDay(dayItems);
+    if (!changed.length) return { ok: true, changed: 0 };
+    const { error } = await supabase.rpc("apply_itinerary_times", {
+      p_trip: tripId, p_day: day, p_times: changed.map((i) => ({ id: i.id, version: i.version, start: i.start_time, end: i.end_time })),
+    });
+    return error ? { ok: false, changed: 0 } : { ok: true, changed: changed.length };
+  } catch {
+    return { ok: false, changed: 0 };
   }
 }

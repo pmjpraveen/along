@@ -24,7 +24,7 @@ export function PlacesField({ places, onChange, status, message }: { places: str
             {places.map((m, i) => (
               <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Remove ${m}${i === 0 ? ", main destination" : ""}`} onPress={() => onChange(places.filter((x) => x !== m), query)} style={[s.chip, i === 0 && s.chipMain]}>
                 <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={[s.chipText, i === 0 && s.chipTextMain]}>{m.split(",")[0]}</Text>
-                <X size={16} color={i === 0 ? color.paper : color.iconInk} strokeWidth={2} />
+                <X size={22} color={i === 0 ? color.paper : color.iconInk} strokeWidth={2} />
               </Pressable>
             ))}
           </View>

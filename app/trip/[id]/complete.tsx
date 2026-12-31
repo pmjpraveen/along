@@ -84,7 +84,7 @@ export default function Complete() {
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>{done ? "Trip completed" : "Complete this trip?"}</Text>
           {s0 && (
             <View style={s.meta}>
-              <MapPin size={16} color={color.charcoal} strokeWidth={1.75} />
+              <MapPin size={22} color={color.charcoal} strokeWidth={1.75} />
               <Text maxFontSizeMultiplier={1.4} style={s.body}>{s0.destination_name} · {formatRange(s0.start_date, s0.end_date)}</Text>
             </View>
           )}
@@ -102,12 +102,12 @@ export default function Complete() {
             <TripSummaryCards summary={s0} />
             {done ? (
               <View accessible style={s.note}>
-                <View style={s.icon}><Check size={20} color={color.iconInk} strokeWidth={2} /></View>
+                <View style={s.icon}><Check size={22} color={color.iconInk} strokeWidth={2} /></View>
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>It's in your history now. Everything is still here, and balances stay open until they're settled.</Text>
               </View>
             ) : (
               <View accessible style={s.note}>
-                <View style={s.icon}><Info size={20} color={color.iconInk} strokeWidth={2} /></View>
+                <View style={s.icon}><Info size={22} color={color.iconInk} strokeWidth={2} /></View>
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>
                   The trip moves to your history. Nothing is deleted or locked: expenses, the itinerary and everyone's balances stay exactly as they are, and you can still settle up.
                 </Text>
@@ -116,7 +116,7 @@ export default function Complete() {
             {done && stamp && s0 && <StampAward destination={stamp.split(",")[0].trim()} date={s0.start_date} tripId={id} />}
             {done && stamp && (
               <View accessible style={s.note}>
-                <View style={s.icon}><Stamp size={20} color={color.iconInk} strokeWidth={2} /></View>
+                <View style={s.icon}><Stamp size={22} color={color.iconInk} strokeWidth={2} /></View>
                 <Text maxFontSizeMultiplier={1.4} style={s.noteText}>Passport stamp added: {stamp}</Text>
               </View>
             )}
@@ -133,7 +133,7 @@ export default function Complete() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
   stampAward: { width: 240, alignSelf: "center" },
   head: { gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },

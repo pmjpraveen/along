@@ -1,3 +1,4 @@
+import { BillItems } from "../../../src/components/BillItems";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { PinnedBack, useContentTop, useScrollY } from "../../../src/components/PinnedBack";
 import Animated from "react-native-reanimated";
@@ -61,6 +62,8 @@ export default function ExpenseDetail() {
             <View style={s.line} />
             <View style={s.row}><Text maxFontSizeMultiplier={1.4} style={s.label}>Added by</Text><Text maxFontSizeMultiplier={1.4} style={s.value}>{x.addedBy}</Text></View>
           </View>
+
+          <BillItems items={x.items} exponent={x.currency.exponent} code={x.currency.code} />
 
           <View style={s.split}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.3} style={s.section}>Split with</Text>
