@@ -1,5 +1,4 @@
 import { useGlobalSearchParams, useRouter } from "expo-router";
-import { X } from "../../../src/icons";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../../../src/components/Pressable";
@@ -10,7 +9,8 @@ import { toast } from "../../../src/stores/toast";
 import { PrimaryButton } from "../../../src/components/Buttons";
 import { TextField } from "../../../src/components/TextField";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
-import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { color, space, type } from "../../../src/theme/tokens";
+import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // For friends without the app: the owner adds them by name so they can be included in the plan and expenses, and they can claim
 // their spot later from an invite link.
@@ -41,9 +41,7 @@ export default function AddGuest() {
   return (
     <View style={s.screen}>
       <View style={s.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
-          <X size={22} color={color.iconInk} strokeWidth={2} />
-        </Pressable>
+        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Add a guest</Text>
         <View style={s.chips}>
           <Chip role="radio" label="New guest" selected={mode === "guest"} onPress={() => { setMode("guest"); setError(null); }} />
@@ -67,8 +65,7 @@ export default function AddGuest() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { flex: 1, paddingHorizontal: space.s20, paddingTop: space.s20, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", gap: space.s8 },
-  heading: { ...type.sheetTitle, color: color.obsidian },
+  heading: { ...type.pageTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
 });

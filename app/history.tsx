@@ -82,7 +82,7 @@ export default function TripHistory() {
           </View>
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
+      <PinnedBack title="Completed trips" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
     </View>
   );
 }
@@ -92,7 +92,7 @@ const s = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian },
+  heading: { ...type.pageTitle, color: color.obsidian },
   gap: { gap: space.s8 },
   list: { flexDirection: "row", flexWrap: "wrap", columnGap: space.s24, rowGap: space.s24 },
   // The photo sits behind the card, inset 16 each side, and shows only its top 20pt above the card's edge.

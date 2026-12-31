@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { usePullToRefresh } from "../../../src/hooks/usePullToRefresh";
 import { Skeleton } from "../../../src/components/Skeleton";
-import { ChevronLeft, ImageIcon, MapPin, Receipt, Scale, Share2, Trash2 } from "../../../src/icons";
+import { ImageIcon, MapPin, Receipt, Scale, Share2, Trash2 } from "../../../src/icons";
 import { useCallback, useState } from "react";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
 import { useScrollY } from "../../../src/components/PinnedBack";
@@ -25,7 +25,8 @@ import { haptic } from "../../../src/haptics";
 import { toast } from "../../../src/stores/toast";
 import { formatMinor } from "../../../src/domain/money";
 import { CARD_COLORS, formatRange } from "../../../src/domain/trip";
-import { color, font, mix, radius, space, type, pillOn, track, iconButtonFill } from "../../../src/theme/tokens";
+import { color, font, mix, radius, space, type, pillOn, track } from "../../../src/theme/tokens";
+import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // A finished trip at a glance: where and when, who came, what was planned, what was spent, what is still to settle, and the way into its
 // memories, balances and expenses. Read-only, and it works for any trip status.
@@ -152,9 +153,7 @@ export default function Summary() {
       {/* The back button stays put on the trip's colour while the rest scrolls under it. */}
       <View style={[s.nav, { height: navH, paddingTop: top + space.s16 }]}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: band ?? color.paper }, navBg]} />
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={back} hitSlop={space.s4} style={s.round}>
-          <ChevronLeft size={22} color={color.brandBlack} strokeWidth={1.75} />
-        </Pressable>
+        <HeaderButton onPress={back} />
       </View>
     </View>
   );
@@ -168,7 +167,6 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.s20, gap: space.s16, overflow: "hidden" },
   stamp: { position: "absolute", opacity: 0.55 },
   content: { paddingHorizontal: space.s20, paddingTop: space.s24, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },

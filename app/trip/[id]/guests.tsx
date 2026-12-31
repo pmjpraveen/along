@@ -122,7 +122,7 @@ export default function Guests() {
           </>
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={back} scrollY={scrollY} />
+      <PinnedBack title="Guests" onPress={back} scrollY={scrollY} />
       <Dialog visible={!!deleting} onClose={closeDelete} title={`Delete ${deleting?.display_name ?? "guest"}?`} subheader="They haven't joined yet"
         body={deleteError ?? "They'll be removed from the trip and their invite link stops working. Expenses and payments they're part of stay in the trip's history."}
         actionLabel={deleteBusy ? "Deleting…" : "Delete"} actionType="destructive" onAction={confirmDelete} actionBusy={deleteBusy}

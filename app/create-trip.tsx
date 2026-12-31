@@ -8,14 +8,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadMyProfile } from "../src/api/profile";
 import { findTripPhoto, TripPhoto } from "../src/api/tripPhoto";
 import { createTrip, uploadCover, uploadCoverFromUrl } from "../src/api/trips";
-import { Image as ImageIcon, X } from "../src/icons";
+import { Image as ImageIcon } from "../src/icons";
 import { Button } from "../src/components/Buttons";
 import { PlacesField } from "../src/components/PlacesField";
 import { FieldLabel, FieldMessage, TextField } from "../src/components/TextField";
 import { DateRangeField } from "../src/components/DateRangeField";
 import { toIso, TripDraft, TripErrors, validateTrip } from "../src/domain/trip";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
-import { color, radius, space, type, iconButtonFill } from "../src/theme/tokens";
+import { color, radius, space, type } from "../src/theme/tokens";
+import { HeaderButton } from "../src/components/PinnedBack";
 
 // New trips start in my preferred currency (Profile > Settings), or INR when none is set; it can be changed in Trip settings until money is added.
 
@@ -67,9 +68,7 @@ export default function CreateTrip() {
   return (
     <View style={s.screen}>
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
-          <X size={22} color={color.iconInk} strokeWidth={2} />
-        </Pressable>
+        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>
 
         {cover ? (
@@ -113,8 +112,7 @@ export default function CreateTrip() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.sheetTitle, color: color.brandBlack, marginBottom: space.s4 },
+  heading: { ...type.pageTitle, color: color.brandBlack, marginBottom: space.s4 },
   cover: { minHeight: 154, borderRadius: radius.tile, borderCurve: "continuous", backgroundColor: color.cream, alignItems: "center", justifyContent: "center", gap: space.s12, overflow: "hidden" },
   thumb: { width: 104, height: 104, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", backgroundColor: color.neutralWash },
   thumbImage: { width: "100%", height: "100%" },

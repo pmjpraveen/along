@@ -194,17 +194,14 @@ export default function Expenses() {
     <GestureHandlerRootView style={s.screen}>
       <Animated.ScrollView testID="expenses-scroll" onScroll={onScroll} scrollEventThrottle={16} style={[s.scroll, { marginTop: barH }]} contentInsetAdjustmentBehavior="never" refreshControl={pull}
         stickyHeaderIndices={sticky} contentContainerStyle={[s.content, { paddingTop: space.s8, paddingBottom: bottom + space.s64 + space.s32 }]}>
-        <View style={s.titleRow}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Expenses</Text>
-          {ok && ok.expenses.length > 0 ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Export expenses" onPress={() => setExporting(true)} style={s.round}>
-              <Share2 size={22} color={color.obsidian} strokeWidth={1.75} />
-            </Pressable>
-          ) : null}
-        </View>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Expenses</Text>
         {items}
       </Animated.ScrollView>
-      <PinnedBack onPress={back} scrollY={scrollY} />
+      <PinnedBack title="Expenses" onPress={back} scrollY={scrollY} action={ok && ok.expenses.length > 0 ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Export expenses" onPress={() => setExporting(true)} style={s.export}>
+          <Share2 size={24} color={color.obsidian} strokeWidth={2} />
+        </Pressable>
+      ) : null} />
       <ExportSheet visible={exporting} onClose={() => setExporting(false)} tripId={id} />
       <Dialog visible={!!deleting} onClose={closeDelete} title={`Delete ${deleting?.title ?? "expense"}?`} subheader="It's removed for everyone on the trip"
         body={deleteError ?? "Everyone's balances will update. Payments already recorded stay as they are. This can't be undone."}
@@ -219,8 +216,8 @@ const s = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12, minHeight: 48 },
-  heading: { flexShrink: 1, ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian, marginTop: 0 },
+  export: { width: 48, height: 48, alignItems: "flex-end", justifyContent: "center" },
+  heading: { ...type.pageTitle, color: color.obsidian, marginTop: 0 },
   gap: { gap: space.s8 },
   gap16: { gap: space.s16 },
   divider: { height: 1, marginHorizontal: space.s16, backgroundColor: color.borderNeutral },   // inset, like the guest list

@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
-import { ChevronLeft } from "../icons";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LegalDoc } from "../domain/legal";
 import { longDate } from "../domain/trip";
-import { color, radius, space, type, track, iconButtonFill } from "../theme/tokens";
+import { color, space, type, track, iconButtonFill } from "../theme/tokens";
+import { HeaderButton } from "./PinnedBack";
 
 // A plain reading page: back button, title, the date it was last updated, then headed paragraphs.
 export function LegalPage({ doc }: { doc: LegalDoc }) {
@@ -13,9 +13,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
   const router = useRouter();
   return (
     <ScrollView style={s.screen} contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, { paddingTop: top + space.s16, paddingBottom: bottom + space.s24 }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} hitSlop={space.s4} style={s.round}>
-        <ChevronLeft size={22} color={color.brandBlack} strokeWidth={1.75} />
-      </Pressable>
+      <HeaderButton onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
       <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>{doc.title}</Text>
       <Text maxFontSizeMultiplier={1.4} style={s.updated}>Last updated {longDate(doc.updated)}</Text>
       <Text maxFontSizeMultiplier={1.4} style={s.body}>{doc.intro}</Text>
@@ -32,7 +30,6 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.pageTitle, color: color.brandBlack },
   updated: { ...type.fieldMessage, color: color.charcoal },
   section: { gap: space.s8, marginTop: space.s8 },

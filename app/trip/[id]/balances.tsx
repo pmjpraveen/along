@@ -31,7 +31,7 @@ export default function Balances() {
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Balances</Text>
         <BalancesView state={state} tripId={id} onRetry={load} />
       </Animated.ScrollView>
-      <PinnedBack onPress={back} scrollY={scrollY} />
+      <PinnedBack title="Balances" onPress={back} scrollY={scrollY} />
     </View>
   );
 }

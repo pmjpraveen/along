@@ -54,7 +54,7 @@ export default function Passport() {
       )}
       {me && !me.country && <TextButton label="Choose your country in Settings" onPress={() => router.push("/profile")} />}
     </View>
-    <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/profile"))} scrollY={scrollY} />
+    <PinnedBack title="Travel passport" onPress={() => (router.canGoBack() ? router.back() : router.replace("/profile"))} scrollY={scrollY} />
     </View>
   );
 }

@@ -48,7 +48,7 @@ export default function SignInEmail() {
         <TextField label="Password" value={password} onChangeText={(v) => { setPassword(v); setPasswordError(null); }} status={passwordError ? "error" : undefined} message={passwordError ?? undefined} secureTextEntry autoCapitalize="none" textContentType="password" onSubmitEditing={submit} />
         {error && <Alert variant="negative">{error}</Alert>}
       </Animated.ScrollView>
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/sign-in"))} scrollY={scrollY} />
+      <PinnedBack title="Sign in with email" onPress={() => (router.canGoBack() ? router.back() : router.replace("/sign-in"))} scrollY={scrollY} />
       <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
         <PrimaryButton label={busy ? "Signing in…" : "Sign in"} onPress={submit} />
       </View>

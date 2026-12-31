@@ -120,7 +120,7 @@ export default function Complete() {
           </>
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
+      <PinnedBack title="Complete trip" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
       {footer && <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>{footer}</View>}
     </View>
   );

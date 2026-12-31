@@ -89,7 +89,7 @@ export default function ExpenseDetail() {
         </>
       )}
     </Animated.ScrollView>
-    <PinnedBack onPress={back} scrollY={scrollY} />
+    <PinnedBack title={state && state.ok ? state.expense.title : undefined} onPress={back} scrollY={scrollY} />
     {x?.canEdit && (
       <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
         <PrimaryButton label="Edit expense" onPress={() => router.push({ pathname: "/trip/[id]/add-expense", params: { id, expenseId: x.id } })} />

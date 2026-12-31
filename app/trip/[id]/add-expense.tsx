@@ -5,7 +5,7 @@ import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { Chip } from "../../../src/components/Chip";
 import { haptic } from "../../../src/haptics";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Camera, ChevronRight, X } from "../../../src/icons";
+import { Camera, ChevronRight } from "../../../src/icons";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -31,7 +31,8 @@ import { expenseDayChoices } from "../../../src/domain/expenseDays";
 import { BottomSheet, SheetRows } from "../../../src/components/BottomSheet";
 import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
-import { color, radius, space, splitColors, type, iconButtonFill } from "../../../src/theme/tokens";
+import { color, radius, space, splitColors, type } from "../../../src/theme/tokens";
+import { HeaderButton } from "../../../src/components/PinnedBack";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
 const METHODS: { key: Method; label: string }[] = [
@@ -220,9 +221,7 @@ export default function AddExpense() {
       <View style={s.body}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
         <View style={s.header}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
-            <X size={22} color={color.iconInk} strokeWidth={2} />
-          </Pressable>
+          <HeaderButton kind="close" onPress={() => router.back()} />
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
         </View>
         {loadError ? (
@@ -328,9 +327,8 @@ const s = StyleSheet.create({
   body: { flex: 1 },
   scan: { position: "absolute", left: 0, right: 0, bottom: space.s12, alignItems: "center" },
   underScan: { paddingBottom: 88 },   // the last row can scroll clear of the floating button
-  header: { flexDirection: "row", alignItems: "center", gap: space.s12 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.label, fontSize: 18, flex: 1, color: color.obsidian },
+  header: { gap: space.s8 },
+  heading: { ...type.pageTitle, color: color.obsidian },
   field: { gap: space.s8 },
   hero: { alignItems: "center", gap: space.s4 },
   heroTitle: { ...type.label, alignSelf: "stretch", minHeight: 48, textAlign: "center", fontSize: 18, color: color.obsidian },

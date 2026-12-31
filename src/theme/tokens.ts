@@ -102,7 +102,7 @@ export const type = {
   buttonSmall: { fontFamily: font.semibold, fontSize: 14, lineHeight: 22, letterSpacing: track(14) },
   body: { fontFamily: font.medium, fontSize: 18, lineHeight: 26, letterSpacing: track(18) },
   label: { fontFamily: font.semibold, fontSize: 16, lineHeight: 20, letterSpacing: track(16) },
-  pageTitle: { fontFamily: font.semibold, fontSize: 32, lineHeight: 38, letterSpacing: track(32) },   // the title at the top of every page
+  pageTitle: { fontFamily: font.bold, fontSize: 32, lineHeight: 38, letterSpacing: track(32) },   // the title at the top of every page
   display: { fontFamily: font.semibold, fontSize: 56, lineHeight: 54, letterSpacing: track(56) },
 } as const;
 

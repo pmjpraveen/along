@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { toast } from "../../../src/stores/toast";
 import { haptic } from "../../../src/haptics";
-import { Mic, Square, X } from "../../../src/icons";
+import { Mic, Square } from "../../../src/icons";
 import { useDictation } from "../../../src/hooks/useDictation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -20,6 +20,7 @@ import { TimeField } from "../../../src/components/TimeField";
 import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
 import { color, font, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
+import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // Plan details (also the edit form when opened with an itemId): pick the day, then name, location, time and an optional message. The day defaults to the one you came from (or the
 // trip's first), so the common case is a name and Save. The kind of plan defaults to "activity".
@@ -105,9 +106,7 @@ export default function AddItem() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
-          <X size={22} color={color.iconInk} strokeWidth={2} />
-        </Pressable>
+        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
         {missing && <Alert variant="negative" persist>This plan is no longer there. It may have been deleted.</Alert>}
 
@@ -160,8 +159,7 @@ export default function AddItem() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.sheetTitle, color: color.obsidian },
+  heading: { ...type.pageTitle, color: color.obsidian },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.s8 },
   field: { gap: space.s8 },

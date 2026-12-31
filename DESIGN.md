@@ -314,7 +314,7 @@ Soft Grey pill track with 4pt padding; the selected segment is a white pill that
 ### Expense Total
 **Role:** The top of the Expenses tab: the trip's total and where I stand, once.
 
-A glossy black card shaped like a payment card (85.6 x 54, `glossFill`, `radius.card`, 24 padding), with no chip: the along wordmark large and faint (white, 5%) behind everything, wavy rings spreading from the top right corner at the same 5% (`CardPattern`), the trip name across the top, "Total spent" with the amount in display type and tabular numerals, then my balance in plain words. No texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is a round icon button (share glyph) at the right of the title, shown once there is something to export. Category circles are a pale wash of the category colour with the icon in its darker shade (`categoryColors`). The expense detail screen uses the same outlined cards: the total, paid by and added by, the bill items, and the split.
+A glossy black card shaped like a payment card (85.6 x 54, `glossFill`, `radius.card`, 24 padding), with no chip: the along wordmark large and faint (white, 5%) behind everything, wavy rings spreading from the top right corner at the same 5% (`CardPattern`), the trip name across the top, "Total spent" with the amount in display type and tabular numerals, then my balance in plain words. No texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is a share glyph at the right of the header, shown once there is something to export. Category circles are a pale wash of the category colour with the icon in its darker shade (`categoryColors`). The expense detail screen uses the same outlined cards: the total, paid by and added by, the bill items, and the split.
 
 ### Balances
 **Role:** Who pays whom, and each person's position (`src/components/BalancesView.tsx`).
@@ -575,6 +575,12 @@ There is no tab bar. Home (`app/index.tsx`) is the hub: the greeting and the ava
 ## Sign-in
 
 Wordmark, a drifting strip of tilted photo cards (about 23.5% of screen height, 224 at most, with 24 below so their shadows are not clipped), the welcome title and one line, then Apple, Google, "or", Email and the terms line. Keep at least 24 between the welcome copy and the first button.
+
+## Page header
+
+`PinnedBack`: a plain back arrow (no circle) and at most one action on the right, then the page title large and bold (`type.pageTitle`) in the content. On scroll the row turns white and a small title fades in at the centre.
+
+Every page uses it except Home and the trip page with the map. Slide-up screens start with a bare cross (`HeaderButton kind="close"`) over the same large title.
 
 ## Empty states
 

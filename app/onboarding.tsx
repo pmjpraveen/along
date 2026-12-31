@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Currency, listCurrencies, loadMyProfile, setMyCountry, setMyCurrency, setMyName } from "../src/api/profile";
 import { Alert } from "../src/components/Alert";
 import { Pressable } from "../src/components/Pressable";
-import { ChevronLeft } from "../src/icons";
 import { PrimaryButton } from "../src/components/Buttons";
 import { CountryWheel } from "../src/components/CountryWheel";
 import { Flag } from "../src/components/Flag";
@@ -13,7 +12,8 @@ import { TextField } from "../src/components/TextField";
 import { COUNTRIES, countryName, currencyOf, defaultCountry } from "../src/domain/countries";
 import { currencySymbol } from "../src/domain/money";
 import { useProfile } from "../src/stores/profile";
-import { color, font, radius, shadow, space, type, iconButtonFill } from "../src/theme/tokens";
+import { color, font, radius, shadow, space, type } from "../src/theme/tokens";
+import { HeaderButton } from "../src/components/PinnedBack";
 
 // First sign-in: ask for the name and the country, nothing else. Both can be changed later in Profile. The country also sets the
 // currency new trips start with. Leaving this screen needs a saved country, so it is never asked twice.
@@ -62,7 +62,7 @@ export default function Onboarding() {
         ) : (
           <>
             <View style={s.bar}>
-              <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => setStep("name")} style={s.back}><ChevronLeft size={22} color={color.brandBlack} /></Pressable>
+              <HeaderButton onPress={() => setStep("name")} />
               <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.barTitle}>Select country</Text>
               <View style={s.backSpace} />
             </View>
@@ -98,7 +98,6 @@ const s = StyleSheet.create({
   heading: { ...type.pageTitle, color: color.brandBlack },
   body: { ...type.fieldValue, color: color.charcoal },
   bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  back: { width: 44, height: 44, borderRadius: 22, ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   backSpace: { width: 44, height: 44 },
   barTitle: { fontFamily: font.semibold, fontSize: 17, lineHeight: 24, color: color.brandBlack },
   chip: { alignSelf: "center", marginTop: "auto", marginBottom: 72, flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, borderRadius: radius.pill, backgroundColor: color.paper, ...shadow.itemLight },

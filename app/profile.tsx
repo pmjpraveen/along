@@ -204,7 +204,7 @@ export default function Profile() {
         </View>
         <Text accessibilityLabel={appVersionLabel()} maxFontSizeMultiplier={1.3} style={s.version}>{appVersionLabel()}</Text>
       </Animated.ScrollView>
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
+      <PinnedBack title="Profile" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
       <BottomSheet visible={sheet === "photo"} onClose={() => setSheet(null)} title="Profile picture"
         onClosed={() => { if (pickAfterClose.current) { pickAfterClose.current = false; changePhoto(); } }}>
         <SheetRows>

@@ -8,7 +8,7 @@ import { Confetti } from "../../../src/components/Confetti";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from "react-native";
-import { ArrowRight, Info, X } from "../../../src/icons";
+import { ArrowRight, Info } from "../../../src/icons";
 import { Pressable } from "../../../src/components/Pressable";
 import { Avatar } from "../../../src/components/Avatar";
 import { Skeleton } from "../../../src/components/Skeleton";
@@ -18,7 +18,8 @@ import { createSettlement } from "../../../src/api/settlements";
 import { AmountInput } from "../../../src/components/AmountInput";
 import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { formatMinor, parseMinor } from "../../../src/domain/money";
-import { color, radius, space, type, track, iconButtonFill } from "../../../src/theme/tokens";
+import { color, radius, space, type, track } from "../../../src/theme/tokens";
+import { HeaderButton } from "../../../src/components/PinnedBack";
 
 // Confirm who pays whom and how much (pre-filled from the suggested payment), then record it. Records are permanent.
 export default function Settle() {
@@ -69,9 +70,7 @@ export default function Settle() {
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} hitSlop={space.s4} style={s.close}>
-          <X size={22} color={color.iconInk} strokeWidth={2} />
-        </Pressable>
+        <HeaderButton kind="close" onPress={() => router.back()} />
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Record a payment</Text>
         {!bal ? (
           <Skeleton label="Loading" variant="settle" />
@@ -117,8 +116,7 @@ export default function Settle() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.sheetTitle, color: color.obsidian },
+  heading: { ...type.pageTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
   hero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },
   pair: { flexDirection: "row", alignItems: "center", gap: space.s16 },

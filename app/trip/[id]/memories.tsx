@@ -223,7 +223,7 @@ export default function Memories() {
         body={actionError ?? (deleting?.type === "photo" ? "The photo will no longer show in Memories." : deleting?.type === "link" ? "The link will no longer show in Memories. The album in Google Photos is not affected." : "The note will no longer show in Memories.")}
         actionLabel={actionBusy ? "Deleting…" : "Delete"} actionType="destructive" onAction={confirmDelete} actionBusy={actionBusy}
         secondaryLabel="Keep" onSecondary={() => setDeleting(null)} />
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
+      <PinnedBack title="Memories" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
     </KeyboardAvoidingView>
   );
 }

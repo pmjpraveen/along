@@ -107,7 +107,7 @@ export default function Recap() {
           </>
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
+      <PinnedBack title="Trip recap" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} scrollY={scrollY} />
       {card && <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}><PrimaryButton label={capturing ? "Making the picture…" : side === "front" ? "Share the front" : "Share the back"} onPress={share} /></View>}
     </View>
   );

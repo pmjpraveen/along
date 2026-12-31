@@ -214,7 +214,7 @@ export default function TripSettings() {
           </>
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={back} scrollY={scrollY} />
+      <PinnedBack title="Trip details" onPress={back} scrollY={scrollY} />
       {!!x && owner && (
         <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
           <Button label={saving ? "Saving…" : "Save changes"} onPress={save} type={dirty ? "primary" : "secondaryNeutral"} disabled={!dirty && !saving} busy={saving} />

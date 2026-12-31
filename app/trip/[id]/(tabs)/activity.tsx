@@ -15,7 +15,7 @@ import { TextButton } from "../../../../src/components/Buttons";
 import { clock12, describeEvent, describeParts, groupByDayHeading, isNew } from "../../../../src/domain/feed";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
-import { color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { color, font, radius, space, type, iconButtonFill } from "../../../../src/theme/tokens";
 import { EmptyState } from "../../../../src/components/EmptyState";
 import { History } from "../../../../src/icons";
 
@@ -87,7 +87,7 @@ export default function Activity() {
           ))
         )}
       </Animated.ScrollView>
-      <PinnedBack onPress={back} scrollY={scrollY} />
+      <PinnedBack title="Activity" onPress={back} scrollY={scrollY} />
     </View>
   );
 }
@@ -97,7 +97,7 @@ const s = StyleSheet.create({
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
   round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
-  heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian },
+  heading: { ...type.pageTitle, color: color.obsidian },
   gap: { gap: space.s8 },
   dayRow: { flexDirection: "row", alignItems: "center", gap: space.s16, marginTop: space.s8, marginBottom: space.s8 },
   day: { ...type.fieldMessage, color: color.slate },
