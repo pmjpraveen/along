@@ -5,7 +5,7 @@ import { Pressable } from "./Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LegalDoc } from "../domain/legal";
 import { longDate } from "../domain/trip";
-import { color, radius, space, type, track } from "../theme/tokens";
+import { color, radius, space, type, track, iconButtonFill } from "../theme/tokens";
 
 // A plain reading page: back button, title, the date it was last updated, then headed paragraphs.
 export function LegalPage({ doc }: { doc: LegalDoc }) {
@@ -32,7 +32,7 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.pageTitle, color: color.brandBlack },
   updated: { ...type.fieldMessage, color: color.charcoal },
   section: { gap: space.s8, marginTop: space.s8 },

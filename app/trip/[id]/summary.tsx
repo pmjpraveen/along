@@ -25,7 +25,7 @@ import { haptic } from "../../../src/haptics";
 import { toast } from "../../../src/stores/toast";
 import { formatMinor } from "../../../src/domain/money";
 import { CARD_COLORS, formatRange } from "../../../src/domain/trip";
-import { color, font, mix, radius, space, type, pillOn, track } from "../../../src/theme/tokens";
+import { color, font, mix, radius, space, type, pillOn, track, iconButtonFill } from "../../../src/theme/tokens";
 
 // A finished trip at a glance: where and when, who came, what was planned, what was spent, what is still to settle, and the way into its
 // memories, balances and expenses. Read-only, and it works for any trip status.
@@ -168,7 +168,7 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.s20, gap: space.s16, overflow: "hidden" },
   stamp: { position: "absolute", opacity: 0.55 },
   content: { paddingHorizontal: space.s20, paddingTop: space.s24, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   title: { alignItems: "center", gap: space.s8 },
   cover: { width: 104 },
   datePill: { paddingHorizontal: space.s8, paddingVertical: 2, borderRadius: 6, borderCurve: "continuous" },

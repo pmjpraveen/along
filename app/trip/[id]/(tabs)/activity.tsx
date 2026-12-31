@@ -15,7 +15,7 @@ import { TextButton } from "../../../../src/components/Buttons";
 import { clock12, describeEvent, describeParts, groupByDayHeading, isNew } from "../../../../src/domain/feed";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
-import { color, font, radius, space, type, track } from "../../../../src/theme/tokens";
+import { color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
 
 // What changed in this trip, newest first, under a heading per day: joins, plans added, new expenses. Entries since the last visit are
 // marked New.
@@ -94,7 +94,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian },
   gap: { gap: space.s8 },
   dayRow: { flexDirection: "row", alignItems: "center", gap: space.s16, marginTop: space.s8, marginBottom: space.s8 },

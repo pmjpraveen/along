@@ -13,7 +13,7 @@ import { TextField } from "../src/components/TextField";
 import { COUNTRIES, countryName, currencyOf, defaultCountry } from "../src/domain/countries";
 import { currencySymbol } from "../src/domain/money";
 import { useProfile } from "../src/stores/profile";
-import { color, font, radius, shadow, space, type } from "../src/theme/tokens";
+import { color, font, radius, shadow, space, type, iconButtonFill } from "../src/theme/tokens";
 
 // First sign-in: ask for the name and the country, nothing else. Both can be changed later in Profile. The country also sets the
 // currency new trips start with. Leaving this screen needs a saved country, so it is never asked twice.
@@ -98,7 +98,7 @@ const s = StyleSheet.create({
   heading: { ...type.pageTitle, color: color.brandBlack },
   body: { ...type.fieldValue, color: color.charcoal },
   bar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 44 },
-  back: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.neutralWash, alignItems: "center", justifyContent: "center" },
+  back: { width: 44, height: 44, borderRadius: 22, ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   backSpace: { width: 44, height: 44 },
   barTitle: { fontFamily: font.semibold, fontSize: 17, lineHeight: 24, color: color.brandBlack },
   chip: { alignSelf: "center", marginTop: "auto", marginBottom: 72, flexDirection: "row", alignItems: "center", gap: space.s12, minHeight: 56, paddingHorizontal: space.s16, borderRadius: radius.pill, backgroundColor: color.paper, ...shadow.itemLight },

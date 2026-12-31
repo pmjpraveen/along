@@ -15,7 +15,7 @@ import { TripNameTag } from "../src/components/TripNameTag";
 import { inkFor, shapeFor } from "../src/domain/stampShape";
 import { CARD_COLORS, formatRange } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
-import { color, font, mix, radius, shadow, space, type, pillOn, track } from "../src/theme/tokens";
+import { color, font, mix, radius, shadow, space, type, pillOn, track, iconButtonFill } from "../src/theme/tokens";
 
 // Completed trips, most recent first. Each is a coloured card (six colours handed out in order, oldest first) with its photo peeking over the
 // top edge, the arrival stamp (top right) and departure stamp (bottom left) faint behind the text, the dates, the name on a tilted dark tag and the place. Opens the trip's summary.
@@ -89,7 +89,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian },
   gap: { gap: space.s8 },
   list: { flexDirection: "row", flexWrap: "wrap", columnGap: space.s24, rowGap: space.s24 },

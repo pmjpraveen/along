@@ -8,7 +8,7 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { EASE_IN_OUT, motion } from "../theme/motion";
 import { X } from "../icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { color, radius, space, type, track } from "../theme/tokens";
+import { color, radius, space, type, track, iconButtonFill } from "../theme/tokens";
 import { Button, ButtonType } from "./Buttons";
 
 type Props = {
@@ -104,7 +104,7 @@ const s = StyleSheet.create({
   card: { backgroundColor: color.paper, borderRadius: radius.sheet, borderCurve: "continuous", padding: space.s20, gap: space.s16 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   title: { ...type.sheetTitle, flex: 1, fontSize: 22, lineHeight: 28, letterSpacing: track(22), color: color.brandBlack },
-  close: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.buttonGrey },
+  close: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", ...iconButtonFill },
   copy: { gap: space.s8 },
   actions: { gap: space.s8, marginTop: space.s8 },
   subheader: { ...type.label, color: color.brandBlack },

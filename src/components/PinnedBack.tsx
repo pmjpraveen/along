@@ -2,7 +2,7 @@ import { ChevronLeft } from "../icons";
 import { StyleSheet, View } from "react-native";
 import Animated, { Extrapolation, interpolate, SharedValue, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { color, radius, space } from "../theme/tokens";
+import { color, radius, space, iconButtonFill } from "../theme/tokens";
 import { Pressable } from "./Pressable";
 
 // Pages with a back button keep it fixed at the top while the page scrolls, or stretches on a pull to refresh. Only the content moves: the button
@@ -34,5 +34,5 @@ export function PinnedBack({ onPress, scrollY }: { onPress: () => void; scrollY:
 const s = StyleSheet.create({
   wrap: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 5, paddingHorizontal: space.s20 },
   bg: { backgroundColor: color.paper },
-  round: { width: PINNED_BACK_H, height: PINNED_BACK_H, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.softGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: PINNED_BACK_H, height: PINNED_BACK_H, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
 });

@@ -23,7 +23,7 @@ import { googlePhotosUrl } from "../../../src/domain/googlePhotos";
 import { Button, PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { TextField } from "../../../src/components/TextField";
 import { formatDate, toIso } from "../../../src/domain/trip";
-import { color, radius, space, type } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 const mint = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -230,7 +230,7 @@ export default function Memories() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   head: { gap: space.s8, marginTop: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },
   divider: { height: 1, backgroundColor: color.borderNeutral, marginVertical: space.s8 },

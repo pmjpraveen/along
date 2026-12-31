@@ -19,7 +19,7 @@ import { FieldLabel, FieldMessage, TextField } from "../../../src/components/Tex
 import { TimeField } from "../../../src/components/TimeField";
 import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
-import { color, font, radius, space, type } from "../../../src/theme/tokens";
+import { color, font, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // Plan details (also the edit form when opened with an itemId): pick the day, then name, location, time and an optional message. The day defaults to the one you came from (or the
 // trip's first), so the common case is a name and Save. The kind of plan defaults to "activity".
@@ -160,12 +160,12 @@ export default function AddItem() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   chipScroll: { flexGrow: 0 },
   chips: { gap: space.s8 },
   field: { gap: space.s8 },
-  mic: { position: "absolute", right: space.s8, bottom: space.s8, width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  mic: { position: "absolute", right: space.s8, bottom: space.s8, width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   micOn: { ...glossFill },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
 });

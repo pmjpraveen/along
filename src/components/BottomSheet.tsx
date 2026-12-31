@@ -7,7 +7,7 @@ import { X } from "../icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { rubberband, shouldDismiss } from "../domain/gesture";
 import { EASE_IN_OUT, motion } from "../theme/motion";
-import { color, radius, space, type } from "../theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../theme/tokens";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Button, ButtonType } from "./Buttons";
 
@@ -130,7 +130,7 @@ const s = StyleSheet.create({
   scrimFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   scrim: { flex: 1, backgroundColor: color.scrim },
   sheet: { maxHeight: "90%", backgroundColor: color.paper, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: "continuous", overflow: "hidden" },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", backgroundColor: color.buttonGrey, marginLeft: space.s20, marginTop: space.s20 },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", alignItems: "center", justifyContent: "center", ...iconButtonFill, marginLeft: space.s20, marginTop: space.s20 },
   tall: { height: "90%" },
   titleBlock: { paddingHorizontal: space.s20, paddingTop: space.s16, paddingBottom: space.s8, gap: space.s8 },
   pinned: { paddingHorizontal: space.s20, paddingBottom: space.s8 },

@@ -10,7 +10,7 @@ import { toast } from "../../../src/stores/toast";
 import { PrimaryButton } from "../../../src/components/Buttons";
 import { TextField } from "../../../src/components/TextField";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
-import { color, radius, space, type } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // For friends without the app: the owner adds them by name so they can be included in the plan and expenses, and they can claim
 // their spot later from an invite link.
@@ -67,7 +67,7 @@ export default function AddGuest() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { flex: 1, paddingHorizontal: space.s20, paddingTop: space.s20, gap: space.s20 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", gap: space.s8 },
   heading: { ...type.sheetTitle, color: color.obsidian },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },

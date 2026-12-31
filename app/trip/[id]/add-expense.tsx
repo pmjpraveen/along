@@ -31,7 +31,7 @@ import { expenseDayChoices } from "../../../src/domain/expenseDays";
 import { BottomSheet, SheetRows } from "../../../src/components/BottomSheet";
 import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
-import { color, radius, space, splitColors, type } from "../../../src/theme/tokens";
+import { color, radius, space, splitColors, type, iconButtonFill } from "../../../src/theme/tokens";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
 const METHODS: { key: Method; label: string }[] = [
@@ -305,7 +305,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s24, gap: space.s20 },
   header: { flexDirection: "row", alignItems: "center", gap: space.s12 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.label, fontSize: 18, flex: 1, color: color.obsidian },
   field: { gap: space.s8 },
   hero: { alignItems: "center", gap: space.s4 },

@@ -19,7 +19,7 @@ import { completeTrip, stampForTrip } from "../../../src/api/trips";
 import { PrimaryButton, TextButton } from "../../../src/components/Buttons";
 import { TripSummaryCards } from "../../../src/components/TripSummaryCards";
 import { formatRange } from "../../../src/domain/trip";
-import { color, radius, space, type } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // The stamp is pressed down onto the page: a touch large and faint, then settled. With Reduce Motion it only fades in.
 function StampAward({ destination, date, tripId }: { destination: string; date: string; tripId: string }) {
@@ -129,7 +129,7 @@ export default function Complete() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   stampAward: { width: 240, alignSelf: "center" },
   head: { gap: space.s8, marginTop: space.s8, marginBottom: space.s8 },
   heading: { ...type.pageTitle, color: color.brandBlack },

@@ -26,7 +26,7 @@ import { formatMinor } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { categoryColors, color, radius, space, type, track } from "../../../../src/theme/tokens";
+import { categoryColors, color, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
 
@@ -201,7 +201,7 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   scroll: { flex: 1 },
   content: { paddingHorizontal: space.s20, gap: space.s16 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.display, fontSize: 30, lineHeight: 36, letterSpacing: track(30), color: color.obsidian, marginTop: 0 },
   gap: { gap: space.s8 },
   empty: { alignItems: "center", gap: space.s8, paddingTop: space.s32 },

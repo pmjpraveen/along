@@ -118,3 +118,6 @@ export const passportArt = { gold: "#e8cf8a", defaultCover: "#1f6f78", goldFrame
 export const postcardArt = { red: "#d8433a", blue: "#2f55a4", cream: "#fffaf0" } as const;
 export const splashArt = { background: "#0f0f0f", ink: "#ffffff" } as const;
 export const confettiColors = ["#ffcc3d", "#ffad00", "#ff4b00", "#de005a", "#6f00b1", "#002385"] as const;
+
+// Every round icon button on a page or sheet (back, close, history, options): white with a thin outline. Buttons over photos and maps stay glass.
+export const iconButtonFill = { backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline } as const;

@@ -21,7 +21,7 @@ import { SegmentedControl } from "../../../src/components/SegmentedControl";
 import { Pressable } from "../../../src/components/Pressable";
 import { guestInviteMessage } from "../../../src/domain/guestInvite";
 import { toast } from "../../../src/stores/toast";
-import { color, radius, space, type } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // Everyone on the trip in two lists, switched with a segmented control: Joined (has an account, including a guest who claimed their spot) and Yet to join (guests added by name).
 // Each person yet to join can be sent a personal invite to join the trip in the app, and the owner can swipe a guest left to delete them. Someone
@@ -139,7 +139,7 @@ export default function Guests() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, gap: space.s24 },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.pageTitle, color: color.brandBlack },
   sub: { ...type.body, color: color.charcoal },
   head: { gap: space.s8, marginTop: space.s8 },

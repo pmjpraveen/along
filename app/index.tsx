@@ -21,7 +21,7 @@ import { TripCover } from "../src/components/TripCover";
 import { formatRange, nextUpFirst, toIso, tripCountdown } from "../src/domain/trip";
 import { usePullToRefresh } from "../src/hooks/usePullToRefresh";
 import { useSession } from "../src/stores/session";
-import { color, font, radius, space, type, track } from "../src/theme/tokens";
+import { color, font, radius, space, type, track, iconButtonFill } from "../src/theme/tokens";
 
 const PHASE: Record<TripCard["phase"], string> = { draft: "Draft", upcoming: "Upcoming", active: "Ongoing", completed: "Completed", archived: "Archived" };
 const NO_TRIPS = require("../assets/illustrations/first-trip.webp");
@@ -188,8 +188,8 @@ const s = StyleSheet.create({
   greeting: { flex: 1 },
   hi: { ...type.fieldMessage, color: color.obsidian },
   name: { ...type.sheetTitle, fontSize: 20, lineHeight: 26, letterSpacing: track(20), color: color.obsidian },
-  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
-  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  round: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
+  roundSmall: { width: 40, height: 40, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: space.s8 },
   section: { ...type.fieldMessage, color: color.charcoal },
   hero: { borderRadius: radius.xLarge, borderCurve: "continuous", overflow: "hidden" },

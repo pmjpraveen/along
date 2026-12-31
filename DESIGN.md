@@ -17,7 +17,7 @@ The app moved from the green look to a neutral one. Where a section further down
 
 **Buttons** (`Button`)
 - All buttons are pills (`radius.pill`). Primary: black gradient (`#4f4f4f`, `#262626` at 50%, `#000000`, no shadow), white label, 52 tall when large. Held: the same gloss a shade darker (`#404040`, `#1c1c1c`, `#000000`). Secondary and secondary-neutral: white fill, 1px `#e8e8e8` border (`color.outline`), `#0f0f0f` label; held `#ececec`. Disabled: Button Grey fill, grey label. Destructive: white fill, red border and label. Tertiary: no fill, underlined `#0f0f0f` label.
-- Round icon buttons: back, history and settings are 48pt white circles with a 1px outline and a `#0f0f0f` icon. Close buttons and icon tiles are `#f4f4f4` circles with a `#444444` icon (`color.softGrey`).
+- Round icon buttons on pages and sheets (back, close, history, options, mic): white circles with a 1px `#e8e8e8` outline (`iconButtonFill`). Over photos and maps they are frosted glass; add and edit are glossy black; delete is red. Icon tiles that are not buttons stay `#f4f4f4` circles with a `#444444` icon (`color.softGrey`).
 
 **Inputs** (`TextField`, date, time, place, amount, and the Paid by / Split with pickers)
 - Label above, then a white box: 16px radius, 1px `#d0d0d0` border (`color.inputBorder`), 48 tall, 16pt value text. Focus is a 3px `#0f0f0f` border; errors are 3px red with a message. A picker row is the same box with the value and a chevron, never a label inside the box.

@@ -17,7 +17,7 @@ import { short } from "../../../src/domain/trip";
 import { haptic } from "../../../src/haptics";
 import { Check, Compass, Utensils, X } from "../../../src/icons";
 import { toast } from "../../../src/stores/toast";
-import { color, radius, space, type } from "../../../src/theme/tokens";
+import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 
 // Places to visit and places to eat for the trip's destination, from its Wikivoyage travel guide. Pick the day, then "Add" puts a place on it (with its map position). Nothing is added until you tap Add.
 export default function Places() {
@@ -121,7 +121,7 @@ export default function Places() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.paper },
   content: { paddingHorizontal: space.s20, paddingTop: space.s20, paddingBottom: space.s32, gap: space.s16 },
-  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", backgroundColor: color.buttonGrey, alignItems: "center", justifyContent: "center" },
+  close: { width: 48, height: 48, borderRadius: radius.pill, borderCurve: "continuous", ...iconButtonFill, alignItems: "center", justifyContent: "center" },
   heading: { ...type.sheetTitle, color: color.obsidian },
   help: { ...type.body, color: color.charcoal },
   group: { gap: space.s4 },
