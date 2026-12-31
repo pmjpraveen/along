@@ -21,7 +21,7 @@ import { Check, Compass, Plus, Utensils } from "../../../src/icons";
 import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
-import { SheetScreen } from "../../../src/components/SheetScreen";
+import { SheetScreen, SheetScrollView } from "../../../src/components/SheetScreen";
 
 // Places to visit and places to eat for the trip's destination, from its Wikivoyage travel guide. "+" asks which day and puts the place on it (with its map position); tapping a row shows the whole description.
 export default function Places() {
@@ -91,7 +91,7 @@ export default function Places() {
     <SheetScreen>
       <View style={s.screen}>
         <Grabber onClose={() => router.back()} />
-        <ScrollView contentContainerStyle={s.content}>
+        <SheetScrollView contentContainerStyle={s.content}>
           <View style={s.header}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Places</Text>
           </View>
@@ -131,7 +131,7 @@ export default function Places() {
                   </Pressable>}
             </View>
           ))}
-        </ScrollView>
+        </SheetScrollView>
         <BottomSheet visible={!!picking} onClose={() => setPicking(null)} title="Add to which day?">
           <SheetRows>
             {days.map((d, i) => <ListItem key={d} title={`Day ${i + 1} · ${short(d)}`} trailing="chevron" onPress={() => picking && add(picking, d)} />)}

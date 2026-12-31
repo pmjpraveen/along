@@ -2,7 +2,7 @@ import { Alert } from "../src/components/Alert";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Image, Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Linking, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "../src/components/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { loadMyProfile } from "../src/api/profile";
@@ -17,7 +17,7 @@ import { toIso, TripDraft, TripErrors, validateTrip } from "../src/domain/trip";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 import { color, radius, space, type } from "../src/theme/tokens";
 import { Grabber } from "../src/components/Grabber";
-import { SheetScreen } from "../src/components/SheetScreen";
+import { SheetScreen, SheetScrollView } from "../src/components/SheetScreen";
 
 // New trips start in my preferred currency (Profile > Settings), or INR when none is set; it can be changed in Trip settings until money is added.
 
@@ -70,7 +70,7 @@ export default function CreateTrip() {
     <SheetScreen>
       <View style={s.screen}>
         <Grabber onClose={() => router.back()} />
-        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
+        <SheetScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>
 
           {cover ? (
@@ -103,7 +103,7 @@ export default function CreateTrip() {
             {(errors.start || errors.end) && <FieldMessage status="error">{(errors.start ?? errors.end)!}</FieldMessage>}
           </View>
           {formError && <Alert variant="negative">{formError}</Alert>}
-        </ScrollView>
+        </SheetScrollView>
         <View style={[s.footer, { paddingBottom: (kb || bottom) + space.s12 }]}>
           <Button label={busy ? "Creating…" : "Create trip"} onPress={submit} />
         </View>

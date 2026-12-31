@@ -21,7 +21,7 @@ import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
-import { SheetScreen } from "../../../src/components/SheetScreen";
+import { SheetScreen, SheetScrollView } from "../../../src/components/SheetScreen";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 // Plan details (also the edit form when opened with an itemId): pick the day, then name, location, time and an optional message. The day defaults to the one you came from (or the
@@ -110,7 +110,7 @@ export default function AddItem() {
     <SheetScreen>
       <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <Grabber onClose={() => router.back()} />
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+        <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
           <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
           {missing && <Alert variant="negative" persist>This plan is no longer there. It may have been deleted.</Alert>}
 
@@ -151,7 +151,7 @@ export default function AddItem() {
             {dictation.error && <FieldMessage status="error">{dictation.error}</FieldMessage>}
           </View>
           {formError && <Alert variant="negative">{formError}</Alert>}
-        </ScrollView>
+        </SheetScrollView>
         <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
           {/* Neutral until there is a name, then the one green action; pressing it early still explains what is missing. */}
           <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type="primary" size="large" />

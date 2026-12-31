@@ -33,7 +33,7 @@ import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
 import { color, radius, space, splitColors, type , shadow } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
-import { SheetScreen } from "../../../src/components/SheetScreen";
+import { SheetScreen, SheetScrollView } from "../../../src/components/SheetScreen";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
@@ -228,7 +228,7 @@ export default function AddExpense() {
       <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
         <Grabber onClose={() => router.back()} />
         <View style={s.body}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
+        <SheetScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
           <View style={s.header}>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
           </View>
@@ -287,7 +287,7 @@ export default function AddExpense() {
               </View>
             </>
           )}
-        </ScrollView>
+        </SheetScrollView>
         {canScan && (
           <View style={s.scan} pointerEvents="box-none">
             <Pressable accessibilityRole="button" accessibilityLabel="Scan bill" accessibilityState={{ busy: scanning, disabled: scanning }} disabled={scanning} onPress={() => setPickingBill(true)} style={s.scanPill}>
