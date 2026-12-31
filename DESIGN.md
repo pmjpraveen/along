@@ -40,7 +40,7 @@ The app moved from the green look to a neutral one. Where a section further down
 
 **Stamps:** ten shapes (rectangle, oval, circle, hexagon, cut-corner, octagon, stadium, arch, ticket, triangle) and ten frame styles (solid, dashed, bold, triple, banner, dotted, beaded, dash-dot, stencil, offset), chosen from the trip so a stamp always looks the same.
 
-**Brand:** the wordmark is the handwritten "along" with its line running in and out, `#0f0f0f` on white in the app. The icon is the handwritten wordmark in `#ffc4ff` on `#1c0a1e`. The splash is the handwritten wordmark in white on `#0f0f0f`: it is written left to right, then zooms through the "o" into the app.
+**Brand:** the wordmark is the handwritten "along" with its line running in and out, `#0f0f0f` on white in the app. The icon is the handwritten wordmark in white on `#0f0f0f` with a soft blue glow in one corner. The splash is the handwritten wordmark in white on `#0f0f0f`, standing out in 3D on blue sides: it is written left to right, then zooms through the "o" into the app.
 
 ## Tokens — Colors
 

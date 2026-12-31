@@ -116,7 +116,7 @@ export const pillOn = (card: string) => mix(card, "#000000", 0.105);
 export const passportArt = { gold: "#e8cf8a", defaultCover: palette.teal[700], goldFrame: "rgba(232,207,138,0.35)" } as const;
 // The recap postcard: its airmail border, its headings and its paper.
 export const postcardArt = { red: palette.red[600], blue: palette.blue[700], cream: "#fffaf0" } as const;
-export const splashArt = { background: "#0f0f0f", ink: "#ffffff" } as const;
+export const splashArt = { background: "#0f0f0f", ink: "#ffffff", side: palette.blue[600], sideFar: palette.blue[800] } as const;
 export const confettiColors = [palette.yellow[300], palette.amber[400], palette.orange[500], palette.magenta[600], palette.purple[700], palette.blue[800]] as const;
 
 // Every round icon button on a page or sheet (back, close, history, options): white with a thin outline. Buttons over photos and maps stay glass.

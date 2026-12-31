@@ -19,6 +19,12 @@ const MID_Y = 141;                         // the wordmark's vertical middle, in
 const HOLE = { x: 463, y: 133 };           // the middle of the "o", where the zoom heads
 const ZOOM = 40;                           // enough for the o's counter to swallow the screen
 const PEN_WIDTH = 31;                      // just wider than the ink, so the reveal leaves nothing behind
+const DEPTH = 16;                          // how far the letters stand out, in the wordmark's units
+// The sides of the 3D letters: a copy of the word at every unit of depth, farthest first, each a shade nearer the front colour. One-unit
+// steps are about a pixel on screen, so they read as one smooth side rather than a stack.
+const mix = (from: string, to: string, t: number) =>
+  `#${[1, 3, 5].map((i) => Math.round(parseInt(from.slice(i, i + 2), 16) * (1 - t) + parseInt(to.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("")}`;
+const SIDES = Array.from({ length: DEPTH }, (_, i) => ({ d: DEPTH - i, fill: mix(splashArt.sideFar, splashArt.side, i / (DEPTH - 1)) }));
 
 export function AnimatedSplash({ ready, onShown, onDone }: { ready: boolean; onShown: () => void; onDone: () => void }) {
   const { width: w, height: h } = useWindowDimensions();
@@ -70,10 +76,13 @@ export function AnimatedSplash({ ready, onShown, onDone }: { ready: boolean; onS
           <AnimatedG animatedProps={place as never}>
             <Defs>
               <Mask id="pen" maskUnits="userSpaceOnUse" x={-40} y={-20} width={1040} height={320}>
-                <AnimatedPath d={PEN_D} stroke="#fff" strokeWidth={PEN_WIDTH} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={[PEN_LENGTH, PEN_LENGTH]} animatedProps={pen} />
+                <AnimatedPath d={PEN_D} x={DEPTH / 2} y={DEPTH / 2} stroke="#fff" strokeWidth={PEN_WIDTH + DEPTH} strokeLinecap="round" strokeLinejoin="round" fill="none" strokeDasharray={[PEN_LENGTH, PEN_LENGTH]} animatedProps={pen} />
               </Mask>
             </Defs>
-            <Path d={SCRIPT_D} fill={splashArt.ink} fillRule="evenodd" mask={masked ? "url(#pen)" : undefined} />
+            <G mask={masked ? "url(#pen)" : undefined}>
+              {SIDES.map(({ d, fill }) => <Path key={d} d={SCRIPT_D} x={d} y={d} fill={fill} fillRule="evenodd" />)}
+              <Path d={SCRIPT_D} fill={splashArt.ink} fillRule="evenodd" />
+            </G>
           </AnimatedG>
         </Svg>
       </Pressable>

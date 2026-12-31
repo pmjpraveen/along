@@ -11,7 +11,7 @@ import { motion } from "../theme/motion";
 import { color, font, radius, space, type } from "../theme/tokens";
 import { Pressable } from "./Pressable";
 
-// "Update required": a card that slides up over Home while this install is behind the store. The purple along tile on top, a short line, and one
+// "Update required": a card that slides up over Home while this install is behind the store. The along icon tile on top, a short line, and one
 // Download update button that opens this platform's store page. The cross (or tapping outside) puts it away until the app is opened again.
 // The scrim and the card are separate layers: the scrim only fades while the card alone slides (with Reduce Motion both just appear).
 export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
@@ -35,7 +35,7 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
         </Animated.View>
         <Animated.View style={[s.card, card]}>
           <View style={s.hero}>
-            <Image accessibilityIgnoresInvertColors source={require("../../assets/images/update-hero.jpg")} contentFit="cover" style={s.image} />
+            <Image accessibilityIgnoresInvertColors source={require("../../assets/images/update-hero.webp")} contentFit="cover" style={s.image} />
             <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={close} hitSlop={space.s8} style={s.back}>
               <X size={22} color={color.paper} strokeWidth={2} />
             </Pressable>
