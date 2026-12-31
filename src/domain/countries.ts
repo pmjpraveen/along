@@ -28,7 +28,7 @@ const KNOWN_COVER: Record<string, string> = {
   FR: "#1c2f6b",
   DE: "#8a1630",
   HK: "#1d3a6e",
-  IN: "#14285a",
+  IN: "#111a30",
   ID: "#0f5a3a",
   IE: "#0f5a3a",
   IT: "#1c2f6b",

@@ -154,7 +154,7 @@ export default function Profile() {
           {/* The whole card is the passport cover: colour of my country's passport, a faint grain, and a gold embossed frame and title. */}
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             {/* the same pebbled leather as the passport book's cover, with a light-to-dark wash so the card still reads as a lit cover */}
-            {coverSize && <LeatherTexture w={coverSize.w} h={coverSize.h} base={cover} cell={3.4} />}
+            {coverSize && <LeatherTexture w={coverSize.w} h={coverSize.h} base={cover} cell={2.2} />}
             <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
               <Defs>
                 <LinearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
