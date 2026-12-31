@@ -15,12 +15,14 @@ import { EASE_IN_OUT, motion } from "../theme/motion";
 import { color, passportArt, radius, type } from "../theme/tokens";
 import { PageCurl } from "./PageCurl";
 import { PassportCover } from "./PassportCover";
+import { passportNumber } from "../domain/passportDetails";
 import { Holder, PageRings, PassportDetails } from "./PassportDetails";
 import { Pressable } from "./Pressable";
 import { Stamp, STAMP_H, STAMP_W } from "./Stamp";
 
 const EDGE = radius.card;
 const SPINE_TILT = 5;   // degrees each page of the open book leans in toward the spine, so the book is a little narrower at the fold (a shallow "V") as in a real open book
+const FOOT = 26;   // the strip at the foot of a visa page kept clear of stamps, for its heading and numbers
 const TILT = 9;   // degrees the fold line tilts while a page lifts, as if pulled up by one corner
 type Item = Impression;
 type Props = { items: Item[]; onOpenStamp: (tripId: string) => void; holder?: Holder };
@@ -231,7 +233,7 @@ function PageView({ half, idx, w, h, cellW, count, holder, light, onOpenStamp, o
         {half.kind === "stamps" && (
           <>
             <View style={s.stamps}>
-              {scatter(half.items.map((im) => im.key), h, w, half.items.map((im) => cellW * im.scale)).map((spot, i) => {
+              {scatter(half.items.map((im) => im.key), h, w - FOOT, half.items.map((im) => cellW * im.scale)).map((spot, i) => {
                 const im = half.items[i];
                 return (
                   <View key={im.key} style={{ position: "absolute", left: spot.x - spot.size / 2, top: spot.y - (spot.size * STAMP_H) / STAMP_W / 2, width: spot.size, transform: [{ rotate: `${spot.rot}deg` }] }}>
@@ -241,6 +243,9 @@ function PageView({ half, idx, w, h, cellW, count, holder, light, onOpenStamp, o
               })}
             </View>
             <Text accessibilityLabel={`Page ${idx - 1}, ${half.kind === "stamps" ? `${half.items.length} ${half.items.length === 1 ? "stamp" : "stamps"}` : "no stamps"}`} style={s.pageNo}>{idx - 1}</Text>
+            {/* as printed on a real visa page: its heading in one corner and the passport's number along the foot */}
+            <Text accessibilityElementsHidden importantForAccessibility="no" maxFontSizeMultiplier={1} style={s.visas}>VISAS</Text>
+            <Text accessibilityElementsHidden importantForAccessibility="no" maxFontSizeMultiplier={1} style={s.serial}>{passportNumber(holder?.country ?? null, holder?.name?.trim() || "Traveller", holder?.since ?? "")}</Text>
           </>
         )}
       </View>
@@ -262,5 +267,7 @@ const s = StyleSheet.create({
   pageLeft: { borderTopLeftRadius: EDGE, borderBottomLeftRadius: EDGE, borderTopRightRadius: 2, borderBottomRightRadius: 2 },
   paper: { backgroundColor: color.cream, borderWidth: StyleSheet.hairlineWidth, borderColor: color.borderNeutral, justifyContent: "center", alignItems: "center" },
   stamps: { position: "absolute", left: 0, top: 0, right: 0, bottom: 0 },
+  visas: { position: "absolute", bottom: 10, left: 20, ...type.fieldMessage, letterSpacing: 3, color: color.slate },
+  serial: { position: "absolute", bottom: 10, left: 0, right: 0, textAlign: "center", ...type.fieldMessage, letterSpacing: 4, color: color.slate, opacity: 0.6 },
   pageNo: { position: "absolute", bottom: 10, right: 20, ...type.fieldMessage, color: color.slate },
 });
