@@ -83,6 +83,7 @@ test("7.3 a failed upload offers a retry that reuses the same key", async () => 
   await screen.findByText("The sunset at Baga");
   await fireEvent.press(screen.getByRole("button", { name: "Add a photo" }));
   expect(await screen.findByText(/Couldn't upload the photo/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   await fireEvent.press(screen.getByRole("button", { name: "Retry upload" }));
   await waitFor(() => expect(mockPhoto).toHaveBeenCalledTimes(2));
   expect(mockPhoto.mock.calls[0][3]).toBe(mockPhoto.mock.calls[1][3]);

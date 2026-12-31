@@ -45,6 +45,7 @@ export default function TripSettings() {
   const [datesOpen, setDatesOpen] = useState(false);
   const [range, setRange] = useState<Range>({ start: "", end: "" });
   const [error, setError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -82,9 +83,10 @@ export default function TripSettings() {
   const save = async () => {
     if (!x || !form || saving || !dirty) return;
     setError(null);
+    setCheckError(null);
     setNameError(null);
     if (textDirty && !form.name.trim()) { setNameError("Give the trip a name."); return; }
-    if (textDirty && !form.destination.trim()) { setError("A trip needs a location."); return; }
+    if (textDirty && !form.destination.trim()) { setCheckError("A trip needs a location."); return; }
     setSaving(true);
     // The text goes first: it checks the version that was read, and picking a colour changes the version.
     const text = textDirty ? await updateTripDetails(id, x.version, { name: form.name, destination: form.destination, description: x.description, more: form.more }) : { ok: true as const };
@@ -146,7 +148,8 @@ export default function TripSettings() {
           <>
             {!owner && <Alert variant="neutral">Only the trip owner can change these.</Alert>}
             {over && <Alert variant="neutral">This trip has ended, so its name and location are locked.</Alert>}
-            {error && <Alert variant="negative">{error}</Alert>}
+            {checkError && <Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert>}
+            {error && <Alert variant="negative" onClose={() => setError(null)}>{error}</Alert>}
 
             <View style={s.photoRow}>
               <View style={s.photo}><TripCover uri={x.coverUrl ?? auto?.url ?? null} destination={x.name} ratio={1} /></View>

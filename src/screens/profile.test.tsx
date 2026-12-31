@@ -329,5 +329,6 @@ test("a failed removal says why and keeps the picture", async () => {
   await fireEvent.press(await screen.findByRole("button", { name: "Change profile picture" }));
   await fireEvent.press(await screen.findByRole("button", { name: /^Remove photo/ }));
   expect(await screen.findByText("Couldn't remove your picture. Try again.")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByTestId("avatar-photo")).toBeTruthy();
 });

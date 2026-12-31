@@ -217,7 +217,7 @@ export default function Trip() {
         )}
         {ok && ok.items.length > 0 && (
           <View style={s.days}>
-            {moveError && <View style={s.pad}><Alert variant="negative">{moveError}</Alert></View>}
+            {moveError && <Alert variant="negative" onClose={() => setMoveError(null)}>{moveError}</Alert>}
             {days.map((d, n) => {
               const list = dayItems(d);
               return (

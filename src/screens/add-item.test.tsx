@@ -45,6 +45,7 @@ test("US-03 a failed save keeps the form and shows the reason", async () => {
   await fireEvent.changeText(screen.getByLabelText("Plan name"), "Beach day");
   await save();
   expect(await screen.findByText(/You're offline/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByLabelText("Plan name").props.value).toBe("Beach day");
   expect(mockBack).not.toHaveBeenCalled();
 });
@@ -161,6 +162,7 @@ test("US-03 a plan that changed while I was editing is refused with a reason and
   await fireEvent.changeText(await screen.findByLabelText("Plan name"), "My edit");
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText(/Someone else just changed this plan/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByDisplayValue("My edit")).toBeTruthy();
   expect(mockBack).not.toHaveBeenCalled();
 });

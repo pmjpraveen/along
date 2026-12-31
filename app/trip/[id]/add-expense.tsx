@@ -67,6 +67,7 @@ export default function AddExpense() {
   const [title, setTitle] = useState("");
   const [errors, setErrors] = useState<{ amount?: string; title?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);   // the split does not add up yet
   const [busy, setBusy] = useState(false);
   const [payerId, setPayerId] = useState<string | null>(null);
   const [pickingPayer, setPickingPayer] = useState(false);
@@ -135,9 +136,10 @@ export default function AddExpense() {
     const e = { ...(minor ? {} : { amount: "Enter an amount greater than zero." }), ...(title.trim() ? {} : { title: "What was this for?" }) };
     setErrors(e);
     setFormError(null);
+    setCheckError(null);
     if (!minor || Object.keys(e).length) return;
     // A split problem opens the split, so what is wrong is on screen.
-    const splitProblem = (message: string) => { setPickingSplit(true); setFormError(message); };
+    const splitProblem = (message: string) => { setPickingSplit(true); setCheckError(message); };
     if (!splitWith?.length) return splitProblem("Choose who's sharing this expense.");
     const custom = method === "custom" ? customShares(enteredMinor) : null;
     const customProblem = custom ? customError(minor, custom, form.currency.exponent, form.currency.code) : null;
@@ -267,10 +269,14 @@ export default function AddExpense() {
                 </View>
               )}
             </View>
-            {formError && <Alert variant="negative">{formError}</Alert>}
           </>
         )}
       </ScrollView>
+      {/* Just above the button's divider, so it is seen with the keyboard up. */}
+      {form && checkError && (
+        <View style={s.checkError}><Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert></View>
+      )}
+      {formError && <Alert variant="negative" onClose={() => setFormError(null)}>{formError}</Alert>}
       {form && (
         <View style={[s.footer, { paddingBottom: bottom + space.s12 }]}>
           {/* Neutral until there is an amount and a name, then the one green action; pressing it early still explains what is missing. */}
@@ -319,6 +325,7 @@ const s = StyleSheet.create({
   turned: { transform: [{ rotate: "90deg" }] },
   hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
   split: { gap: space.s12, paddingHorizontal: space.s16, paddingBottom: space.s16 },
+  checkError: { paddingHorizontal: space.s20, paddingBottom: space.s12 },
   footer: { paddingHorizontal: space.s20, paddingTop: space.s12, borderTopWidth: 1, borderTopColor: color.borderNeutral, backgroundColor: color.paper },
   chipScroll: { flexGrow: 0, marginBottom: space.s12 },
   chips: { gap: space.s8 },

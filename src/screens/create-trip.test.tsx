@@ -43,6 +43,7 @@ test("US-01 a failed create keeps the form data and a retry reuses the same idem
   await fill("Goa");
   await submit();
   expect(await screen.findByText(/Couldn't create the trip/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByLabelText("Trip name").props.value).toBe("Goa");
   await submit();
   await waitFor(() => expect(mockReplace).toHaveBeenCalledWith({ pathname: "/trip/[id]", params: { id: "t1" } }));

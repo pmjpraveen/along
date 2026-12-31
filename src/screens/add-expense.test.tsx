@@ -56,6 +56,7 @@ test("US-05 a failed save keeps the form, and the retry reuses the same idempote
   await fill("250.50", "Taxi");
   await save();
   expect(await screen.findByText(/You're offline/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByLabelText("Title").props.value).toBe("Taxi");
   await save();
   await waitFor(() => expect(mockBack).toHaveBeenCalled());
@@ -302,6 +303,7 @@ test("5.7 a rejected edit keeps my changes and shows the reason", async () => {
   await fireEvent.changeText(screen.getByLabelText("Title"), "Dinner out");
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByText(/person who added this expense/)).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByLabelText("Title").props.value).toBe("Dinner out");
   expect(mockBack).not.toHaveBeenCalled();
 });

@@ -29,6 +29,7 @@ export default function Settle() {
   const [bal, setBal] = useState<BalancesResult | null>(null);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [celebrate, setCelebrate] = useState(false);
   const reduced = useReducedMotion();
@@ -48,9 +49,10 @@ export default function Settle() {
   const save = async () => {
     if (busy || !bal?.ok) return;
     const minor = parseMinor(text, bal.currency.exponent);
-    if (!minor) return setError("Enter an amount greater than zero.");
+    if (!minor) return setCheckError("Enter an amount greater than zero.");
     setBusy(true);
     setError(null);
+    setCheckError(null);
     const r = await createSettlement({ tripId: id, fromMemberId: from, toMemberId: to, amountMinor: minor, key });
     if (!r.ok) { setBusy(false); return setError(r.message); }
     // Recorded: a chime and a short confetti fall, then back to the balances. Reduce Motion skips the fall and leaves at once; the button stays
@@ -97,7 +99,8 @@ export default function Settle() {
               <Info size={22} color={color.slate} strokeWidth={2} />
               <Text maxFontSizeMultiplier={1.4} style={s.noteText}>This only records a payment that already happened. It can't be changed once saved.</Text>
             </View>
-            {error && <Alert variant="negative">{error}</Alert>}
+            {checkError && <Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert>}
+            {error && <Alert variant="negative" onClose={() => setError(null)}>{error}</Alert>}
           </>
         )}
       </ScrollView>

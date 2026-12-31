@@ -9,6 +9,7 @@ export const motion = {
   exitMs: 200,        // a sheet or dialog leaving on its own (close, scrim tap) is quicker than it arrived, so the screen is usable again at once
   mapGlideMs: 400,    // the trip map moving from one stop to the next
   fadeMs: 150,        // a quick crossfade when content swaps in place (another day, a confirmation)
+  errorMs: 5000,      // how long an error sheet stays, shown draining on its Dismiss button
   toastMs: 2200,      // how long a confirmation stays
   toastActionMs: 5000,   // how long one with an Undo stays, so there is time to reach it
   pressMs: 120,

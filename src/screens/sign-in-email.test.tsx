@@ -18,6 +18,7 @@ test("it asks for both, shows a wrong password plainly, keeps what was typed, an
   await fireEvent.changeText(screen.getByLabelText("Password"), "wrong");
   await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByText("That email and password don't match. Check them and try again.")).toBeTruthy();
+  await fireEvent.press(screen.getByRole("button", { name: "Dismiss" }));
   expect(screen.getByLabelText("Email").props.value).toBe("review@example.com");
   await fireEvent.changeText(screen.getByLabelText("Password"), "right");
   await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));

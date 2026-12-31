@@ -3,10 +3,11 @@ import { ReactNode, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Pressable } from "./Pressable";
 import { CircleAlert, CircleCheck, CircleX, Info, X } from "../icons";
+import { motion } from "../theme/motion";
 import { color, radius, space, type } from "../theme/tokens";
 import { Button } from "./Buttons";
+import { ErrorSheet } from "./ErrorSheet";
 
-const ERROR_MS = 5000;
 export type AlertVariant = "neutral" | "positive" | "negative" | "warning" | "critical";
 
 // The alert icons: a filled disc with a glyph in the variant's colours (Lucide's circle icons, filled so the disc is solid).
@@ -24,34 +25,40 @@ type Props = {
   children: ReactNode;
   actionLabel?: string; onAction?: () => void; actionKind?: "button" | "link";
   onDismiss?: () => void;
-  persist?: boolean;                    // an error that stays until the problem is dealt with (a failed load that offers Retry)
+  persist?: boolean;                    // an error that stays on the page until the problem is dealt with (a failed load that offers Retry)
+  inline?: boolean;                     // a check on what was typed: a banner on the page that clears itself, not the sheet
+  onClose?: () => void;                 // the error sheet has closed; clear the message so the same one can show again
 };
 
 // Alert from the design system.
-//   Simple (no action, no title): a soft pill, radius 32, icon and one line of 16/24 text.
+//   Simple (no action, no title): a white outlined box, icon and one line of 16/24 text.
 //   With an action or dismiss: a card, radius 10, icon at the top, 14/22 Charcoal text, then a small button or an underlined link,
 //     and a 24pt circular dismiss control at the top right.
+//   A plain negative alert (a failed action) is not on the page at all: it opens ErrorSheet (`inline` keeps it on the page).
 //   Critical: a red banner (radius 10) with a white icon, a semibold white title, white text and a white small button.
 // Meaning never rests on colour alone: the icon shape and the words say it.
-export function Alert({ variant = "neutral", title, children, actionLabel, onAction, actionKind = "button", onDismiss, persist }: Props) {
+export function Alert({ variant = "neutral", title, children, actionLabel, onAction, actionKind = "button", onDismiss, persist, inline, onClose }: Props) {
   const critical = variant === "critical";
   const urgent = variant === "negative" || variant === "warning" || critical;
   const card = critical || !!actionLabel || !!onDismiss || !!title;
   const hasAction = !!actionLabel && !!onAction;
 
-  // An error message clears itself after 5 seconds (unless it is `persist`, a failed load that offers Retry); a new message shows again for its own 5 seconds.
+  // A new message shows again after an earlier one has closed. The inline banner clears itself; the sheet times itself.
   const [gone, setGone] = useState(false);
+  const close = () => { setGone(true); onClose?.(); };
   useEffect(() => {
     setGone(false);
-    if (variant !== "negative" || persist) return;
-    const id = setTimeout(() => setGone(true), ERROR_MS);
+    if (variant !== "negative" || persist || !inline) return;
+    const id = setTimeout(close, motion.errorMs);
     return () => clearTimeout(id);
-  }, [variant, children, persist]);
+  }, [variant, children, persist, inline]);
   if (gone) return null;
+
+  if (variant === "negative" && !persist && !inline && !card) return <ErrorSheet onClose={close}>{children}</ErrorSheet>;
 
   return (
     <View accessible={!hasAction && !onDismiss} accessibilityRole={urgent ? "alert" : undefined} accessibilityLiveRegion={urgent ? "assertive" : "polite"}
-      style={[s.box, card ? s.card : s.pill, variant === "negative" && s.errorBox, critical && s.criticalBox]}>
+      style={[s.box, card ? s.card : s.pill, critical && s.criticalBox]}>
       <AlertIcon variant={variant} />
       <View style={[s.content, card && s.contentCard]}>
         <View style={s.texts}>
@@ -74,11 +81,10 @@ export function Alert({ variant = "neutral", title, children, actionLabel, onAct
 }
 
 const s = StyleSheet.create({
-  box: { flexDirection: "row", gap: space.s16, padding: space.s16, backgroundColor: color.neutralWash },
-  pill: { alignItems: "center", borderRadius: radius.xLarge , borderCurve: "continuous"},
-  card: { alignItems: "flex-start", borderRadius: radius.small , borderCurve: "continuous"},
-  errorBox: { backgroundColor: color.cream },
-  criticalBox: { backgroundColor: color.alarmRed },
+  box: { flexDirection: "row", gap: space.s16, padding: space.s16, backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline },
+  pill: { alignItems: "center", borderRadius: radius.card, borderCurve: "continuous"},
+  card: { alignItems: "flex-start", borderRadius: radius.card, borderCurve: "continuous"},
+  criticalBox: { backgroundColor: color.alarmRed, borderColor: color.alarmRed },
   content: { flex: 1, gap: space.s8 },
   contentCard: { justifyContent: "center" },
   texts: { gap: space.s8 },

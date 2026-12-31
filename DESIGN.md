@@ -60,7 +60,6 @@ Every colour is a token in `src/theme/tokens.ts`; screens never hard-code a hex.
 | Input Border | `#d0d0d0` | `color.inputBorder` | 1px border of input fields and the switch track when off |
 | Border Neutral | `rgba(14,15,12,0.12)` | `color.borderNeutral` | Hairlines: lists, dividers, round outline buttons |
 | Neutral Wash | `rgba(22,51,0,0.08)` | `color.neutralWash` | Neutral alert and card backgrounds, tracks (flattened: `color.neutralSolid` `#ecefeb` where surfaces overlap) |
-| Cream | `#f8f4ed` | `color.cream` | Background of error messages (the negative alert) |
 | Scrim | `rgba(0,0,0,0.25)` | `color.scrim` | The neutral dim behind every sheet and dialog |
 | Toast | `rgba(0,0,0,0.85)` | `color.toast` | Toast background, with white text |
 | Forest Ink | `#163300` | `color.forestInk` | Legacy brand dark, now only in a few details; new work uses Brand Black |
@@ -119,7 +118,6 @@ Imported from the Wise UI Kit "colours" page. `src/theme/tokens.ts` exports what
 | Icon Ink on Soft Grey | 8.9:1 | Icons and initials on tiles |
 | White on Icon Ink | 9.7:1 | Selected chip and calendar day |
 | Alarm Red on Paper | 5.4:1 | Error text |
-| Alarm Red on Cream | 4.9:1 | Error message on its background |
 | Pebble on Paper | 3.6:1 | Placeholders and disabled only |
 | Input Border on Paper | 1.5:1 | A hairline, never carrying meaning on its own |
 
@@ -352,7 +350,7 @@ Paper, 28 top radius, 24 padding, a 36 by 4 Pebble grabber, and a Forest Ink scr
 | Focused (input) | 3px Brand Black border, no layout shift |
 | Selected | Chip `#444444` with a white label; radio and checkbox black fill with a white dot or tick; never colour alone |
 | Loading (button) | Label replaced by a small spinner, width unchanged |
-| Error | Alarm Red text and icon on a Cream background (the message clears itself after 5 seconds), or a 3px red input border with the message under it |
+| Error | A failed action opens the error sheet: a white icon for the kind of problem on a red disc, a headline that says what failed (rules in `src/domain/errorNotice.ts`), and a Dismiss button that drains for 5 seconds and then closes it. A failed load keeps a banner on the page with Retry (white, 1px outline, red cross icon). For one field: a 3px red input border or red message under it |
 
 **Dialogs** (`Dialog`) move like sheets: a spring up from the bottom edge, a scrim that fades with the card's position, and the card can be grabbed at any moment: drag it down to dismiss (a flick carries on out). With Reduce Motion it fades. The trip's third tab is **Activity**; Home's clock icon for finished trips is "Trip history".
 
@@ -422,7 +420,7 @@ Quick Color Reference
 - background: `color.paper` canvas, `color.softGrey` cards and tiles
 - border: `color.inputBorder` for inputs, `color.borderNeutral` for hairlines, `color.brandBlack` for focus
 - primary action: `color.brandBlack` fill with a white label
-- error: `color.cream` background, `color.alarmRed` icon, `color.brandBlack` text
+- error: `color.paper` with a `color.outline` border, `color.alarmRed` icon, `color.brandBlack` text
 
 Example Component Prompts
 
