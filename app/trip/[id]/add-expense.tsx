@@ -33,6 +33,7 @@ import { ListItem } from "../../../src/components/ListItem";
 import { Calendar } from "../../../src/components/Calendar";
 import { color, radius, space, splitColors, type , shadow } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
+import { SheetScreen } from "../../../src/components/SheetScreen";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 type Method = "equal" | "custom" | "percentage" | "shares";
@@ -223,110 +224,112 @@ export default function AddExpense() {
   const payerName = payer?.isMe || !payer ? "You" : payer.name;
   return (
     // The offset is how far down the sheet starts, which the keyboard maths cannot see.
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
-      <Grabber onClose={() => router.back()} />
-      <View style={s.body}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
-        <View style={s.header}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
-        </View>
-        {loadError ? (
-          <View style={s.field}>
-            <Alert variant="negative" persist>{loadError}</Alert>
-            <TextButton label="Retry" onPress={load} />
+    <SheetScreen>
+      <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={top}>
+        <Grabber onClose={() => router.back()} />
+        <View style={s.body}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[s.content, canScan && s.underScan]}>
+          <View style={s.header}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{expenseId ? "Edit expense" : "Add expense"}</Text>
           </View>
-        ) : !form ? (
-          <Skeleton label="Loading" variant="fields" />
-        ) : (
-          <>
-            <View style={s.hero}>
-              <AmountInput hero autoFocus={!expenseId} label="Amount" value={amount} onChange={setAmount} exponent={form.currency.exponent} symbol={symbol} invalid={!!errors.amount} />
-              {errors.amount && <FieldMessage status="error">{errors.amount}</FieldMessage>}
-              <TextInput accessibilityLabel="Title" placeholder="What was it for?" placeholderTextColor={color.slate} value={title} onChangeText={setTitle} autoCapitalize="sentences"
-                maxFontSizeMultiplier={1.3} style={s.heroTitle} />
-              {errors.title && <FieldMessage status="error">{errors.title}</FieldMessage>}
+          {loadError ? (
+            <View style={s.field}>
+              <Alert variant="negative" persist>{loadError}</Alert>
+              <TextButton label="Retry" onPress={load} />
             </View>
-            {items.length > 0 && <BillItems collapsible items={items} exponent={form.currency.exponent} code={form.currency.code} onClear={() => setItems([])} />}
-            <View style={s.rows}>
-              <Row label="Paid by" value={payerName} accessibilityLabel={`${payerName} paid. Change who paid`} onPress={() => setPickingPayer(true)} />
-              <View style={s.hair} />
-              <Row label="Date" value={dayText} accessibilityLabel={`Date, ${dayText}. Change date`} onPress={() => setPickingDate(true)} />
-              <View style={s.hair} />
-              <Row label="Split" value={method === "equal" ? who : `${methodLabel}, ${who.toLowerCase()}`} detail={each ?? undefined} expanded={pickingSplit}
-                accessibilityLabel={`Split ${methodLabel.toLowerCase()} with ${who.toLowerCase()}. Change who's in`} onPress={() => setPickingSplit((o) => !o)} />
-              {pickingSplit && (
-                <View style={s.split}>
-                  <SegmentedControl accessibilityLabel="Split method" value={method} onChange={switchMethod} options={METHODS.map((m) => ({ value: m.key, label: m.label }))} />
-                  {/* Who is in is chosen under Equally; the other methods list only those people, with their own field. */}
-                  {method === "equal" && (
-                    <ParticipantPicker selected={splitWith ?? []} onChange={setSplitWith} amounts={amounts}
-                      members={form.members.map((m) => ({ id: m.id, display_name: m.isMe ? `${m.name} (you)` : m.name, membership_type: m.guest ? "guest" : "registered", avatarUrl: m.uri }))} />
-                  )}
-                  {method === "custom" && (
-                    <Animated.View key="custom" entering={fade()}>
-                      <CustomAmounts people={cPeople} values={customText} onChange={(id, t) => setCustomText({ ...customText, [id]: t })}
-                        exponent={form.currency.exponent} symbol={symbol} remaining={customStatus} ok={customLeft === 0} />
-                    </Animated.View>
-                  )}
-                  {method === "percentage" && (
-                    <Animated.View key="percentage" entering={fade()}>
-                      <CustomAmounts noun="Percent" people={cPeople} values={percentText} onChange={(id, t) => setPercentText({ ...percentText, [id]: t })}
-                        exponent={2} symbol="%" remaining={percentStatus} ok={percentStatus === "Totals 100%"} />
-                    </Animated.View>
-                  )}
-                  {method === "shares" && (
-                    <Animated.View key="shares" entering={fade()}>
-                      <CustomAmounts noun="Shares" people={cPeople} values={sharesText} onChange={(id, t) => setSharesText({ ...sharesText, [id]: t })} hints={shareAmounts}
-                        exponent={0} symbol="×" remaining={shareTotal > 0 ? `${shareTotal} ${shareTotal === 1 ? "share" : "shares"} in total` : null} ok={shareTotal > 0} />
-                    </Animated.View>
-                  )}
-                </View>
-              )}
-            </View>
-          </>
+          ) : !form ? (
+            <Skeleton label="Loading" variant="fields" />
+          ) : (
+            <>
+              <View style={s.hero}>
+                <AmountInput hero autoFocus={!expenseId} label="Amount" value={amount} onChange={setAmount} exponent={form.currency.exponent} symbol={symbol} invalid={!!errors.amount} />
+                {errors.amount && <FieldMessage status="error">{errors.amount}</FieldMessage>}
+                <TextInput accessibilityLabel="Title" placeholder="What was it for?" placeholderTextColor={color.slate} value={title} onChangeText={setTitle} autoCapitalize="sentences"
+                  maxFontSizeMultiplier={1.3} style={s.heroTitle} />
+                {errors.title && <FieldMessage status="error">{errors.title}</FieldMessage>}
+              </View>
+              {items.length > 0 && <BillItems collapsible items={items} exponent={form.currency.exponent} code={form.currency.code} onClear={() => setItems([])} />}
+              <View style={s.rows}>
+                <Row label="Paid by" value={payerName} accessibilityLabel={`${payerName} paid. Change who paid`} onPress={() => setPickingPayer(true)} />
+                <View style={s.hair} />
+                <Row label="Date" value={dayText} accessibilityLabel={`Date, ${dayText}. Change date`} onPress={() => setPickingDate(true)} />
+                <View style={s.hair} />
+                <Row label="Split" value={method === "equal" ? who : `${methodLabel}, ${who.toLowerCase()}`} detail={each ?? undefined} expanded={pickingSplit}
+                  accessibilityLabel={`Split ${methodLabel.toLowerCase()} with ${who.toLowerCase()}. Change who's in`} onPress={() => setPickingSplit((o) => !o)} />
+                {pickingSplit && (
+                  <View style={s.split}>
+                    <SegmentedControl accessibilityLabel="Split method" value={method} onChange={switchMethod} options={METHODS.map((m) => ({ value: m.key, label: m.label }))} />
+                    {/* Who is in is chosen under Equally; the other methods list only those people, with their own field. */}
+                    {method === "equal" && (
+                      <ParticipantPicker selected={splitWith ?? []} onChange={setSplitWith} amounts={amounts}
+                        members={form.members.map((m) => ({ id: m.id, display_name: m.isMe ? `${m.name} (you)` : m.name, membership_type: m.guest ? "guest" : "registered", avatarUrl: m.uri }))} />
+                    )}
+                    {method === "custom" && (
+                      <Animated.View key="custom" entering={fade()}>
+                        <CustomAmounts people={cPeople} values={customText} onChange={(id, t) => setCustomText({ ...customText, [id]: t })}
+                          exponent={form.currency.exponent} symbol={symbol} remaining={customStatus} ok={customLeft === 0} />
+                      </Animated.View>
+                    )}
+                    {method === "percentage" && (
+                      <Animated.View key="percentage" entering={fade()}>
+                        <CustomAmounts noun="Percent" people={cPeople} values={percentText} onChange={(id, t) => setPercentText({ ...percentText, [id]: t })}
+                          exponent={2} symbol="%" remaining={percentStatus} ok={percentStatus === "Totals 100%"} />
+                      </Animated.View>
+                    )}
+                    {method === "shares" && (
+                      <Animated.View key="shares" entering={fade()}>
+                        <CustomAmounts noun="Shares" people={cPeople} values={sharesText} onChange={(id, t) => setSharesText({ ...sharesText, [id]: t })} hints={shareAmounts}
+                          exponent={0} symbol="×" remaining={shareTotal > 0 ? `${shareTotal} ${shareTotal === 1 ? "share" : "shares"} in total` : null} ok={shareTotal > 0} />
+                      </Animated.View>
+                    )}
+                  </View>
+                )}
+              </View>
+            </>
+          )}
+        </ScrollView>
+        {canScan && (
+          <View style={s.scan} pointerEvents="box-none">
+            <Pressable accessibilityRole="button" accessibilityLabel="Scan bill" accessibilityState={{ busy: scanning, disabled: scanning }} disabled={scanning} onPress={() => setPickingBill(true)} style={s.scanPill}>
+              {scanning ? <ActivityIndicator color={color.obsidian} /> : <Camera size={20} color={color.obsidian} />}
+              <Text maxFontSizeMultiplier={1.3} style={s.scanLabel}>Scan bill</Text>
+            </Pressable>
+          </View>
         )}
-      </ScrollView>
-      {canScan && (
-        <View style={s.scan} pointerEvents="box-none">
-          <Pressable accessibilityRole="button" accessibilityLabel="Scan bill" accessibilityState={{ busy: scanning, disabled: scanning }} disabled={scanning} onPress={() => setPickingBill(true)} style={s.scanPill}>
-            {scanning ? <ActivityIndicator color={color.obsidian} /> : <Camera size={20} color={color.obsidian} />}
-            <Text maxFontSizeMultiplier={1.3} style={s.scanLabel}>Scan bill</Text>
-          </Pressable>
         </View>
-      )}
-      </View>
-      {/* Just above the button's divider, so it is seen with the keyboard up. */}
-      {form && checkError && (
-        <View style={s.checkError}><Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert></View>
-      )}
-      {formError && <Alert variant="negative" onClose={() => setFormError(null)}>{formError}</Alert>}
-      {form && (
-        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
-          {/* Neutral until there is an amount and a name, then the one green action; pressing it early still explains what is missing. */}
-          <Button label={busy ? "Saving…" : editing ? "Save changes" : "Add expense"} onPress={save} type="primary" size="large" />
-        </View>
-      )}
-      <BottomSheet visible={pickingPayer} onClose={() => setPickingPayer(false)} title="Paid by">
-        {form && <PayerPicker members={form.members} selected={payerId ?? ""} onChange={(id) => { setPayerId(id); setPickingPayer(false); }} />}
-      </BottomSheet>
-      <BottomSheet visible={pickingDate} onClose={() => setPickingDate(false)} title="Date">
-        {form?.trip && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
-            {expenseDayChoices(form.trip.start, form.trip.end, date).map((c) => (
-              <Chip key={c.date} role="tab" label={c.dayNumber ? `${short(c.date)} - Day ${c.dayNumber}` : short(c.date)} accessibilityLabel={c.dayNumber ? `Day ${c.dayNumber}, ${short(c.date)}` : short(c.date)}
-                selected={c.date === date} onPress={() => { setDate(c.date); setPickingDate(false); }} />
-            ))}
-          </ScrollView>
+        {/* Just above the button's divider, so it is seen with the keyboard up. */}
+        {form && checkError && (
+          <View style={s.checkError}><Alert variant="negative" inline onClose={() => setCheckError(null)}>{checkError}</Alert></View>
         )}
-        <Calendar value={date} onSelect={(iso) => { setDate(iso); setPickingDate(false); }} />
-      </BottomSheet>
-      <BottomSheet visible={pickingBill} onClose={() => setPickingBill(false)} onClosed={scanPicked} title="Scan bill">
-        <SheetRows>
-          <ListItem title="Take photo" trailing="chevron" onPress={() => pickBill("camera")} />
-          <ListItem title="Choose image" trailing="chevron" onPress={() => pickBill("library")} />
-        </SheetRows>
-      </BottomSheet>
-    </KeyboardAvoidingView>
+        {formError && <Alert variant="negative" onClose={() => setFormError(null)}>{formError}</Alert>}
+        {form && (
+          <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
+            {/* Neutral until there is an amount and a name, then the one green action; pressing it early still explains what is missing. */}
+            <Button label={busy ? "Saving…" : editing ? "Save changes" : "Add expense"} onPress={save} type="primary" size="large" />
+          </View>
+        )}
+        <BottomSheet visible={pickingPayer} onClose={() => setPickingPayer(false)} title="Paid by">
+          {form && <PayerPicker members={form.members} selected={payerId ?? ""} onChange={(id) => { setPayerId(id); setPickingPayer(false); }} />}
+        </BottomSheet>
+        <BottomSheet visible={pickingDate} onClose={() => setPickingDate(false)} title="Date">
+          {form?.trip && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
+              {expenseDayChoices(form.trip.start, form.trip.end, date).map((c) => (
+                <Chip key={c.date} role="tab" label={c.dayNumber ? `${short(c.date)} - Day ${c.dayNumber}` : short(c.date)} accessibilityLabel={c.dayNumber ? `Day ${c.dayNumber}, ${short(c.date)}` : short(c.date)}
+                  selected={c.date === date} onPress={() => { setDate(c.date); setPickingDate(false); }} />
+              ))}
+            </ScrollView>
+          )}
+          <Calendar value={date} onSelect={(iso) => { setDate(iso); setPickingDate(false); }} />
+        </BottomSheet>
+        <BottomSheet visible={pickingBill} onClose={() => setPickingBill(false)} onClosed={scanPicked} title="Scan bill">
+          <SheetRows>
+            <ListItem title="Take photo" trailing="chevron" onPress={() => pickBill("camera")} />
+            <ListItem title="Choose image" trailing="chevron" onPress={() => pickBill("library")} />
+          </SheetRows>
+        </BottomSheet>
+      </KeyboardAvoidingView>
+    </SheetScreen>
   );
 }
 

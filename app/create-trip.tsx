@@ -17,6 +17,7 @@ import { toIso, TripDraft, TripErrors, validateTrip } from "../src/domain/trip";
 import { useKeyboardHeight } from "../src/hooks/useKeyboardHeight";
 import { color, radius, space, type } from "../src/theme/tokens";
 import { Grabber } from "../src/components/Grabber";
+import { SheetScreen } from "../src/components/SheetScreen";
 
 // New trips start in my preferred currency (Profile > Settings), or INR when none is set; it can be changed in Trip settings until money is added.
 
@@ -66,46 +67,48 @@ export default function CreateTrip() {
   };
 
   return (
-    <View style={s.screen}>
-      <Grabber onClose={() => router.back()} />
-      <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>
+    <SheetScreen>
+      <View style={s.screen}>
+        <Grabber onClose={() => router.back()} />
+        <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, { paddingTop: space.s20 }]}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Start new trip</Text>
 
-        {cover ? (
-          // Once a photo is chosen the wide card gives way to a square thumbnail; tapping it picks a different photo.
-          <Pressable accessibilityRole="button" accessibilityLabel="Change image" onPress={pickCover} style={s.thumb}>
-            <Image accessibilityIgnoresInvertColors source={{ uri: cover.uri }} style={s.thumbImage} />
-          </Pressable>
-        ) : auto ? (
-          <View style={s.autoRow}>
+          {cover ? (
+            // Once a photo is chosen the wide card gives way to a square thumbnail; tapping it picks a different photo.
             <Pressable accessibilityRole="button" accessibilityLabel="Change image" onPress={pickCover} style={s.thumb}>
-              <Image accessibilityIgnoresInvertColors source={{ uri: auto.url }} style={s.thumbImage} />
+              <Image accessibilityIgnoresInvertColors source={{ uri: cover.uri }} style={s.thumbImage} />
             </Pressable>
-            <Text accessibilityRole={auto.link ? "link" : "text"} onPress={auto.link ? () => Linking.openURL(auto.link!) : undefined} maxFontSizeMultiplier={1.3} style={s.autoText}>{`A photo of ${mainPlace.split(",")[0]} ${auto.credit}. Tap the photo to choose your own.`}</Text>
-          </View>
-        ) : (
-          <Pressable accessibilityRole="button" accessibilityLabel="Add image" onPress={pickCover} style={s.cover}>
-            <View style={s.coverIcon}><ImageIcon size={22} color={color.forestInk} strokeWidth={1.75} /></View>
-            <Text maxFontSizeMultiplier={1.3} style={s.coverText}>Add Image</Text>
-          </Pressable>
-        )}
+          ) : auto ? (
+            <View style={s.autoRow}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Change image" onPress={pickCover} style={s.thumb}>
+                <Image accessibilityIgnoresInvertColors source={{ uri: auto.url }} style={s.thumbImage} />
+              </Pressable>
+              <Text accessibilityRole={auto.link ? "link" : "text"} onPress={auto.link ? () => Linking.openURL(auto.link!) : undefined} maxFontSizeMultiplier={1.3} style={s.autoText}>{`A photo of ${mainPlace.split(",")[0]} ${auto.credit}. Tap the photo to choose your own.`}</Text>
+            </View>
+          ) : (
+            <Pressable accessibilityRole="button" accessibilityLabel="Add image" onPress={pickCover} style={s.cover}>
+              <View style={s.coverIcon}><ImageIcon size={22} color={color.forestInk} strokeWidth={1.75} /></View>
+              <Text maxFontSizeMultiplier={1.3} style={s.coverText}>Add Image</Text>
+            </Pressable>
+          )}
 
-        <TextField label="Trip name" placeholder="Trip name" value={draft.name} autoCapitalize="words" onChangeText={(v) => setDraft({ ...draft, name: v })}
-          status={errors.name ? "error" : undefined} message={errors.name} />
-        <PlacesField places={places} onChange={(list, typed) => { setPlacesRaw(list); setDraft((d) => ({ ...d, destination: list[0] ?? typed, more: list.slice(1) })); }}
-          status={errors.destination ? "error" : undefined} message={errors.destination} />
-        <View style={s.field}>
-          <FieldLabel>Duration</FieldLabel>
-          <DateRangeField label="Duration" start={draft.start} end={draft.end} invalid={!!(errors.start || errors.end)}
-            onChange={(r) => setDraft({ ...draft, start: r.start, end: r.end })} />
-          {(errors.start || errors.end) && <FieldMessage status="error">{(errors.start ?? errors.end)!}</FieldMessage>}
+          <TextField label="Trip name" placeholder="Trip name" value={draft.name} autoCapitalize="words" onChangeText={(v) => setDraft({ ...draft, name: v })}
+            status={errors.name ? "error" : undefined} message={errors.name} />
+          <PlacesField places={places} onChange={(list, typed) => { setPlacesRaw(list); setDraft((d) => ({ ...d, destination: list[0] ?? typed, more: list.slice(1) })); }}
+            status={errors.destination ? "error" : undefined} message={errors.destination} />
+          <View style={s.field}>
+            <FieldLabel>Duration</FieldLabel>
+            <DateRangeField label="Duration" start={draft.start} end={draft.end} invalid={!!(errors.start || errors.end)}
+              onChange={(r) => setDraft({ ...draft, start: r.start, end: r.end })} />
+            {(errors.start || errors.end) && <FieldMessage status="error">{(errors.start ?? errors.end)!}</FieldMessage>}
+          </View>
+          {formError && <Alert variant="negative">{formError}</Alert>}
+        </ScrollView>
+        <View style={[s.footer, { paddingBottom: (kb || bottom) + space.s12 }]}>
+          <Button label={busy ? "Creating…" : "Create trip"} onPress={submit} />
         </View>
-        {formError && <Alert variant="negative">{formError}</Alert>}
-      </ScrollView>
-      <View style={[s.footer, { paddingBottom: (kb || bottom) + space.s12 }]}>
-        <Button label={busy ? "Creating…" : "Create trip"} onPress={submit} />
       </View>
-    </View>
+    </SheetScreen>
   );
 }
 

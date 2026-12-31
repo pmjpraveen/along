@@ -21,6 +21,7 @@ import { Check, Compass, Plus, Utensils } from "../../../src/icons";
 import { toast, toastError } from "../../../src/stores/toast";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
+import { SheetScreen } from "../../../src/components/SheetScreen";
 
 // Places to visit and places to eat for the trip's destination, from its Wikivoyage travel guide. "+" asks which day and puts the place on it (with its map position); tapping a row shows the whole description.
 export default function Places() {
@@ -87,55 +88,57 @@ export default function Places() {
   const ask = (p: Nearby) => (days.length > 1 ? setPicking(p) : add(p, days[0]));
 
   return (
-    <View style={s.screen}>
-      <Grabber onClose={() => router.back()} />
-      <ScrollView contentContainerStyle={s.content}>
-        <View style={s.header}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Places</Text>
-        </View>
-
-        <SegmentedControl accessibilityLabel="What to show" value={kind} onChange={(k) => { setKind(k); setPlaces(null); }}
-          options={[{ value: "see", label: "Places to visit" }, { value: "eat", label: "Restaurants" }]} />
-        {spots.length > 1 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.chips}>
-            {spots.map((p, i) => <Chip key={p} role="tab" label={p.split(",")[0]} accessibilityLabel={`Places near ${p}`} selected={i === spot} onPress={() => { setSpot(i); setPlaces(null); }} />)}
-          </ScrollView>
-        )}
-
-        {error && <><Alert variant="negative" persist>{error}</Alert><Button label="Try again" onPress={load} type="secondaryNeutral" size="medium" /></>}
-        {!error && places === null && <Skeleton label={kind === "see" ? "Finding places to visit" : "Finding restaurants"} variant="list" />}
-        {places?.length === 0 && <Text style={s.help}>{`We couldn't find ${kind === "see" ? "places to visit" : "restaurants"} in the travel guide for ${destination}. You can still add your own from Add > Itinerary item.`}</Text>}
-        {places?.map((p) => (
-          <View key={p.id} style={s.row}>
-            <Pressable accessibilityRole="button" accessibilityLabel={p.title} accessibilityState={{ expanded: open === p.id }} onPress={() => setOpen((o) => (o === p.id ? null : p.id))} style={s.main} dip={false}>
-              {p.photo ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo }} contentFit="cover" style={s.photo} />
-                : <View style={[s.photo, s.noPhoto]}>{p.kind === "eat" ? <Utensils size={22} color={color.charcoal} strokeWidth={1.75} /> : <Compass size={22} color={color.charcoal} strokeWidth={1.75} />}</View>}
-              <View style={s.text}>
-                <Text style={s.title}>{p.title}</Text>
-                {p.km !== null && <Text style={s.meta}>{p.km < 1 ? "Under 1 km away" : `${p.km} km away`}</Text>}
-                {!!p.summary && <Text numberOfLines={open === p.id ? undefined : 1} style={s.meta}>{p.summary}</Text>}
-                {added.has(p.id) && (
-                  <View accessible accessibilityLabel={`${p.title} added`} style={s.done}>
-                    <Check size={16} color={color.obsidian} strokeWidth={3} />
-                    <Text style={s.doneText}>Added to {short(added.get(p.id)!.day)}</Text>
-                  </View>
-                )}
-              </View>
-            </Pressable>
-            {added.has(p.id)
-              ? !!added.get(p.id)!.item && <TextButton label="Undo" onPress={() => undo(p, added.get(p.id)!.item!)} disabled={adding !== null} />
-              : <Pressable accessibilityRole="button" accessibilityLabel={`Add ${p.title}`} accessibilityState={{ busy: adding === p.id, disabled: adding !== null }} onPress={() => ask(p)} disabled={!days.length || adding !== null} hitSlop={space.s4} style={[s.add, s.plus]}>
-                  <Plus size={22} color={color.obsidian} strokeWidth={2} />
-                </Pressable>}
+    <SheetScreen>
+      <View style={s.screen}>
+        <Grabber onClose={() => router.back()} />
+        <ScrollView contentContainerStyle={s.content}>
+          <View style={s.header}>
+            <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Places</Text>
           </View>
-        ))}
-      </ScrollView>
-      <BottomSheet visible={!!picking} onClose={() => setPicking(null)} title="Add to which day?">
-        <SheetRows>
-          {days.map((d, i) => <ListItem key={d} title={`Day ${i + 1} · ${short(d)}`} trailing="chevron" onPress={() => picking && add(picking, d)} />)}
-        </SheetRows>
-      </BottomSheet>
-    </View>
+
+          <SegmentedControl accessibilityLabel="What to show" value={kind} onChange={(k) => { setKind(k); setPlaces(null); }}
+            options={[{ value: "see", label: "Places to visit" }, { value: "eat", label: "Restaurants" }]} />
+          {spots.length > 1 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.bleed} contentContainerStyle={s.chips}>
+              {spots.map((p, i) => <Chip key={p} role="tab" label={p.split(",")[0]} accessibilityLabel={`Places near ${p}`} selected={i === spot} onPress={() => { setSpot(i); setPlaces(null); }} />)}
+            </ScrollView>
+          )}
+
+          {error && <><Alert variant="negative" persist>{error}</Alert><Button label="Try again" onPress={load} type="secondaryNeutral" size="medium" /></>}
+          {!error && places === null && <Skeleton label={kind === "see" ? "Finding places to visit" : "Finding restaurants"} variant="list" />}
+          {places?.length === 0 && <Text style={s.help}>{`We couldn't find ${kind === "see" ? "places to visit" : "restaurants"} in the travel guide for ${destination}. You can still add your own from Add > Itinerary item.`}</Text>}
+          {places?.map((p) => (
+            <View key={p.id} style={s.row}>
+              <Pressable accessibilityRole="button" accessibilityLabel={p.title} accessibilityState={{ expanded: open === p.id }} onPress={() => setOpen((o) => (o === p.id ? null : p.id))} style={s.main} dip={false}>
+                {p.photo ? <Image accessibilityIgnoresInvertColors source={{ uri: p.photo }} contentFit="cover" style={s.photo} />
+                  : <View style={[s.photo, s.noPhoto]}>{p.kind === "eat" ? <Utensils size={22} color={color.charcoal} strokeWidth={1.75} /> : <Compass size={22} color={color.charcoal} strokeWidth={1.75} />}</View>}
+                <View style={s.text}>
+                  <Text style={s.title}>{p.title}</Text>
+                  {p.km !== null && <Text style={s.meta}>{p.km < 1 ? "Under 1 km away" : `${p.km} km away`}</Text>}
+                  {!!p.summary && <Text numberOfLines={open === p.id ? undefined : 1} style={s.meta}>{p.summary}</Text>}
+                  {added.has(p.id) && (
+                    <View accessible accessibilityLabel={`${p.title} added`} style={s.done}>
+                      <Check size={16} color={color.obsidian} strokeWidth={3} />
+                      <Text style={s.doneText}>Added to {short(added.get(p.id)!.day)}</Text>
+                    </View>
+                  )}
+                </View>
+              </Pressable>
+              {added.has(p.id)
+                ? !!added.get(p.id)!.item && <TextButton label="Undo" onPress={() => undo(p, added.get(p.id)!.item!)} disabled={adding !== null} />
+                : <Pressable accessibilityRole="button" accessibilityLabel={`Add ${p.title}`} accessibilityState={{ busy: adding === p.id, disabled: adding !== null }} onPress={() => ask(p)} disabled={!days.length || adding !== null} hitSlop={space.s4} style={[s.add, s.plus]}>
+                    <Plus size={22} color={color.obsidian} strokeWidth={2} />
+                  </Pressable>}
+            </View>
+          ))}
+        </ScrollView>
+        <BottomSheet visible={!!picking} onClose={() => setPicking(null)} title="Add to which day?">
+          <SheetRows>
+            {days.map((d, i) => <ListItem key={d} title={`Day ${i + 1} · ${short(d)}`} trailing="chevron" onPress={() => picking && add(picking, d)} />)}
+          </SheetRows>
+        </BottomSheet>
+      </View>
+    </SheetScreen>
   );
 }
 

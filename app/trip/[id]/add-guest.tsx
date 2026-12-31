@@ -10,6 +10,7 @@ import { TextField } from "../../../src/components/TextField";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 import { color, space, type } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
+import { SheetScreen } from "../../../src/components/SheetScreen";
 
 // For friends without the app: the owner adds them by name so they can be included in the plan and expenses, and they can claim
 // their spot later from an invite link.
@@ -38,26 +39,28 @@ export default function AddGuest() {
   };
 
   return (
-    <View style={s.screen}>
-      <Grabber onClose={() => router.back()} />
-      <View style={s.content}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Add a guest</Text>
-        <View style={s.chips}>
-          <Chip role="radio" label="New guest" selected={mode === "guest"} onPress={() => { setMode("guest"); setError(null); }} />
-          <Chip role="radio" label="Already on along" selected={mode === "member"} onPress={() => { setMode("member"); setError(null); }} />
+    <SheetScreen>
+      <View style={s.screen}>
+        <Grabber onClose={() => router.back()} />
+        <View style={s.content}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>Add a guest</Text>
+          <View style={s.chips}>
+            <Chip role="radio" label="New guest" selected={mode === "guest"} onPress={() => { setMode("guest"); setError(null); }} />
+            <Chip role="radio" label="Already on along" selected={mode === "member"} onPress={() => { setMode("member"); setError(null); }} />
+          </View>
+          {mode === "guest" ? (
+            <TextField label="Guest name" placeholder="Rahul" value={name} onChangeText={setName} autoCapitalize="words" maxLength={60} autoFocus
+              status={error ? "error" : undefined} message={error ?? "For friends who aren't on along yet. You can invite them to join later."} />
+          ) : (
+            <TextField label="Their email" placeholder="rahul@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoFocus
+              status={error ? "error" : undefined} message={error ?? "The email they signed in to along with. They're added straight to the trip, no invite needed."} />
+          )}
         </View>
-        {mode === "guest" ? (
-          <TextField label="Guest name" placeholder="Rahul" value={name} onChangeText={setName} autoCapitalize="words" maxLength={60} autoFocus
-            status={error ? "error" : undefined} message={error ?? "For friends who aren't on along yet. You can invite them to join later."} />
-        ) : (
-          <TextField label="Their email" placeholder="rahul@example.com" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" autoFocus
-            status={error ? "error" : undefined} message={error ?? "The email they signed in to along with. They're added straight to the trip, no invite needed."} />
-        )}
+        <View style={[s.footer, { paddingBottom: (kb || bottom) + space.s12 }]}>
+          <PrimaryButton label={busy ? "Adding…" : mode === "guest" ? "Add guest" : "Add to trip"} onPress={add} />
+        </View>
       </View>
-      <View style={[s.footer, { paddingBottom: (kb || bottom) + space.s12 }]}>
-        <PrimaryButton label={busy ? "Adding…" : mode === "guest" ? "Add guest" : "Add to trip"} onPress={add} />
-      </View>
-    </View>
+    </SheetScreen>
   );
 }
 

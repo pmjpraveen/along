@@ -7,6 +7,7 @@ import { AnimatedSplash } from "../src/components/AnimatedSplash";
 import { OfflineBanner } from "../src/components/OfflineBanner";
 import { Toast } from "../src/components/Toast";
 import { StatusBarScrim } from "../src/components/StatusBarScrim";
+import { sheetOptions } from "../src/components/SheetScreen";
 import { startConnectivity } from "../src/offline/connectivity";
 import { startSync } from "../src/offline/sync";
 import { countOpenAndMaybeAsk } from "../src/review";
@@ -62,7 +63,7 @@ export default function Layout() {
           <Stack.Screen name="terms" />
           <Stack.Screen name="trip/[id]" />
           {/* Forms rise from the bottom and dismiss back down (swipe or back), the same path in and out. */}
-          <Stack.Screen name="create-trip" options={{ presentation: "modal" }} />
+          <Stack.Screen name="create-trip" options={sheetOptions} />
         </Stack.Protected>
         <Stack.Protected guard={status === "out"}>
           <Stack.Screen name="sign-in" />

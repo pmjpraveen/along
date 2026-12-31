@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { sheetOptions } from "../../../src/components/SheetScreen";
 
 // One trip: the tab group (Trip, Itinerary, Activity, Expenses) plus everything you open from it. Forms rise as modals.
 export default function TripLayout() {
@@ -13,10 +14,10 @@ export default function TripLayout() {
       <Stack.Screen name="complete" />
       <Stack.Screen name="summary" />
       <Stack.Screen name="recap" />
-      <Stack.Screen name="add-guest" options={{ presentation: "modal" }} />
-      <Stack.Screen name="add-item" options={{ presentation: "modal" }} />
-      <Stack.Screen name="places" options={{ presentation: "modal" }} />
-      <Stack.Screen name="add-expense" options={{ presentation: "modal" }} />
+      <Stack.Screen name="add-guest" options={sheetOptions} />
+      <Stack.Screen name="add-item" options={sheetOptions} />
+      <Stack.Screen name="places" options={sheetOptions} />
+      <Stack.Screen name="add-expense" options={sheetOptions} />
       {/* The payment screen is only the app's own bottom sheet, over the page that opened it. */}
       <Stack.Screen name="settle" options={{ presentation: "transparentModal", animation: "none", contentStyle: { backgroundColor: "transparent" } }} />
     </Stack>

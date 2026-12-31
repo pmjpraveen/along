@@ -21,6 +21,7 @@ import { tripDays, validateItem } from "../../../src/domain/itinerary";
 import { short } from "../../../src/domain/trip";
 import { color, radius, space, type, iconButtonFill } from "../../../src/theme/tokens";
 import { Grabber } from "../../../src/components/Grabber";
+import { SheetScreen } from "../../../src/components/SheetScreen";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
 // Plan details (also the edit form when opened with an itemId): pick the day, then name, location, time and an optional message. The day defaults to the one you came from (or the
@@ -106,55 +107,57 @@ export default function AddItem() {
   };
 
   return (
-    <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Grabber onClose={() => router.back()} />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
-        {missing && <Alert variant="negative" persist>This plan is no longer there. It may have been deleted.</Alert>}
+    <SheetScreen>
+      <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Grabber onClose={() => router.back()} />
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.heading}>{itemId ? "Edit plan" : "Plan details"}</Text>
+          {missing && <Alert variant="negative" persist>This plan is no longer there. It may have been deleted.</Alert>}
 
-        {!daysLoaded && <Skeleton label="Loading days" variant="dayChips" />}
-        {numbered.length > 0 && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
-            {numbered.map(({ d, n }) => {
-              const on = d === date;
-              return (
-                <Chip key={d} role="tab" label={`${short(d)} - Day ${n}`} accessibilityLabel={`Day ${n}, ${short(d)}`} selected={on} onPress={() => setDate(d)} />
-              );
-            })}
-          </ScrollView>
-        )}
-        {errors.day && <FieldMessage status="error">{errors.day}</FieldMessage>}
+          {!daysLoaded && <Skeleton label="Loading days" variant="dayChips" />}
+          {numbered.length > 0 && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipScroll} contentContainerStyle={s.chips} accessibilityRole="tablist" accessibilityLabel="Day">
+              {numbered.map(({ d, n }) => {
+                const on = d === date;
+                return (
+                  <Chip key={d} role="tab" label={`${short(d)} - Day ${n}`} accessibilityLabel={`Day ${n}, ${short(d)}`} selected={on} onPress={() => setDate(d)} />
+                );
+              })}
+            </ScrollView>
+          )}
+          {errors.day && <FieldMessage status="error">{errors.day}</FieldMessage>}
 
-        <TextField label="Plan name" placeholder="e.g. Sunset at Baga Beach" value={title} onChangeText={setTitle} autoCapitalize="sentences"
-          status={errors.title ? "error" : undefined} message={errors.title} />
-        <View style={s.field}>
-          <PlaceSearchField label="Location" placeholder="Search a place, or paste a Google or Apple Maps link" value={location} onChangeText={setLocation} onEndEditing={resolve}
-            onPick={(p) => { picked.current = { text: p.title, lat: p.lat, lng: p.lng }; setLocation(p.title); setResolved({ text: p.title, url: null, place: { lat: p.lat, lng: p.lng, name: p.title } }); }} />
-          {resolved?.place && <MapPreview place={resolved.place} />}
-        </View>
-        <View style={s.field}>
-          <FieldLabel>Time</FieldLabel>
-          <TimeField label="Time" value={time} onChange={setTime} />
-        </View>
-        <View style={s.field}>
-          {/* The mic sits in the bottom right corner of the text box, so the box's bottom edge must be this wrapper's: the error line goes below it. */}
-          <View>
-            <TextField label="Message" placeholder="Notes for the group, e.g. Bring sunscreen" value={message} onChangeText={setMessage} multiline maxLength={500} autoCapitalize="sentences"
-              style={{ minHeight: 140, paddingBottom: 56 }} status={dictation.error ? "error" : undefined} />
-            {dictation.available && <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? "Stop dictating" : "Dictate message"} accessibilityState={{ selected: dictation.listening }}
-              onPress={() => { haptic.tap(); dictation.toggle(); }} style={[s.mic, dictation.listening && s.micOn]}>
-              {dictation.listening ? <Square size={22} color={color.paper} strokeWidth={2} /> : <Mic size={22} color={color.iconInk} strokeWidth={1.75} />}
-            </Pressable>}
+          <TextField label="Plan name" placeholder="e.g. Sunset at Baga Beach" value={title} onChangeText={setTitle} autoCapitalize="sentences"
+            status={errors.title ? "error" : undefined} message={errors.title} />
+          <View style={s.field}>
+            <PlaceSearchField label="Location" placeholder="Search a place, or paste a Google or Apple Maps link" value={location} onChangeText={setLocation} onEndEditing={resolve}
+              onPick={(p) => { picked.current = { text: p.title, lat: p.lat, lng: p.lng }; setLocation(p.title); setResolved({ text: p.title, url: null, place: { lat: p.lat, lng: p.lng, name: p.title } }); }} />
+            {resolved?.place && <MapPreview place={resolved.place} />}
           </View>
-          {dictation.error && <FieldMessage status="error">{dictation.error}</FieldMessage>}
+          <View style={s.field}>
+            <FieldLabel>Time</FieldLabel>
+            <TimeField label="Time" value={time} onChange={setTime} />
+          </View>
+          <View style={s.field}>
+            {/* The mic sits in the bottom right corner of the text box, so the box's bottom edge must be this wrapper's: the error line goes below it. */}
+            <View>
+              <TextField label="Message" placeholder="Notes for the group, e.g. Bring sunscreen" value={message} onChangeText={setMessage} multiline maxLength={500} autoCapitalize="sentences"
+                style={{ minHeight: 140, paddingBottom: 56 }} status={dictation.error ? "error" : undefined} />
+              {dictation.available && <Pressable accessibilityRole="button" accessibilityLabel={dictation.listening ? "Stop dictating" : "Dictate message"} accessibilityState={{ selected: dictation.listening }}
+                onPress={() => { haptic.tap(); dictation.toggle(); }} style={[s.mic, dictation.listening && s.micOn]}>
+                {dictation.listening ? <Square size={22} color={color.paper} strokeWidth={2} /> : <Mic size={22} color={color.iconInk} strokeWidth={1.75} />}
+              </Pressable>}
+            </View>
+            {dictation.error && <FieldMessage status="error">{dictation.error}</FieldMessage>}
+          </View>
+          {formError && <Alert variant="negative">{formError}</Alert>}
+        </ScrollView>
+        <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
+          {/* Neutral until there is a name, then the one green action; pressing it early still explains what is missing. */}
+          <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type="primary" size="large" />
         </View>
-        {formError && <Alert variant="negative">{formError}</Alert>}
-      </ScrollView>
-      <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
-        {/* Neutral until there is a name, then the one green action; pressing it early still explains what is missing. */}
-        <Button label={busy ? "Saving…" : itemId ? "Save changes" : "Save Plan"} onPress={save} type="primary" size="large" />
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardAvoidingView>
+    </SheetScreen>
   );
 }
 
