@@ -38,7 +38,7 @@ export const color = {
   // Named as DESIGN.md names them, each pointing at its Figma source above.
   forestInk: palette.green[900],
   brandBlack: "#0f0f0f", scrim: "rgba(0,0,0,0.25)", glass: "rgba(15,15,15,0.45)", toast: "rgba(0,0,0,0.85)", snackbar: "#282828",   // the neutral dim behind every sheet and dialog, the same as the native modal screens
-   dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: palette.magenta[600], mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
+   dateFill: "#0f0f0f", outline: "#e8e8e8", mapPin: palette.magenta[600], mapLift: "rgba(255,255,255,0.2)", cream: "#f8f4ed", inputBorder: "#d0d0d0", softGrey: "#f4f4f4", skeleton: "#e8e8e8", softGreyDeep: "#ebebeb", creamLift: "rgba(255,255,255,0.75)", iconInk: "#444444", buttonGrey: "#f4f1ef", obsidian: product.content.primary, charcoal: product.content.secondary, slate: product.content.tertiary, pebble: product.interactive.secondary,
   paper: product.background.screen, neutralWash: product.background.neutral, borderNeutral: product.border.neutral,
   darkGold: palette.yellow[900], updateGold: palette.yellow[300], alarmRed: product.sentiment.negative, positive: product.sentiment.positive, warning: product.sentiment.warning,
   // Neutral wash (Forest Green at 8%) flattened onto white, for surfaces that overlap and so must not show through each other.
@@ -120,3 +120,6 @@ export const confettiColors = [palette.yellow[300], palette.amber[400], palette.
 
 // Every round icon button on a page or sheet (back, close, history, options): white with a thin outline. Buttons over photos and maps stay glass.
 export const iconButtonFill = { backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline } as const;
+
+// The band of light on a loading placeholder.
+export const shimmer = "linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.6), rgba(255,255,255,0))";

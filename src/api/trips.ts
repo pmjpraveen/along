@@ -225,19 +225,6 @@ export async function updateTripDetails(tripId: string, version: number, d: { na
   }
 }
 
-// Pick one of the six card colours (0 to 5) for the trip. Every trip already has one; this changes it.
-export async function setTripCardColor(tripId: string, colorIndex: number): Promise<CompleteResult> {
-  try {
-    const { error } = await supabase.rpc("set_trip_card_color", { p_trip: tripId, p_color: colorIndex });
-    if (!error) return { ok: true };
-    if (isOffline(error.message)) return { ok: false, message: OFFLINE };
-    if (error.code === "42501") return { ok: false, message: "Only the trip owner can change the card colour." };
-    return { ok: false, message: "Couldn't change the card colour. Try again." };
-  } catch {
-    return { ok: false, message: OFFLINE };
-  }
-}
-
 export async function setTripCurrency(tripId: string, code: string): Promise<CompleteResult> {
   try {
     const { error } = await supabase.rpc("set_trip_currency", { p_trip: tripId, p_currency: code });

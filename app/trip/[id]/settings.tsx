@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { TripCover } from "../../../src/components/TripCover";
 import { findTripPhoto, TripPhoto } from "../../../src/api/tripPhoto";
-import { loadTripSettings, setTripCardColor, setTripCurrency, SettingsResult, updateTripDates, updateTripDetails, uploadCover, uploadCoverFromUrl } from "../../../src/api/trips";
+import { loadTripSettings, setTripCurrency, SettingsResult, updateTripDates, updateTripDetails, uploadCover, uploadCoverFromUrl } from "../../../src/api/trips";
 import { SearchField } from "../../../src/components/SearchField";
 import { Alert } from "../../../src/components/Alert";
 import { Button, TextButton } from "../../../src/components/Buttons";
@@ -23,14 +23,14 @@ import { toast } from "../../../src/stores/toast";
 import { ListItem } from "../../../src/components/ListItem";
 import { PlacesField } from "../../../src/components/PlacesField";
 import { FieldLabel, TextField } from "../../../src/components/TextField";
-import { CARD_COLORS, formatDate, formatRange, toIso } from "../../../src/domain/trip";
+import { formatDate, formatRange, toIso } from "../../../src/domain/trip";
 import { color, radius, space, type } from "../../../src/theme/tokens";
 import { useKeyboardHeight } from "../../../src/hooks/useKeyboardHeight";
 
-type Draft = { name: string; destination: string; more: string[]; cardColor: number; start: string; end: string; currency: string };
+type Draft = { name: string; destination: string; more: string[]; start: string; end: string; currency: string };
 
-// Trip details, for the trip's owner, as one plain list of fields: the name, the card colour, the dates, the currency (until money is
-// involved) and where the trip is going. Text and colour are edited in place and saved together with the one Save button, which only
+// Trip details, for the trip's owner, as one plain list of fields: the name, the dates, the currency (until money is
+// involved) and where the trip is going. Text is edited in place and saved together with the one Save button, which only
 // lights up when something changed. Dates and currency act at once. (Ending and deleting a trip are not on this page for now.)
 export default function TripSettings() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -54,7 +54,7 @@ export default function TripSettings() {
   const load = useCallback(async () => {
     const r = await loadTripSettings(id);
     setState(r);
-    if (r.ok) setForm({ name: r.settings.name, destination: r.settings.destination, more: r.settings.moreDestinations, cardColor: r.settings.cardColor, start: r.settings.start, end: r.settings.end, currency: r.settings.currency });
+    if (r.ok) setForm({ name: r.settings.name, destination: r.settings.destination, more: r.settings.moreDestinations, start: r.settings.start, end: r.settings.end, currency: r.settings.currency });
   }, [id]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
@@ -65,7 +65,6 @@ export default function TripSettings() {
   const owner = !!x?.isOwner;
   const editable = owner && !over;
   const textDirty = !!x && !!form && (form.name !== x.name || form.destination !== x.destination || form.more.join("|") !== x.moreDestinations.join("|"));
-  const colorDirty = !!x && !!form && form.cardColor !== x.cardColor;
   const datesDirty = !!x && !!form && (form.start !== x.start || form.end !== x.end);
   const currencyDirty = !!x && !!form && form.currency !== x.currency;
   // A trip with no photo gets one of its main place (Unsplash, else Wikipedia), saved with the other changes. A photo already there is never replaced.
@@ -80,7 +79,7 @@ export default function TripSettings() {
     return () => { clearTimeout(wait); stop.abort(); };
   }, [needsPhoto, mainPlace]);
   const autoDirty = needsPhoto && !!auto;
-  const dirty = textDirty || colorDirty || datesDirty || currencyDirty || autoDirty;
+  const dirty = textDirty || datesDirty || currencyDirty || autoDirty;
 
   const save = async () => {
     if (!x || !form || saving || !dirty) return;
@@ -90,15 +89,14 @@ export default function TripSettings() {
     if (textDirty && !form.name.trim()) { setNameError("Give the trip a name."); return; }
     if (textDirty && !form.destination.trim()) { setCheckError("A trip needs a location."); return; }
     setSaving(true);
-    // The text goes first: it checks the version that was read, and picking a colour changes the version.
+    // The text goes first: it checks the version that was read.
     const text = textDirty ? await updateTripDetails(id, x.version, { name: form.name, destination: form.destination, description: x.description, more: form.more }) : { ok: true as const };
-    const colour = text.ok && colorDirty ? await setTripCardColor(id, form.cardColor) : { ok: true as const };
-    const when = text.ok && colour.ok && datesDirty ? await updateTripDates(id, form.start, form.end) : { ok: true as const };
-    const money = text.ok && colour.ok && when.ok && currencyDirty ? await setTripCurrency(id, form.currency) : { ok: true as const };
+    const when = text.ok && datesDirty ? await updateTripDates(id, form.start, form.end) : { ok: true as const };
+    const money = text.ok && when.ok && currencyDirty ? await setTripCurrency(id, form.currency) : { ok: true as const };
     setSaving(false);
     // The photo is only a suggestion: if it can't be saved the other changes still stand.
     if (text.ok && autoDirty && auto) await uploadCoverFromUrl(id, auto.url, auto.download);
-    const failed = [text, colour, when, money].find((r) => !r.ok);
+    const failed = [text, when, money].find((r) => !r.ok);
     if (failed && !failed.ok) { haptic.warn(); setError(failed.message); if (text.ok) await load(); return; }
     haptic.success();
     toast("Trip updated");
@@ -163,20 +161,6 @@ export default function TripSettings() {
             </View>
             <TextField label="Trip name" placeholder="Trip name" value={form.name} onChangeText={(v) => { setForm({ ...form, name: v }); setNameError(null); }}
               disabled={!editable} autoCapitalize="words" maxLength={80} status={nameError ? "error" : undefined} message={nameError ?? undefined} />
-            <View style={s.colourRow}>
-              <Text maxFontSizeMultiplier={1.3} style={s.colourLabel}>Card colour</Text>
-              <View accessibilityRole="radiogroup" accessibilityLabel="Card colour" style={s.swatches}>
-                {CARD_COLORS.map((c, i) => {
-                  const on = form.cardColor === i;
-                  return (
-                    <Pressable key={c} accessibilityRole="radio" accessibilityLabel={`Colour ${i + 1}`} accessibilityState={{ selected: on, disabled: !owner }} disabled={!owner}
-                      hitSlop={space.s4} onPress={() => { if (!on) { haptic.select(); setForm({ ...form, cardColor: i }); } }}
-                      style={[s.swatch, { backgroundColor: c }, on && s.swatchOn]} />
-                  );
-                })}
-              </View>
-            </View>
-
             <View style={s.field}>
               <FieldLabel disabled={!editable}>Trip dates</FieldLabel>
               <Pressable accessibilityRole="button" accessibilityLabel={`Trip dates, ${formatDate(form?.start ?? x.start)} to ${formatDate(form?.end ?? x.end)}`} disabled={!editable}
@@ -217,7 +201,7 @@ export default function TripSettings() {
         )}
       </Animated.ScrollView>
       <PinnedBack title="Trip details" onPress={back} scrollY={scrollY} />
-      {!!x && owner && (
+      {!!x && editable && (
         <View style={[s.footer, { paddingBottom: (kb ? 0 : bottom) + space.s12 }]}>
           <Button label={saving ? "Saving…" : "Save changes"} onPress={save} type={dirty ? "primary" : "secondaryNeutral"} disabled={!dirty && !saving} busy={saving} />
         </View>
@@ -236,11 +220,6 @@ const s = StyleSheet.create({
   photoRow: { flexDirection: "row", alignItems: "center", gap: space.s16 },
   photo: { width: 88 },
   photoText: { flex: 1, alignItems: "flex-start", gap: space.s8 },
-  colourRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12, minHeight: 44 },
-  colourLabel: { ...type.fieldLabel, color: color.obsidian },   // the same label as the fields above it
-  swatches: { flexDirection: "row", gap: space.s8 },
-  swatch: { width: 34, height: 34, borderRadius: radius.pill, borderCurve: "continuous", borderWidth: 2, borderColor: "transparent" },
-  swatchOn: { borderColor: color.brandBlack },
   field: { gap: space.s8 },
   pick: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: space.s8, paddingHorizontal: space.s16, paddingVertical: 12, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.inputBorder, backgroundColor: color.paper },
   pickOff: { borderColor: color.borderNeutral },

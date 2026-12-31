@@ -1,14 +1,14 @@
 import { ReactNode } from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View, ViewStyle } from "react-native";
-import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
 import { useReducedMotion } from "../hooks/useReducedMotion";
-import { EASE_IN_OUT, motion } from "../theme/motion";
-import { color, radius, space } from "../theme/tokens";
+import { motion } from "../theme/motion";
+import { color, radius, shimmer, space } from "../theme/tokens";
 
 // What each screen shows while its data loads: grey shapes laid out like the real content (same sizes, same order, same spacing), so the page
-// does not jump when the data lands. The whole placeholder breathes (opacity only, on the UI thread) so it reads as loading; with Reduce Motion
-// on it holds still. The label tells screen readers what is loading.
+// does not jump when the data lands. A soft diagonal band of light sweeps across the shapes (transform only, on the UI thread) so it reads as loading; it is
+// white, so it shows on the grey shapes and not on the white page. With Reduce Motion on there is no band. The label tells screen readers what is loading.
 export type SkeletonVariant =
   | "list" | "switchRows" | "guestRows"          // avatar rows, plain rows, avatar rows with a button
   | "tiles" | "cards" | "stamps" | "inviteCard"    // Home's two-column grid, History's wide cards, the travel passport (a closed book), the join preview
@@ -16,6 +16,8 @@ export type SkeletonVariant =
   | "balances" | "balanceCards" | "expenses" | "expenseDetail" | "summaryBody" | "summaryCards"
   | "dayChips" | "greetingName" | "profileName" | "profileCard"                 // the profile page's name, and its email and member-since card
   | "fields" | "settle" | "memories" | "cover" | "block";
+
+const BAND = 140;   // the width of the band of light
 
 const Bar = ({ w, h = 16, style }: { w: ViewStyle["width"]; h?: number; style?: ViewStyle }) => <View style={[s.fill, { width: w, height: h, borderRadius: radius.pill }, style]} />;
 const Box = ({ h, r = radius.card, style, children }: { h?: number; r?: number; style?: ViewStyle; children?: ReactNode }) => <View style={[s.fill, { height: h, borderRadius: r }, style]}>{children}</View>;
@@ -35,13 +37,16 @@ const PersonCard = () => (
 export function Skeleton({ label, variant = "list" }: { label: string; variant?: SkeletonVariant }) {
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
-  const pulse = useSharedValue(1);
+  const sweep = useSharedValue(0);
+  const [size, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
-    if (reduced) { pulse.value = 1; return; }
-    pulse.value = withRepeat(withTiming(motion.skeleton.low, { duration: motion.skeleton.pulseMs, easing: EASE_IN_OUT }), -1, true);
-    return () => cancelAnimation(pulse);
-  }, [reduced, pulse]);
-  const breathe = useAnimatedStyle(() => ({ opacity: pulse.value }));
+    if (reduced) return;
+    sweep.value = 0;
+    sweep.value = withRepeat(withTiming(1, { duration: motion.skeleton.sweepMs, easing: Easing.linear }), -1, false);
+    return () => cancelAnimation(sweep);
+  }, [reduced, sweep]);
+  const reach = (size.w + size.h) / 2 + BAND;   // far enough that the slanted band starts and ends fully outside the shapes
+  const glide = useAnimatedStyle(() => ({ transform: [{ translateX: (sweep.value * 2 - 1) * reach }, { rotate: "45deg" }] }));
   const tile = (width - space.s20 * 2 - space.s12) / 2;   // Home's two columns
   const n = (count: number) => Array.from({ length: count }, (_, i) => i);
 
@@ -114,12 +119,19 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
     }
   })();
 
-  return <Animated.View accessible accessibilityLabel={label} accessibilityRole="progressbar" accessibilityState={{ busy: true }} style={[s.wrap, breathe]}>{body}</Animated.View>;
+  return (
+    <View accessible accessibilityLabel={label} accessibilityRole="progressbar" accessibilityState={{ busy: true }} style={s.wrap}
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+      {body}
+      {!reduced && <Animated.View testID="shimmer" pointerEvents="none" style={[s.band, { left: (size.w - BAND) / 2, top: -(size.h / 4) - BAND, height: size.h * 1.5 + BAND * 2 }, glide]} />}
+    </View>
+  );
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: space.s16, alignSelf: "stretch" },
-  fill: { backgroundColor: color.softGrey, borderCurve: "continuous" },
+  wrap: { gap: space.s16, alignSelf: "stretch", overflow: "hidden" },
+  band: { position: "absolute", width: BAND, experimental_backgroundImage: shimmer },
+  fill: { backgroundColor: color.skeleton, borderCurve: "continuous" },
   row: { flexDirection: "row", alignItems: "center", gap: space.s16 },
   rowBetween: { justifyContent: "space-between" },
   top: { alignItems: "flex-start" },

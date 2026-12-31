@@ -5,7 +5,6 @@ const mockLoad = jest.fn();
 const mockDates = jest.fn();
 const mockCurrency = jest.fn();
 const mockDetails = jest.fn();
-const mockColor = jest.fn();
 const mockUpload = jest.fn();
 const mockPick = jest.fn();
 const mockPhoto = jest.fn();
@@ -15,7 +14,7 @@ const mockPush = jest.fn();
 const mockReplace = jest.fn();
 jest.mock("../api/trips", () => ({
   loadTripSettings: (...a: unknown[]) => mockLoad(...a), updateTripDates: (...a: unknown[]) => mockDates(...a), setTripCurrency: (...a: unknown[]) => mockCurrency(...a),
-  updateTripDetails: (...a: unknown[]) => mockDetails(...a), setTripCardColor: (...a: unknown[]) => mockColor(...a), uploadCover: (...a: unknown[]) => mockUpload(...a), uploadCoverFromUrl: (...a: unknown[]) => mockUploadUrl(...a),
+  updateTripDetails: (...a: unknown[]) => mockDetails(...a), uploadCover: (...a: unknown[]) => mockUpload(...a), uploadCoverFromUrl: (...a: unknown[]) => mockUploadUrl(...a),
 }));
 jest.mock("expo-image-picker", () => ({ launchImageLibraryAsync: (...a: unknown[]) => mockPick(...a) }));
 jest.mock("../hooks/usePlaceSearch", () => ({ usePlaceSearch: () => ({ places: [], busy: false, error: null }) }));
@@ -50,18 +49,7 @@ test("Save changes is off until something changes, then saves the new text once 
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   await waitFor(() => expect(mockDetails).toHaveBeenCalledWith("t1", 3, { name: "Goa gang", destination: "Goa, India", description: "Fun travel", more: [] }));
   expect(mockDetails).toHaveBeenCalledTimes(1);
-  expect(mockColor).not.toHaveBeenCalled();
   await waitFor(() => expect(mockLoad).toHaveBeenCalledTimes(2));
-});
-
-test("picking a card colour and saving sends just the colour", async () => {
-  mockColor.mockResolvedValue({ ok: true });
-  await render(<TripSettings />);
-  await fireEvent.press(await screen.findByRole("radio", { name: "Colour 2" }));
-  expect(screen.getByRole("radio", { name: "Colour 2" }).props.accessibilityState).toMatchObject({ selected: true });
-  await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
-  await waitFor(() => expect(mockColor).toHaveBeenCalledWith("t1", 1));
-  expect(mockDetails).not.toHaveBeenCalled();
 });
 
 test("a blank name is not sent, and says what to do", async () => {
@@ -78,7 +66,6 @@ test("a stale version is refused with a message, and nothing else is sent", asyn
   await fireEvent.changeText(await screen.findByDisplayValue("Goa trip"), "Goa gang");
   await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(/Someone else changed this trip/);
-  expect(mockColor).not.toHaveBeenCalled();
 });
 
 test("choosing a currency turns Save changes on, and saving sends it once and reloads", async () => {
@@ -112,25 +99,21 @@ test("a rejected currency change shows the reason", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent(/can't change once expenses/);
 });
 
-test("a member who is not the owner can change nothing: no save, and fields and colours are locked", async () => {
+test("a member who is not the owner can change nothing: no save, and fields are locked", async () => {
   mockLoad.mockResolvedValueOnce(settings({ isOwner: false }));
   await render(<TripSettings />);
   expect(await screen.findByText(/Only the trip owner can change these/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
   expect(screen.getByDisplayValue("Goa trip").props.editable).toBe(false);
-  expect(screen.getByRole("radio", { name: "Colour 1" }).props.accessibilityState).toMatchObject({ disabled: true });
 });
 
-test("a trip that has ended keeps its name and location locked but lets the owner still pick the card colour", async () => {
+test("a trip that has ended keeps its name and location locked, and there is no colour to pick", async () => {
   mockLoad.mockResolvedValue(settings({ status: "completed" }));
-  mockColor.mockResolvedValue({ ok: true });
   await render(<TripSettings />);
   expect(await screen.findByText(/This trip has ended, so its name and location are locked/)).toBeTruthy();
   expect(screen.getByDisplayValue("Goa trip").props.editable).toBe(false);
-  await fireEvent.press(screen.getByRole("radio", { name: "Colour 4" }));
-  await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
-  await waitFor(() => expect(mockColor).toHaveBeenCalledWith("t1", 3));
-  expect(mockDetails).not.toHaveBeenCalled();
+  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Save changes" })).toBeNull();
 });
 
 test("a load failure offers retry", async () => {

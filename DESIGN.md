@@ -34,7 +34,7 @@ The app moved from the green look to a neutral one. Where a section further down
 - Avatars: `#f4f4f4` circle, `#444444` initials.
 
 **Trip cards and colours**
-- Six card colours, stored on every trip as an index 0 to 5 and given when the trip is created, in turn per owner: `#ffd3bc`, `#dee9fe`, `#ffe4b7`, `#cae6a0`, `#cdeef3`, `#ffd688` (`CARD_COLORS`). The owner can change it in Trip settings.
+- Six card colours, stored on every trip as an index 0 to 5 and given when the trip is created, in turn per owner: `#ffd3bc`, `#dee9fe`, `#ffe4b7`, `#cae6a0`, `#cdeef3`, `#ffd688` (`CARD_COLORS`). It is automatic; there is no picker.
 - Home and the Completed trips cards: photo, a date pill (the card colour darkened about 10%), the trip name on a tilted `#0f0f0f` tag (wrapped lines merge into one shape, two lines at most), and the place. Completed cards add a faint arrival stamp (top right) and departure stamp (bottom left), each cut off by the card's edge.
 - Trip page: the trip's colour is a band behind the header. The navigation row stays pinned on the band, the details fold away under it as you scroll, and "Plans" tucks away so only the day chips stay pinned. Plan cards are `#f4f4f4`; a map preview sits 8pt in from the card's left, right and bottom.
 
@@ -586,7 +586,7 @@ Every sheet and slide-up screen has a `Grabber` at its top edge: 48 by 5, `color
 
 ## Empty states
 
-Every empty screen is `EmptyState`: a 56pt black disc with a grey ring and the screen's icon, an 18 semibold headline, one or two 14/22 lines, and at most small grey pill buttons. No illustrations. Loading stays a skeleton.
+Every empty screen is `EmptyState`: a 56pt black disc with a grey ring and the screen's icon, an 18 semibold headline, one or two 14/22 lines, and at most small grey pill buttons. No illustrations. Loading stays a skeleton: `color.skeleton` shapes with a soft white diagonal band (45°, 140 wide) sweeping left to right every 1.4 s; with Reduce Motion the shapes hold still.
 
 ## Empty itinerary
 
