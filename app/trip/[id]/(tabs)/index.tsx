@@ -203,7 +203,7 @@ export default function Trip() {
           </View>
         )}
         {state === null || (state.ok && !(extras.look && extras.people)) ? (
-          <View style={s.pad}><Skeleton label="Loading itinerary" variant="tripHeader" /></View>
+          <View style={s.pad}><Skeleton label="Loading itinerary" variant="tripTitle" /></View>
         ) : !ok ? (
           <View style={[s.pad, s.gap]}>
             <Alert variant="negative" persist>{(state as { message: string }).message}</Alert>

@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View, ViewStyle } from "react-native";
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing } from "react-native-reanimated";
+import { CARD_RATIO } from "./RecapCard";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { motion } from "../theme/motion";
 import { color, radius, shimmer, space } from "../theme/tokens";
@@ -10,12 +11,13 @@ import { color, radius, shimmer, space } from "../theme/tokens";
 // does not jump when the data lands. A soft diagonal band of light sweeps across the shapes (transform only, on the UI thread) so it reads as loading; it is
 // white, so it shows on the grey shapes and not on the white page. With Reduce Motion on there is no band. The label tells screen readers what is loading.
 export type SkeletonVariant =
-  | "list" | "switchRows" | "guestRows"          // avatar rows, plain rows, avatar rows with a button
+  | "switchRows" | "guestRows"                     // plain rows with a switch, the Guests page's switch and people
   | "tiles" | "cards" | "stamps" | "inviteCard"    // Home's two-column grid, History's wide cards, the travel passport (a closed book), the join preview
-  | "tripHeader" | "planRows"                    // the trip page's header (cover, date, name) and its day chips with plans
+  | "tripHeader" | "tripTitle" | "planRows"        // the completed trip's header (cover, date, name), the trip page's name and dates, its days of plans
   | "balances" | "balanceCards" | "expenses" | "expenseDetail" | "summaryBody" | "summaryCards"
+  | "expenseForm" | "payment" | "recap" | "settings" | "activity" | "placeRows"
   | "dayChips" | "greetingName" | "profileName" | "profileCard"                 // the profile page's name, and its email and member-since card
-  | "fields" | "memories" | "cover" | "block";
+  | "memories" | "cover" | "block";
 
 const BAND = 140;   // the width of the band of light
 
@@ -26,15 +28,26 @@ const Dot = ({ size = 40, style }: { size?: number; style?: ViewStyle }) => <Vie
 const on: ViewStyle = { backgroundColor: color.paper };
 const Row = ({ children, style }: { children: ReactNode; style?: ViewStyle }) => <View style={[s.row, style]}>{children}</View>;
 
-// One person's card on the Balances view: avatar, name, the amount owed or gained, then the Paid and Share boxes (white, like the real ones on the grey card).
-const PersonCard = () => (
-  <Box r={radius.card} style={s.personCard}>
-    <Row><Dot size={48} style={on} /><Bar w="34%" h={18} style={on} /><View style={s.spacer} /><View style={s.stack}><Bar w={56} h={12} style={on} /><Bar w={84} h={18} style={on} /></View><Dot size={20} style={on} /></Row>
-    <Row style={s.stats}>{[0, 1].map((i) => <Box key={i} h={68} r={radius.small} style={{ ...on, ...s.stat }}><Bar w="40%" h={12} /><Bar w="75%" h={18} /></Box>)}</Row>
-  </Box>
+// The Balances view: "Who owes whom" as plain rows, then one outlined card a person under "Everyone's totals".
+const Balances = () => (
+  <>
+    <Bar w="38%" />
+    <View>{[0, 1, 2].map((i) => <Row key={i} style={s.debtRow}><Dot /><Bar w="40%" /><View style={s.spacer} /><Bar w={72} /></Row>)}</View>
+    <Bar w="38%" style={s.section} />
+    {[0, 1, 2].map((i) => <View key={i} style={s.outlined}><Row style={s.personHead}><Dot /><Bar w="30%" /><View style={s.spacer} /><View style={s.amounts}><Bar w={48} h={12} /><Bar w={72} /></View></Row></View>)}
+  </>
+);
+// A card of label and value rows with hairlines between, as on the expense form and the payment sheet.
+const RowsCard = ({ count, dots }: { count: number; dots?: boolean }) => (
+  <View style={s.rowsCard}>{Array.from({ length: count }, (_, i) => (
+    <View key={i}>
+      {i > 0 && <View style={s.hair} />}
+      <Row style={{ ...s.formRow, ...s.rowBetween }}><Bar w="22%" h={14} /><Row><Bar w={72} />{dots && <Dot size={32} />}</Row></Row>
+    </View>
+  ))}</View>
 );
 
-export function Skeleton({ label, variant = "list" }: { label: string; variant?: SkeletonVariant }) {
+export function Skeleton({ label, variant = "block" }: { label: string; variant?: SkeletonVariant }) {
   const { width, height } = useWindowDimensions();
   const reduced = useReducedMotion();
   const sweep = useSharedValue(0);
@@ -52,12 +65,11 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
 
   const body = (() => {
     switch (variant) {
-      case "list":   // avatar and two lines: notifications, history
-        return n(5).map((i) => <Row key={i}><Dot /><View style={s.lines}><Bar w="60%" /><Bar w="35%" h={12} /></View></Row>);
       case "switchRows":   // title with a switch: notification choices
         return n(5).map((i) => <Row key={i} style={s.rowBetween}><Bar w="45%" /><Box h={31} r={radius.pill} style={{ width: 51 }} /></Row>);
-      case "guestRows":   // avatar, name, and the Invite button
-        return n(4).map((i) => <Row key={i}><Dot /><Bar w="40%" style={s.grow} /><Box h={30} r={radius.card} style={{ width: 72 }} /></Row>);
+      case "guestRows":   // the Joined | Yet to join switch, then people
+        return <><Box h={52} r={radius.pill} style={s.switchTrack}><Box h={44} r={radius.pill} style={s.switchPill} /></Box>
+          <View>{n(4).map((i) => <Row key={i} style={s.listRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="25%" h={12} /></View></Row>)}</View></>;
       case "tiles":   // Home: the next trip as one big card, then two smaller trips
         return <View style={s.tiles}>
           <Box h={tile * 2 + space.s32} r={radius.xLarge} style={{ width: "100%" }} />
@@ -74,29 +86,47 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
         return <Box h={190} r={radius.sheet} style={s.cardCenter}><Bar w={96} h={20} style={{ ...on, borderRadius: 6 }} /><Bar w="70%" h={34} style={{ ...on, borderRadius: 8 }} /><Bar w="45%" h={16} style={on} /><Bar w="35%" h={14} style={on} /></Box>;
       case "tripHeader":   // the trip header: cover, date, name, place, avatars
         return <View style={s.center}><Box h={104} r={radius.tile} style={{ width: 104 }} /><Bar w={96} h={20} style={{ borderRadius: 6 }} /><Bar w="65%" h={32} style={{ borderRadius: 8 }} /><Bar w="40%" h={16} /><Row style={s.avatars}><Dot size={48} /><Dot size={48} /><Dot size={48} /></Row></View>;
-      case "planRows":   // day chips, then plans: time column and a card
-        return <><Row>{n(4).map((i) => <Box key={i} h={32} r={radius.pill} style={{ width: 72 }} />)}</Row>
-          {n(3).map((i) => <Row key={i} style={s.top}><Bar w={44} h={14} /><Box h={84} r={radius.card} style={s.grow} /></Row>)}</>;
-      case "balances":   // the Balances page: "Your balance" card, then each person's card
-        return <><Box h={104} r={radius.sheet} style={s.inner}><Bar w="30%" h={14} style={on} /><Bar w="60%" h={30} style={on} /></Box><Bar w="38%" style={s.section} />{n(3).map((i) => <PersonCard key={i} />)}</>;
-      case "balanceCards":   // the Expenses tab's Balances view: the section title, then each person's card
-        return <><Bar w="38%" />{n(3).map((i) => <PersonCard key={i} />)}</>;
+      case "tripTitle":   // the trip page's name and dates, centred
+        return <View style={s.center}><Bar w="60%" h={32} style={{ borderRadius: 8 }} /><Bar w="35%" h={16} /></View>;
+      case "planRows":   // a day's heading, then each plan: a grey card with the time over a white card with picture and text
+        return <><Bar w="70%" h={22} />{n(2).map((i) => (
+          <Box key={i} r={radius.tile} style={s.planCard}><View style={s.planTime}><Bar w={64} h={14} style={on} /></View>
+            <Row style={s.planInner}><Box h={80} r={radius.card} style={{ width: 80 }} /><View style={s.lines}><Bar w="80%" /><Bar w="100%" h={12} /><Bar w="60%" h={12} /></View></Row></Box>))}</>;
+      case "balances":   // the Balances page: "Your balance" card, then the debts and totals
+        return <><View style={[s.outlined, s.inner]}><Bar w="30%" h={14} /><Bar w="60%" h={30} /></View><Balances /></>;
+      case "balanceCards":   // the Expenses tab's Balances view
+        return <Balances />;
       case "expenses":   // the total spent card, the Transactions | Balances switch, then a day's heading and its card of transactions
         return <><Box style={s.payCard}><Bar w="30%" h={16} style={on} /><View style={s.field}><Bar w="25%" h={14} style={on} /><Bar w="65%" h={44} style={on} /></View><Bar w="45%" h={16} style={on} /></Box>
           <Box h={52} r={radius.pill} style={s.switchTrack}><Box h={44} r={radius.pill} style={s.switchPill} /></Box>
           <Row style={{ ...s.rowBetween, ...s.split }}><Bar w="30%" h={12} /><Bar w={64} h={12} /></Row>
           <View style={s.dayCard}>{n(3).map((i) => <Row key={i} style={s.txRow}><Dot /><View style={s.lines}><Bar w="55%" /><Bar w="35%" h={12} /></View><Bar w={64} /></Row>)}</View></>;
-      case "expenseDetail":   // the grey hero card (icon and date, title, amount), the paid-by card, "Split with" and each person's share
-        return <><Box h={182} r={radius.sheet} style={s.inner}><Row style={s.rowBetween}><Box h={48} r={radius.pill} style={{ ...on, width: 48 }} /><Bar w={96} h={16} style={on} /></Row><Bar w="50%" h={24} style={on} /><Bar w="60%" h={40} style={on} /></Box>
-          <Box h={113} r={radius.sheet} style={s.inner}><Row style={s.rowBetween}><Bar w="20%" h={16} style={on} /><Bar w="35%" h={16} style={on} /></Row><View style={s.line} /><Row style={s.rowBetween}><Bar w="25%" h={16} style={on} /><Bar w="35%" h={16} style={on} /></Row></Box>
-          <Row style={{ ...s.rowBetween, ...s.split }}><Bar w="28%" h={16} /><Box h={28} r={radius.pill} style={{ width: 84 }} /></Row>
-          {n(3).map((i) => <Row key={i} style={s.personRow}><Dot size={40} /><View style={s.lines}><Bar w="40%" /><Bar w="22%" h={12} /></View><Bar w={72} /></Row>)}</>;
+      case "expenseDetail":   // the hero card (icon and date, title, amount), the paid-by card, "Split with" and each person's share, all outlined
+        return <><View style={[s.outlined, s.inner]}><Row style={s.rowBetween}><Box h={48} r={radius.pill} style={{ width: 48 }} /><Bar w={96} h={14} /></Row><Bar w="50%" h={24} /><Bar w="60%" h={40} /></View>
+          <View style={[s.outlined, s.inner]}><Row style={s.rowBetween}><Bar w="20%" h={14} /><Bar w="35%" /></Row><View style={s.hairFull} /><Row style={s.rowBetween}><Bar w="25%" h={14} /><Bar w="35%" /></Row></View>
+          <Row style={{ ...s.rowBetween, ...s.split }}><Bar w="28%" /><Box h={28} r={radius.pill} style={{ width: 84 }} /></Row>
+          <View style={[s.outlined, s.people]}>{n(3).map((i) => <Row key={i} style={s.personRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="22%" h={12} /></View><Bar w={72} /></Row>)}</View></>;
       case "summaryBody":   // the completed trip page below its header: total card and the three options
         return <><Box h={200} r={radius.sheet} style={s.inner}><Bar w="25%" h={14} style={on} /><Bar w="45%" h={40} style={on} /><Bar w="55%" h={14} style={on} /><Bar w="30%" h={14} style={on} /></Box><View style={s.options}>{n(3).map((i) => <Row key={i} style={s.optionRow}><Dot /><View style={s.lines}><Bar w="40%" /><Bar w="60%" h={12} /></View></Row>)}</View></>;
       case "summaryCards":   // the end-trip page: the total in the middle, then a card of three rows
         return <><View style={s.center}><Bar w="55%" h={40} /><Bar w="25%" h={14} /></View><Box h={170} r={radius.card} /></>;
-      case "fields":   // a form: label above a 48-tall box
-        return n(4).map((i) => <View key={i} style={s.field}><Bar w="25%" h={14} /><Box h={48} r={radius.card} /></View>);
+      case "expenseForm":   // what it was for and the amount in the middle, then the card of choices
+        return <><View style={s.center}><Bar w="50%" h={18} /><Bar w="55%" h={48} /></View><RowsCard count={3} /></>;
+      case "payment":   // the amount, who paid whom, and From | To
+        return <><View style={s.center}><Bar w="60%" h={48} /><Bar w="35%" /><Bar w="55%" h={12} /></View><RowsCard count={2} dots /></>;
+      case "recap": {   // the postcard, the hint under it and the amounts switch
+        const w = Math.min(width - space.s20 * 2, 360);
+        return <><View style={s.center}><Box h={Math.round(w * CARD_RATIO)} r={radius.card} style={{ width: w }} /><Bar w="40%" h={12} /></View>
+          <View style={s.outlined}><Row style={{ ...s.listRow, ...s.pad }}><View style={s.lines}><Bar w="60%" /><Bar w="80%" h={12} /></View><Box h={31} r={radius.pill} style={{ width: 51 }} /></Row></View></>;
+      }
+      case "settings":   // the trip photo with its button, then labelled boxes
+        return <><Row><Box h={96} r={radius.tile} style={{ width: 96 }} /><View style={s.lines}><Bar w="35%" h={14} /><Box h={32} r={radius.pill} style={{ width: 120 }} /></View></Row>
+          {n(3).map((i) => <View key={i} style={s.field}><Bar w="25%" h={14} /><Box h={56} r={radius.card} /></View>)}</>;
+      case "activity":   // a day's name between two lines, then who did what and when
+        return <><View style={s.center}><Bar w={72} h={12} /></View>
+          <View>{n(4).map((i) => <Row key={i} style={{ ...s.activityRow, ...(i === 3 ? s.last : null) }}><Dot /><View style={s.lines}><Bar w="90%" /><Bar w="55%" /></View><Bar w={48} h={12} /></Row>)}</View></>;
+      case "placeRows":   // picture, name and two lines, and the round +
+        return n(5).map((i) => <Row key={i} style={s.placeRow}><Box h={64} r={radius.card} style={{ width: 64 }} /><View style={s.lines}><Bar w="60%" /><Bar w="35%" h={12} /><Bar w="85%" h={12} /></View><Dot /></Row>);
       case "memories":   // a photo (4:3), a line of text and the byline
         return n(2).map((i) => (
           <Box key={i} r={radius.sheet} style={s.memory}><Box h={Math.round((width - space.s40 - space.s16) * 0.75)} r={radius.card} style={s.photo} /><Bar w="70%" style={on} /><Row><Box h={24} r={radius.pill} style={{ ...on, width: 24 }} /><Bar w="40%" h={12} style={on} /></Row></Box>));
@@ -131,7 +161,6 @@ const s = StyleSheet.create({
   fill: { backgroundColor: color.skeleton, borderCurve: "continuous" },
   row: { flexDirection: "row", alignItems: "center", gap: space.s16 },
   rowBetween: { justifyContent: "space-between" },
-  top: { alignItems: "flex-start" },
   grow: { flex: 1 },
   lines: { flex: 1, gap: space.s8 },
   stack: { gap: space.s8 },   // two lines of fixed width that keep the amount at the far edge
@@ -148,10 +177,24 @@ const s = StyleSheet.create({
   optionRow: { padding: space.s16 },
   memory: { padding: space.s8, gap: space.s12 },
   photo: { backgroundColor: color.paper },
-  personCard: { padding: space.s16, gap: space.s12 },
   spacer: { flex: 1 },
-  stats: { gap: space.s8 },
-  stat: { flex: 1, padding: space.s12, gap: space.s8, justifyContent: "center" },
+  outlined: { borderWidth: 1, borderColor: color.outline, borderRadius: radius.card, borderCurve: "continuous" },
+  debtRow: { gap: space.s12, minHeight: 48, paddingVertical: space.s4 },
+  personHead: { gap: space.s12, minHeight: 48, padding: space.s16 },
+  amounts: { alignItems: "flex-end", gap: space.s8 },
+  rowsCard: { borderWidth: 1, borderColor: color.borderNeutral, borderRadius: radius.card, borderCurve: "continuous" },
+  formRow: { minHeight: 56, paddingHorizontal: space.s16, paddingVertical: space.s8 },
+  hair: { height: 1, backgroundColor: color.borderNeutral, marginHorizontal: space.s16 },
+  hairFull: { height: 1, backgroundColor: color.outline },
+  people: { paddingHorizontal: space.s16 },
+  planCard: { backgroundColor: color.softGrey, padding: space.s4 },
+  planTime: { paddingHorizontal: space.s12, paddingVertical: space.s12 },
+  planInner: { backgroundColor: color.paper, borderRadius: radius.card + space.s4, padding: space.s16, alignItems: "flex-start" },
+  listRow: { minHeight: 64 },
+  pad: { paddingHorizontal: space.s16 },
+  activityRow: { alignItems: "flex-start", paddingVertical: space.s16, borderBottomWidth: 1, borderBottomColor: color.borderNeutral },
+  last: { borderBottomWidth: 0 },
+  placeRow: { gap: space.s12 },
   switchTrack: { padding: 4, justifyContent: "center" },
   switchPill: { width: "50%", backgroundColor: color.paper },
   payCard: { aspectRatio: 1.586, padding: space.s24, justifyContent: "space-between" },

@@ -105,7 +105,7 @@ export default function Places() {
           )}
 
           {error && <><Alert variant="negative" persist>{error}</Alert><Button label="Try again" onPress={load} type="secondaryNeutral" size="medium" /></>}
-          {!error && places === null && <Skeleton label={kind === "see" ? "Finding places to visit" : "Finding restaurants"} variant="list" />}
+          {!error && places === null && <Skeleton label={kind === "see" ? "Finding places to visit" : "Finding restaurants"} variant="placeRows" />}
           {places?.length === 0 && <Text style={s.help}>{`We couldn't find ${kind === "see" ? "places to visit" : "restaurants"} in the travel guide for ${destination}. You can still add your own from Add > Itinerary item.`}</Text>}
           {places?.map((p) => (
             <View key={p.id} style={s.row}>

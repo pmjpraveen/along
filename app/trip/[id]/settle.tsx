@@ -72,7 +72,7 @@ export default function Settle() {
     <View style={s.screen} pointerEvents="box-none">
       <BottomSheet visible={open} onClose={close} title="Record a payment" actionLabel={bal?.ok ? (busy ? "Recording…" : "Record payment") : undefined} onAction={save}>
         {!bal ? (
-          <Skeleton label="Loading" variant="fields" />
+          <Skeleton label="Loading" variant="payment" />
         ) : !bal.ok ? (
           <View style={s.gap}>
             <Alert variant="negative" persist>{bal.message}</Alert>

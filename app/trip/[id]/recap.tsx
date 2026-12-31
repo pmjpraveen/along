@@ -85,7 +85,7 @@ export default function Recap() {
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} refreshControl={pull} contentInsetAdjustmentBehavior="never" contentContainerStyle={[s.content, { paddingTop: contentTop, paddingBottom: 160 + bottom }]}>
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Trip recap</Text>
         {data === null ? (
-          <Skeleton label="Loading recap" variant="summaryCards" />
+          <Skeleton label="Loading recap" variant="recap" />
         ) : failed !== null || !card ? (
           <View style={s.gap}>
             <Alert variant="negative" persist>{failed || "Couldn't load the recap. Try again."}</Alert>

@@ -238,7 +238,7 @@ export default function AddExpense() {
               <TextButton label="Retry" onPress={load} />
             </View>
           ) : !form ? (
-            <Skeleton label="Loading" variant="fields" />
+            <Skeleton label="Loading" variant="expenseForm" />
           ) : (
             <>
               <View style={s.hero}>

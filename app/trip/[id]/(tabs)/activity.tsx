@@ -51,7 +51,7 @@ export default function Activity() {
         <Text accessibilityRole="header" maxFontSizeMultiplier={1.15} style={s.heading}>Activity</Text>
 
         {state === null ? (
-          <Skeleton label="Loading history" />
+          <Skeleton label="Loading history" variant="activity" />
         ) : !state.ok ? (
           <View style={s.gap}>
             <Alert variant="negative" persist>{state.message}</Alert>

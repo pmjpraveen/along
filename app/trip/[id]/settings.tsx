@@ -138,7 +138,7 @@ export default function TripSettings() {
         </View>
 
         {state === null ? (
-          <Skeleton label="Loading settings" variant="fields" />
+          <Skeleton label="Loading settings" variant="settings" />
         ) : !x || !form ? (
           <View style={s.gap}>
             <Alert variant="negative" persist>{(state as { message: string }).message}</Alert>
