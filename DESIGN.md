@@ -298,7 +298,7 @@ Soft Grey pill track with 4pt padding; the selected segment is a white pill that
 ### Expense Total
 **Role:** The top of the Expenses tab: the trip's total and where I stand, once.
 
-A white card with a 1px `color.outline` border (`radius.card`, 20 padding): "Total spent", the amount in display type with tabular numerals, then my balance in plain words. No fill, gradient, texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is an outlined pill. Category circles are a pale wash of the category colour with the icon in its darker shade (`categoryColors`). The expense detail screen uses the same outlined cards: the total, paid by and added by, the bill items, and the split.
+A glossy black card shaped like a payment card (85.6 x 54, `glossFill`, `radius.card`, 24 padding), with no chip: the along wordmark large and faint (white, 5%) behind everything, wavy rings spreading from the top right corner at the same 5% (`CardPattern`), the trip name across the top, "Total spent" with the amount in display type and tabular numerals, then my balance in plain words. No texture, category bar or legend. Each day is a semibold heading over an outlined card of its expenses; balance cards are outlined the same way. "Export expenses" is an outlined pill. Category circles are a pale wash of the category colour with the icon in its darker shade (`categoryColors`). The expense detail screen uses the same outlined cards: the total, paid by and added by, the bill items, and the split.
 
 ### Balances
 **Role:** Who pays whom, and each person's position (`src/components/BalancesView.tsx`).

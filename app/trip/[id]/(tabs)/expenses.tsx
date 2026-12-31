@@ -16,17 +16,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BalancesResult, loadBalances } from "../../../../src/api/balances";
 import { deleteExpense, ExpensesResult, listExpenses, loadExpenseAccess } from "../../../../src/api/expenses";
 import { Alert } from "../../../../src/components/Alert";
-import { Button, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
+import { Button, glossFill, PrimaryButton, TextButton } from "../../../../src/components/Buttons";
 import { CategoryIcon } from "../../../../src/components/CategoryIcon";
 import { short } from "../../../../src/domain/trip";
 import { groupByDay } from "../../../../src/domain/expenseDays";
 import { describeBalance } from "../../../../src/domain/balance";
 import { expenseLine } from "../../../../src/domain/expense";
-import { formatMinor } from "../../../../src/domain/money";
+import { formatMinor, moneyParts } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { color, font, radius, shadow, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { AlongLogo } from "../../../../src/components/AlongLogo";
+import { CardPattern } from "../../../../src/components/CardPattern";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
 
@@ -94,6 +96,7 @@ export default function Expenses() {
 
   const ok = state?.ok ? state : null;
   const total = ok ? ok.expenses.reduce((sum, e) => sum + e.amount_minor, 0) : 0;
+  const parts = moneyParts(total, ok?.currency.exponent ?? 2, ok?.currency.code ?? "INR");
   const mine = bal?.ok ? bal.rows.find((r) => r.isMe) : undefined;
 
   // Everything under the page title as direct children of the scroll view, so each day's band can be a sticky header: it parks just under the back
@@ -112,10 +115,20 @@ export default function Expenses() {
     const isEmpty = ok.expenses.length === 0 && queuedCount === 0;
     if (!isEmpty) items.push(
       <View key="summary-wrap" style={s.gap16}>
-        <View style={s.summary}>
+        {/* Shaped like a payment card (85.6 x 54), and no shorter when large text needs more room. */}
+        <View style={[s.summary, { minHeight: (screenW - space.s20 * 2) / 1.586 }]}>
+          <CardPattern>
+            <View style={s.watermark}><AlongLogo width={(screenW - space.s20 * 2) * 1.05} /></View>
+          </CardPattern>
+          <View style={s.cardTop}>
+            <Text maxFontSizeMultiplier={1.3} numberOfLines={1} style={s.cardName}>{ok.trip?.name ?? ""}</Text>
+          </View>
           <View accessible accessibilityLabel={`Total expenses ${formatMinor(total, ok.currency.exponent, ok.currency.code)}`} style={s.inner}>
             <Text maxFontSizeMultiplier={1.3} style={s.innerLabel}>Total spent</Text>
-            <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={s.total}>{formatMinor(total, ok.currency.exponent, ok.currency.code)}</Text>
+            <View accessible accessibilityLabel={formatMinor(total, ok.currency.exponent, ok.currency.code)} style={s.amountRow}>
+              <Text maxFontSizeMultiplier={1.2} style={s.symbol}>{parts.prefix}</Text>
+              <Text maxFontSizeMultiplier={1.2} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={s.total}>{parts.whole}{parts.frac}</Text>
+            </View>
           </View>
           {mine && bal?.ok && <Text maxFontSizeMultiplier={1.4} style={s.balance}>{describeBalance(mine.net, mine.name, true, bal.currency.exponent, bal.currency.code)}</Text>}
         </View>
@@ -218,11 +231,16 @@ const s = StyleSheet.create({
   dayInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   dayTitle: { ...type.fieldValue, fontFamily: font.semibold, flex: 1, lineHeight: 24, color: color.obsidian, fontVariant: ["tabular-nums"] },   // the same style as the total
   dayTotal: { ...type.fieldValue, lineHeight: 24, textAlign: "right", color: color.charcoal, fontVariant: ["tabular-nums"] },
-  summary: { gap: space.s4, padding: space.s20, borderRadius: radius.card, borderCurve: "continuous", borderWidth: 1, borderColor: color.outline },
+  summary: { ...glossFill, overflow: "hidden", justifyContent: "space-between", gap: space.s16, padding: space.s24, borderRadius: radius.card, borderCurve: "continuous", ...shadow.itemLight },
+  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
+  cardName: { ...type.label, flex: 1, color: color.paper },
+  watermark: { position: "absolute", right: -space.s24, bottom: 0 },
   inner: { gap: space.s4 },
-  innerLabel: { ...type.fieldValue, color: color.charcoal },
-  total: { ...type.display, fontSize: 44, lineHeight: 52, letterSpacing: track(44), color: color.obsidian, fontVariant: ["tabular-nums"] },
-  balance: { ...type.label, color: color.obsidian },
+  innerLabel: { ...type.fieldMessage, color: color.paper, opacity: 0.7 },
+  amountRow: { flexDirection: "row", alignItems: "flex-start", gap: space.s4 },
+  symbol: { ...type.display, fontSize: 26, lineHeight: 32, marginTop: space.s4, color: color.paper },
+  total: { flexShrink: 1, ...type.display, fontSize: 44, lineHeight: 52, letterSpacing: track(44), color: color.paper, fontVariant: ["tabular-nums"] },
+  balance: { ...type.label, color: color.paper },
   section: { ...type.fieldValue, color: color.charcoal, marginTop: space.s16 },
   // Opaque, so the red Delete behind a swiped row stays hidden until the row is moved.
   tx: { flexDirection: "row", alignItems: "center", gap: space.s16, minHeight: 72, paddingVertical: space.s16, paddingHorizontal: space.s16, backgroundColor: color.paper },
