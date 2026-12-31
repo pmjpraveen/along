@@ -76,16 +76,11 @@ export function Skeleton({ label, variant = "list" }: { label: string; variant?:
         return <><Box h={104} r={radius.sheet} style={s.inner}><Bar w="30%" h={14} style={on} /><Bar w="60%" h={30} style={on} /></Box><Bar w="38%" style={s.section} />{n(3).map((i) => <PersonCard key={i} />)}</>;
       case "balanceCards":   // the Expenses tab's Balances view: the section title, then each person's card
         return <><Bar w="38%" />{n(3).map((i) => <PersonCard key={i} />)}</>;
-      case "expenses":   // the trip summary card, the Transactions | Balances switch, then a day band and its transactions
-        return <><Box h={256} r={radius.xLarge} style={s.summaryOuter}>
-            <Row style={s.tripRow}><Dot size={20} style={on} /><Bar w="40%" h={18} style={on} /></Row>
-            <Box h={190} r={radius.sheet} style={{ ...on, ...s.summaryInner }}><Bar w="25%" h={14} /><Bar w="55%" h={44} /><Bar w="45%" h={14} /><Row style={s.faces}><Dot size={40} /><Dot size={40} /><Dot size={40} /><Dot size={40} /></Row></Box>
-          </Box>
+      case "expenses":   // the total spent card, the Transactions | Balances switch, then a day's heading and its card of transactions
+        return <><Box style={s.payCard}><Bar w="30%" h={16} style={on} /><View style={s.field}><Bar w="25%" h={14} style={on} /><Bar w="65%" h={44} style={on} /></View><Bar w="45%" h={16} style={on} /></Box>
           <Box h={52} r={radius.pill} style={s.switchTrack}><Box h={44} r={radius.pill} style={s.switchPill} /></Box>
-          <View style={s.bleed}>
-            <Row style={s.band}><Bar w="35%" h={16} style={on} /><Bar w={72} h={16} style={on} /></Row>
-            {n(4).map((i) => <Row key={i} style={s.txRow}><Dot size={48} /><View style={s.lines}><Bar w="55%" /><Bar w="35%" h={12} /></View><Bar w={64} /></Row>)}
-          </View></>;
+          <Row style={{ ...s.rowBetween, ...s.split }}><Bar w="30%" h={12} /><Bar w={64} h={12} /></Row>
+          <View style={s.dayCard}>{n(3).map((i) => <Row key={i} style={s.txRow}><Dot /><View style={s.lines}><Bar w="55%" /><Bar w="35%" h={12} /></View><Bar w={64} /></Row>)}</View></>;
       case "expenseDetail":   // the grey hero card (icon and date, title, amount), the paid-by card, "Split with" and each person's share
         return <><Box h={182} r={radius.sheet} style={s.inner}><Row style={s.rowBetween}><Box h={48} r={radius.pill} style={{ ...on, width: 48 }} /><Bar w={96} h={16} style={on} /></Row><Bar w="50%" h={24} style={on} /><Bar w="60%" h={40} style={on} /></Box>
           <Box h={113} r={radius.sheet} style={s.inner}><Row style={s.rowBetween}><Bar w="20%" h={16} style={on} /><Bar w="35%" h={16} style={on} /></Row><View style={s.line} /><Row style={s.rowBetween}><Bar w="25%" h={16} style={on} /><Bar w="35%" h={16} style={on} /></Row></Box>
@@ -148,15 +143,11 @@ const s = StyleSheet.create({
   spacer: { flex: 1 },
   stats: { gap: space.s8 },
   stat: { flex: 1, padding: space.s12, gap: space.s8, justifyContent: "center" },
-  summaryOuter: { padding: space.s16, gap: space.s16 },
-  tripRow: { gap: space.s12 },
-  summaryInner: { padding: space.s20, gap: space.s12, justifyContent: "center" },
-  faces: { gap: -space.s8 },
   switchTrack: { padding: 4, justifyContent: "center" },
   switchPill: { width: "50%", backgroundColor: color.paper },
-  bleed: { marginHorizontal: -space.s20, marginTop: -space.s16 },   // the day band and transaction rows run edge to edge, up against the switch
-  band: { minHeight: 48, paddingHorizontal: space.s20, justifyContent: "space-between", backgroundColor: color.softGrey },
-  txRow: { minHeight: 72, paddingHorizontal: space.s20, paddingVertical: space.s16 },
+  payCard: { aspectRatio: 1.586, padding: space.s24, justifyContent: "space-between" },
+  dayCard: { borderWidth: 1, borderColor: color.outline, borderRadius: radius.card, borderCurve: "continuous" },
+  txRow: { minHeight: 72, paddingHorizontal: space.s16, paddingVertical: space.s16 },
   split: { marginTop: space.s8 },
   personRow: { minHeight: 64, paddingVertical: space.s12 },
   settleHero: { alignItems: "center", gap: space.s16, paddingTop: space.s64 },

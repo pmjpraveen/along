@@ -229,8 +229,8 @@ const s = StyleSheet.create({
   // margin (a negative one would crop it); the day's rows pull themselves up against it instead.
   dayBand: { minHeight: 48, marginLeft: -space.s20, paddingHorizontal: space.s20, backgroundColor: color.paper },
   dayInner: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
-  dayTitle: { ...type.fieldValue, fontFamily: font.semibold, flex: 1, lineHeight: 24, color: color.obsidian, fontVariant: ["tabular-nums"] },   // the same style as the total
-  dayTotal: { ...type.fieldValue, lineHeight: 24, textAlign: "right", color: color.charcoal, fontVariant: ["tabular-nums"] },
+  dayTitle: { ...type.fieldMessage, fontSize: 12, lineHeight: 18, textTransform: "uppercase", fontFamily: font.bold, letterSpacing: 1, flex: 1, color: color.obsidian, fontVariant: ["tabular-nums"] },
+  dayTotal: { ...type.fieldMessage, fontSize: 12, lineHeight: 18, textTransform: "uppercase", fontFamily: font.bold, letterSpacing: 1, textAlign: "right", color: color.charcoal, fontVariant: ["tabular-nums"] },
   summary: { ...glossFill, overflow: "hidden", justifyContent: "space-between", gap: space.s16, padding: space.s24, borderRadius: radius.card, borderCurve: "continuous", ...shadow.itemLight },
   cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   cardName: { ...type.label, flex: 1, color: color.paper },

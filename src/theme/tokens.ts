@@ -86,7 +86,7 @@ export const shadow = {
 } as const;
 
 // Only Regular 400, Medium 500 and SemiBold 600 are used; the display moments use SemiBold.
-export const font = { regular: "Manrope-Regular", medium: "Manrope-Medium", semibold: "Manrope-SemiBold" } as const;
+export const font = { regular: "Manrope-Regular", medium: "Manrope-Medium", semibold: "Manrope-SemiBold", bold: "Manrope-Bold" } as const;
 export const handwritingFont = "Caveat_700Bold";   // marker-style handwriting, used only for the recap postcard
 export const signatureFont = "MrsSaintDelafield";   // handwriting, used only for the signature on the passport data page
 

@@ -24,6 +24,7 @@ startConnectivity();
 export default function Layout() {
   const status = useSession((s) => s.status);
   const [fontsLoaded, fontError] = useFonts({
+    "Manrope-Bold": require("@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf"),
     "Manrope-SemiBold": require("@expo-google-fonts/manrope/600SemiBold/Manrope_600SemiBold.ttf"),
     "Manrope-Regular": require("@expo-google-fonts/manrope/400Regular/Manrope_400Regular.ttf"),
     "Manrope-Medium": require("@expo-google-fonts/manrope/500Medium/Manrope_500Medium.ttf"),
