@@ -27,7 +27,7 @@ export const product = {
 export const buttonState = {
   primary: { hover: "#383838", pressed: "#000000" },
   secondary: { hover: "#f4f4f4", pressed: "#ececec" },
-  destructive: { hover: palette.red[50], pressed: palette.red[100] },
+  destructive: { hover: palette.red[700], pressed: palette.red[800] },
   tertiary: { hover: "#f4f4f4", pressed: "#e8e8e8" },
 } as const;
 

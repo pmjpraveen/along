@@ -10,6 +10,7 @@ import { X } from "../icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, radius, space, type, track, iconButtonFill } from "../theme/tokens";
 import { Button, ButtonType } from "./Buttons";
+import { Scrim } from "./Scrim";
 
 type Props = {
   visible: boolean; onClose: () => void; title: string;
@@ -69,6 +70,7 @@ export function Dialog({ visible, onClose, title, subheader, body, children, act
     <Modal transparent visible={mounted} animationType={reduceMotion ? "fade" : "none"} onRequestClose={dismiss} accessibilityViewIsModal>
       <GestureHandlerRootView style={[s.root, { paddingBottom: bottom + space.s8 }]}>
         <Animated.View style={[s.scrimFill, scrimStyle]}>
+          <Scrim />
           <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title}`} onPress={dismiss} style={s.scrim} />
         </Animated.View>
         <GestureDetector gesture={drag}>
@@ -100,7 +102,7 @@ export function Dialog({ visible, onClose, title, subheader, body, children, act
 const s = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end", paddingHorizontal: space.s8 },
   scrimFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  scrim: { flex: 1, backgroundColor: color.scrim },
+  scrim: { flex: 1 },
   card: { backgroundColor: color.paper, borderRadius: radius.sheet, borderCurve: "continuous", padding: space.s20, gap: space.s16 },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.s12 },
   title: { ...type.sheetTitle, flex: 1, fontSize: 22, lineHeight: 28, letterSpacing: track(22), color: color.brandBlack },

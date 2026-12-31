@@ -23,7 +23,7 @@ export function ListItem({ title, subtitle, overline, leading, trailing = "none"
       <View style={s.text}>
         {overline ? <Text maxFontSizeMultiplier={1.4} style={s.overline}>{overline}</Text> : null}
         <Text maxFontSizeMultiplier={1.4} style={[s.title, disabled && s.muted, destructive && s.destructive]}>{title}</Text>
-        {subtitle ? <Text maxFontSizeMultiplier={1.4} style={s.subtitle}>{subtitle}</Text> : null}
+        {subtitle ? <Text maxFontSizeMultiplier={1.4} style={[s.subtitle, destructive && s.destructive]}>{subtitle}</Text> : null}
         {message ? <Text maxFontSizeMultiplier={1.4} style={s.message}>{message}</Text> : null}
       </View>
       {value ? <Text maxFontSizeMultiplier={1.4} style={[s.title, disabled && s.muted]}>{value}</Text> : null}

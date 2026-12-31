@@ -11,6 +11,7 @@ import { useReducedMotion } from "../hooks/useReducedMotion";
 import { Button, ButtonType } from "./Buttons";
 import { Grabber } from "./Grabber";
 import { useKeyboardHeight } from "../hooks/useKeyboardHeight";
+import { Scrim } from "./Scrim";
 
 // List rows put their own 16pt of padding inside, so inside a sheet they are pulled out by the same 16pt: their icons and text then line up with
 // the close button and the title (all 20pt from the edge) and the pressed highlight still reaches the sheet's sides.
@@ -95,6 +96,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
       <GestureHandlerRootView style={s.root}>
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={s.root} pointerEvents="box-none">
         <Animated.View style={[s.scrimFill, scrimStyle]}>
+          <Scrim />
           <Pressable accessibilityRole="button" accessibilityLabel={`Close ${title}`} onPress={dismiss} style={s.scrim} />
         </Animated.View>
         <Animated.View onLayout={(e) => { sheetH.value = e.nativeEvent.layout.height; }}
@@ -128,7 +130,7 @@ export function BottomSheet({ visible, onClose, onClosed, title, body, children,
 const s = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
   scrimFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  scrim: { flex: 1, backgroundColor: color.scrim },
+  scrim: { flex: 1 },
   sheet: { maxHeight: "90%", backgroundColor: color.paper, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, borderCurve: "continuous", overflow: "hidden" },
   tall: { height: "90%" },
   titleBlock: { paddingHorizontal: space.s20, paddingTop: space.s32, paddingBottom: space.s8, gap: space.s8 },

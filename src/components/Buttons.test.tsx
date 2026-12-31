@@ -17,7 +17,7 @@ test("primary is the black button with a white label, pill corners, 52 tall and 
   expect(flat(labelOf("Save"))).toMatchObject({ color: color.paper, fontSize: 16, lineHeight: 24 });
 });
 
-test("secondary and secondary neutral are outlined white with a #0f0f0f label, and destructive keeps its red border and label", async () => {
+test("secondary and secondary neutral are outlined white with a #0f0f0f label, and destructive is filled red with a white label", async () => {
   await render(<>
     <Button label="A" type="secondary" onPress={jest.fn()} />
     <Button label="B" type="secondaryNeutral" onPress={jest.fn()} />
@@ -27,8 +27,8 @@ test("secondary and secondary neutral are outlined white with a #0f0f0f label, a
   expect(flat(screen.getByRole("button", { name: "B" })).backgroundColor).toBe(color.paper);
   expect(flat(labelOf("A")).color).toBe(color.brandBlack);
   const destructive = flat(screen.getByRole("button", { name: "C" }));
-  expect(destructive).toMatchObject({ backgroundColor: color.paper, borderColor: color.alarmRed });
-  expect(flat(labelOf("C")).color).toBe(color.alarmRed);
+  expect(destructive).toMatchObject({ backgroundColor: color.alarmRed, borderColor: color.alarmRed });
+  expect(flat(labelOf("C")).color).toBe(color.paper);
 });
 
 test("tertiary is an underlined text button with no fill", async () => {

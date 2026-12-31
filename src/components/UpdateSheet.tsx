@@ -1,9 +1,9 @@
-import { BlurView } from "expo-blur";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
 import { Linking, Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { Button } from "./Buttons";
+import { Scrim } from "./Scrim";
 import { haptic } from "../haptics";
 import { useReducedMotion } from "../hooks/useReducedMotion";
 import { X } from "../icons";
@@ -30,7 +30,7 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
     <Modal transparent visible={open} animationType="none" onRequestClose={close} accessibilityViewIsModal>
       <View style={s.root}>
         <Animated.View style={[s.scrim, scrim]}>
-          <BlurView pointerEvents="none" intensity={30} tint="default" style={s.fill} />
+          <Scrim />
           <Pressable accessibilityRole="button" accessibilityLabel="Not now" onPress={close} style={s.over} />
         </Animated.View>
         <Animated.View style={[s.card, card]}>
@@ -55,8 +55,7 @@ export function UpdateSheet({ storeUrl }: { storeUrl: string }) {
 
 const s = StyleSheet.create({
   root: { flex: 1, justifyContent: "flex-end" },
-  scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: color.scrim },
-  fill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, },
   over: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   card: { marginHorizontal: space.s8, marginBottom: space.s8, overflow: "hidden", borderRadius: 56, borderCurve: "continuous", backgroundColor: color.paper },
   hero: { aspectRatio: 2, backgroundColor: color.obsidian },

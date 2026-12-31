@@ -18,7 +18,7 @@ type Props = {
 // The app's button: five types x three sizes x active/disabled, all pill-shaped. The primary one is the glossy black pill: a lit
 // top edge, a thin dark rim and a soft drop shadow, with a brighter fill on hover and a darker one on press.
 //   primary    black gradient, white label               secondary / secondaryNeutral   white fill, light grey border
-//   destructive  white fill, red 1px border and label    tertiary                       no fill, underlined black label
+//   destructive  red fill, white label                   tertiary                       no fill, underlined black label
 // Disabled: fills fall back to the same #f2f2f2 grey with a Pebble label; tertiary goes to the faint border colour.
 // Pressed and hovered (mouse, trackpad) each darken the fill a step (buttonState); the label dips slightly on press too.
 // Sizes: large 52 (fills the width), medium 44, small 30. Small and medium keep a 44/48 touch area through hit slop.
@@ -33,7 +33,7 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
   const glossy = kind === "primary" && !disabled;   // the glossy black pill
   const labelStyle = [
     size === "small" ? type_.small : type_.large,
-    { color: disabled ? (kind === "tertiary" ? color.borderNeutral : color.pebble) : kind === "destructive" ? color.alarmRed : kind === "primary" ? color.paper : color.brandBlack },
+    { color: disabled ? (kind === "tertiary" ? color.borderNeutral : color.pebble) : kind === "destructive" || kind === "primary" ? color.paper : color.brandBlack },
     kind === "tertiary" && s.underline,
   ];
   const slop = size === "small" ? { top: 7, bottom: 7, left: 8, right: 8 } : size === "medium" && Platform.OS === "android" ? { top: 2, bottom: 2 } : undefined;
@@ -45,7 +45,7 @@ export function Button({ label, onPress, type: kind = "primary", size = "large",
         accessibilityState={{ disabled, busy }} disabled={inactive} onPress={onPress} hitSlop={slop}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         style={({ pressed, hovered }) => [...box, glossy && { experimental_backgroundImage: GLOSS[pressed ? "pressed" : hovered ? "hover" : "rest"] }, !glossy && !inactive && (pressed || hovered) && { backgroundColor: buttonState[stateKey(kind)][pressed ? "pressed" : "hover"] }]}>
-        {busy ? <ActivityIndicator color={kind === "primary" ? color.paper : color.brandBlack} /> : icon ? <View style={s.withIcon}>{icon}<Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text></View> : <Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text>}
+        {busy ? <ActivityIndicator color={kind === "primary" || kind === "destructive" ? color.paper : color.brandBlack} /> : icon ? <View style={s.withIcon}>{icon}<Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text></View> : <Text maxFontSizeMultiplier={1.3} style={labelStyle}>{label}</Text>}
         {shine > 0 && !inactive && <View pointerEvents="none" style={s.clipFill}><PassportShine sweeps={shine} restMs={motion.shine.buttonRestMs} sweepMs={motion.shine.buttonSweepMs} still={false} /></View>}
       </Pressable>
     </View>
@@ -91,7 +91,7 @@ const typeBox = StyleSheet.create({
   primary: { backgroundColor: color.brandBlack },
   secondary: { backgroundColor: color.paper, borderColor: color.outline },
   secondaryNeutral: { backgroundColor: color.paper, borderColor: color.outline },
-  destructive: { backgroundColor: color.paper, borderColor: color.alarmRed },
+  destructive: { backgroundColor: color.alarmRed, borderColor: color.alarmRed },
   tertiary: { backgroundColor: "transparent", paddingHorizontal: 2, paddingVertical: 4 },
 });
 

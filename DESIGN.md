@@ -29,7 +29,7 @@ The app moved from the green look to a neutral one. Where a section further down
 - Calendar: the selected day or range is `#444444` with white numbers; weeks start on Sunday.
 
 **Surfaces**
-- Pages are plain white: the coloured header gradients are gone. Sheets and dialogs dim the screen with a neutral `rgba(0,0,0,0.25)` scrim (`color.scrim`).
+- Pages are plain white: the coloured header gradients are gone. Sheets and dialogs sit on `Scrim`: the screen blurred (intensity 30) and dimmed with `rgba(0,0,0,0.25)` (`color.scrim`); only dimmed with Reduce Transparency.
 - Bottom sheets: content is 20pt from the edges, list rows use `SheetRows` so their icons line up with the title, and the bottom space is only the home-indicator area (capped at 34pt).
 - Avatars: `#f4f4f4` circle, `#444444` initials.
 
@@ -82,7 +82,7 @@ Badge fills (`tint.*`): the 100 shade of red (error), green (success), yellow (w
 |-------|-------|---------|
 | Primary (gradient, not a flat token) | `#5e5e5e` → `#333333` → `#0f0f0f` | `#404040` → `#1c1c1c` → `#000000` |
 | `buttonState.secondary` (and secondary-neutral) | `#f4f4f4` | `#ececec` |
-| `buttonState.destructive` | `#fff0ee` | `#ffe1de` |
+| `buttonState.destructive` | `#bb032a` | `#950f22` |
 | `buttonState.tertiary` | `#f4f4f4` | `#e8e8e8` |
 | `rowState` (list rows) | `#f4f4f4` | `#ececec` |
 
@@ -226,7 +226,7 @@ Letter spacing is in points. Dynamic Type stays on: body and caption scale up to
 | primary | Glossy black gradient | White | The one "do this next" action. One per screen. No shadow |
 | secondary | Paper, 1px `color.outline` | Brand Black | A second action that should not compete with primary |
 | secondary neutral | Paper, 1px `color.outline` | Brand Black | Quiet actions; also a primary that is not ready yet |
-| destructive | Paper, 1px Alarm Red border | Alarm Red | Delete and other destructive actions only |
+| destructive | Alarm Red fill | White | Delete and other destructive actions only |
 | tertiary | none | Brand Black, underlined | Low-weight inline action |
 
 | Size | Height | Padding | Label |
@@ -244,7 +244,7 @@ Letter spacing is in points. Dynamic Type stays on: body and caption scale up to
 - **Not built yet:** icon buttons (44 and 24), the labelled quick-action button with text underneath, and the helper-text variant.
 
 ### Date Picker
-**Role:** Choose a date from a calendar. `Calendar` (`src/components/Calendar.tsx`) is the design system's date picker, and `DateField` opens it from a form field over a Forest Ink scrim.
+**Role:** Choose a date from a calendar. `Calendar` (`src/components/Calendar.tsx`) is the design system's date picker, and `DateField` opens it from a form field over the `Scrim`.
 
 White card, `radius.small` (10), 16 vertical padding, `shadow.itemLight` (offset 0/6, blur 20, black at 8%). Header row (56 tall): a 48pt previous arrow, the month and year in `type.buttonLarge` Obsidian, a 48pt next arrow, arrows in Forest Ink. Week row Mon to Sun (weeks start on Monday). Days are 36pt circles (radius 32) with 24 horizontal padding and 6 vertical gap.
 
@@ -354,7 +354,7 @@ Close and title on one row; on a new expense "Scan bill" floats bottom centre ab
 ### Bottom Sheet
 **Role:** Participant picker, split configuration, and other focused tasks.
 
-Paper, 28 top radius, 24 padding, the `Grabber`, and a Forest Ink scrim at 40% opacity. Primary action in a full-width bar pinned above the inset.
+Paper, 28 top radius, 24 padding, the `Grabber`, and the `Scrim`. Primary action in a full-width bar pinned above the inset.
 
 ## Interaction States
 

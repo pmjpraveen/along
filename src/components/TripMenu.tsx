@@ -61,7 +61,7 @@ export function TripMenu({ tripId, isOwner, visible, onClose }: { tripId: string
         <ListItem title="Trip settings" subtitle="Name, dates and currency" leading={icon(Settings)} trailing="chevron" onPress={() => choose("settings")} />
         {isOwner && <ListItem title="Share trip" subtitle="Invite friends with a link" leading={icon(Share2)} trailing="chevron" onPress={() => choose("share")} />}
         {isOwner && <ListItem title="End trip" subtitle="Wrap it up and keep the memories" leading={icon(Flag)} trailing="chevron" onPress={() => choose("end")} />}
-        {isOwner && <ListItem title="Delete trip" subtitle="Removes it for everyone" leading={icon(Trash2, color.alarmRed)} trailing="chevron" onPress={() => choose("delete")} />}
+        {isOwner && <ListItem title="Delete trip" subtitle="Removes it for everyone" leading={icon(Trash2, color.alarmRed)} destructive trailing="chevron" onPress={() => choose("delete")} />}
         </SheetRows>
       </BottomSheet>
       <Dialog visible={confirming} onClose={() => setConfirming(false)} title="Delete this trip?" subheader="This can't be undone"
