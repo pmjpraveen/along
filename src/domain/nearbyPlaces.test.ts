@@ -1,4 +1,4 @@
-import { distanceKm, parseListings, pickCommons, plain, toNearby, withWikipediaPhotos } from "./nearbyPlaces";
+import { districtTitles, distanceKm, interleave, parseListings, pickCommons, plain, toNearby, withWikipediaPhotos } from "./nearbyPlaces";
 
 const udupi = { lat: 13.34, lng: 74.74 };
 const guide = `== See ==
@@ -80,4 +80,14 @@ test("US-04 the nearby Commons photo chosen is an ordinary photo whose file name
   expect(pickCommons(pages, "Om Beach")).toBeNull();
   expect(pickCommons(pages, "The Beach")).toBeNull();   // nothing in the name to match on
   expect(pickCommons([], "Kudle Beach")).toBeNull();
+});
+
+test("US-04 a big city's guide names its district guides, each once, in the order given", () => {
+  const city = "{{Regionlist | region1name=[[Kyoto/Central|Central]] | region2name=[[Kyoto/Higashiyama]] }} see [[Kyoto/Central]], [[Kyoto/North#See|north]] and [[Osaka/Kita]], [[Kyoto]].";
+  expect(districtTitles(city, "Kyoto")).toEqual(["Kyoto/Central", "Kyoto/Higashiyama", "Kyoto/North"]);
+  expect(districtTitles("no districts, only [[Udupi District]]", "Udupi")).toEqual([]);
+});
+
+test("US-04 lists from several districts are mixed, one from each in turn", () => {
+  expect(interleave([["a", "b", "c"], [], ["d"], ["e", "f"]])).toEqual(["a", "d", "e", "b", "f", "c"]);
 });

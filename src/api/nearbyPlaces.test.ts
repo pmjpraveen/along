@@ -76,3 +76,18 @@ test("US-04 when a name search finds no Commons photo, one taken within 1 km tha
   expect(see.ok && see.places[0].photo).toBe("https://img/near.jpg");
   expect(urls().some((u) => u.includes("ggscoord=13.341|74.752"))).toBe(true);
 });
+
+test("US-04 a big city's places come from its district guides too, mixed, after the main guide's own", async () => {
+  const page = (title: string, t: string) => ({ title, revisions: [{ slots: { main: { "*": t } } }] });
+  const see = (...n: string[]) => "== See ==\n" + n.map((x) => `{{see|name=${x}}}`).join("\n");
+  mockFetch.mockImplementation(async (u: string) => {
+    const s = decodeURIComponent(String(u));
+    if (s.includes("nominatim")) return nominatim;
+    if (s.includes("commons.wikimedia.org") || s.includes("en.wikipedia.org")) return { ok: true, json: async () => ({ query: { pages: {} } }) };
+    // Wikivoyage answers several titles in its own order.
+    if (s.includes("Kyoto/")) return { ok: true, json: async () => ({ query: { pages: { 2: page("Kyoto/North", see("Golden Pavilion")), 3: page("Kyoto/Central", see("Nijo Castle", "Imperial Palace")) } } }) };
+    return guide("Kyoto", "[[Kyoto/Central]] [[Kyoto/North]]\n" + see("Funaoka Onsen"));
+  });
+  const r = await loadNearby("Kyoto, Japan", "see");
+  expect(r.ok && r.places.map((p) => p.title)).toEqual(["Funaoka Onsen", "Nijo Castle", "Golden Pavilion", "Imperial Palace"]);
+});

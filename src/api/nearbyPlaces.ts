@@ -1,4 +1,4 @@
-import { Kind, Nearby, parseListings, pickCommons, toNearby, withWikipediaPhotos } from "../domain/nearbyPlaces";
+import { districtTitles, interleave, Kind, Nearby, parseListings, pickCommons, toNearby, withWikipediaPhotos } from "../domain/nearbyPlaces";
 import { searchPlaces } from "./placeSearch";
 
 // Places to visit and places to eat for a destination, from its Wikivoyage travel guide (free, no key). The guide is found by the destination's name;
@@ -14,6 +14,22 @@ type Pages = { query?: { pages?: Record<string, { title: string; missing?: strin
 const guideText = (data: Pages) => Object.values(data.query?.pages ?? {}).find((p) => p.revisions?.[0] && p.missing === undefined);
 const read = (title: string, signal?: AbortSignal) =>
   fetch(`${API}?action=query&format=json&redirects=1&prop=revisions&rvprop=content&rvslots=main&titles=${encodeURIComponent(title)}`, { signal, headers: HEADERS });
+
+const DISTRICTS_MAX = 12;   // the first ones a city's guide names are its central, most visited ones
+
+// The listings of a big city's district guides, one from each in turn. Any failure leaves only what the city's own page lists.
+async function districtListings(titles: string[], kind: Kind, signal?: AbortSignal) {
+  if (titles.length === 0) return [];
+  try {
+    const res = await read(titles.slice(0, DISTRICTS_MAX).join("|"), signal);
+    if (!res.ok) return [];
+    const pages = Object.values(((await res.json()) as Pages).query?.pages ?? {});
+    pages.sort((a, b) => titles.indexOf(a.title) - titles.indexOf(b.title));   // Wikivoyage answers in its own order
+    return interleave(pages.map((p) => parseListings(p.revisions?.[0]?.slots?.main?.["*"] ?? "").filter((l) => (l.type === "eat") === (kind === "eat"))));
+  } catch {
+    return [];
+  }
+}
 
 // Photos for places to visit: first the Wikipedia article of the same name (if it is about somewhere nearby), then a Wikimedia Commons photo whose file name mentions the place (searched
 // for by name, else taken within 1 km). Restaurants get none. Any failure just leaves the place without a photo.
@@ -70,7 +86,7 @@ export async function loadNearby(destination: string, kind: Kind, signal?: Abort
     if (!page) return { ok: true, places: [], guide: null };
     const text = page.revisions?.[0]?.slots?.main?.["*"] ?? "";
     const at = await centre;
-    const places = toNearby(parseListings(text), page.title, at, kind);
+    const places = toNearby([...parseListings(text), ...(await districtListings(districtTitles(text, page.title), kind, signal))], page.title, at, kind);
     return { ok: true, places: kind === "see" ? await withPhotos(places, page.title, at, signal) : places, guide: page.title };
   } catch (e) {
     if ((e as { name?: string }).name === "AbortError") return { ok: true, places: [], guide: null };

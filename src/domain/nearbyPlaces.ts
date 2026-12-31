@@ -67,6 +67,21 @@ export function parseListings(wikitext: string): Listing[] {
   return out;
 }
 
+// The district guides a big city's guide points to ("Kyoto/Central"), each once, in the order it first names them. Such a city keeps almost
+// all its listings there, not on its own page.
+export function districtTitles(wikitext: string, guide: string): string[] {
+  const links = [...wikitext.matchAll(/\[\[\s*([^\]|#]+)/g)].map((m) => m[1].trim().replace(/_/g, " "));
+  return [...new Set(links.filter((t) => t.startsWith(`${guide}/`)))];
+}
+
+// One from each list in turn, so no single district fills the whole page.
+export function interleave<T>(lists: T[][]): T[] {
+  const out: T[] = [];
+  const longest = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < longest; i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+  return out;
+}
+
 // Wiki markup out of a description: links, bold and italics, references, templates and tags.
 export function plain(text: string): string {
   return text
