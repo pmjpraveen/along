@@ -26,7 +26,7 @@ import { formatMinor } from "../../../../src/domain/money";
 import { useTripRealtime } from "../../../../src/hooks/useTripRealtime";
 import { usePullToRefresh } from "../../../../src/hooks/usePullToRefresh";
 import { discardQueued, useQueue } from "../../../../src/offline/sync";
-import { categoryColors, color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
+import { color, font, radius, space, type, track, iconButtonFill } from "../../../../src/theme/tokens";
 import { Card } from "../../../../src/components/Card";
 import { ExportSheet } from "../../../../src/components/ExportSheet";
 
@@ -92,7 +92,6 @@ export default function Expenses() {
     </Card>
   ));
 
-  const cat = (c?: string) => categoryColors[(c ?? "other") as keyof typeof categoryColors] ?? categoryColors.other;
   const ok = state?.ok ? state : null;
   const total = ok ? ok.expenses.reduce((sum, e) => sum + e.amount_minor, 0) : 0;
   const mine = bal?.ok ? bal.rows.find((r) => r.isMe) : undefined;
@@ -160,7 +159,7 @@ export default function Expenses() {
                         onAccessibilityAction={() => { if (e.canEdit) { setDeleteError(null); setDeleting({ id: e.id, title: e.title }); } }}
                         onPress={() => router.push({ pathname: "/trip/[id]/expense", params: { id, expenseId: e.id } })}
                         style={({ pressed }) => [s.tx, pressed && s.pressed]}>
-                        <CategoryIcon category={e.category} fill={cat(e.category).solid} />
+                        <CategoryIcon category={e.category} tinted />
                         <View style={s.txText}>
                           <Text maxFontSizeMultiplier={1.4} style={s.title}>{e.title}</Text>
                           <Text maxFontSizeMultiplier={1.4} style={s.sub}>{line}</Text>

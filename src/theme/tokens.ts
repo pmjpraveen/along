@@ -51,9 +51,9 @@ export const splitColors = ["#b78cff", "#ffcc3d", "#a47f8a", "#5aa9e6", "#52b788
 
 // One colour per expense category: a strong one for the icon tile and the bar, and a pale one for the row. Each is named in the legend and the row, so colour is never the only cue.
 export const categoryColors = {
-  food: { solid: "#ff8a65", pale: "#fff0ea" }, stay: { solid: "#ffcc3d", pale: "#fff6d6" }, transport: { solid: "#5aa9e6", pale: "#eaf4fd" },
-  activities: { solid: "#52b788", pale: "#e8f6ee" }, shopping: { solid: "#b78cff", pale: "#f1eafe" }, tickets: { solid: "#f48fb1", pale: "#fdeaf1" },
-  groceries: { solid: "#9ccc65", pale: "#f0f7e6" }, fuel: { solid: "#a47f8a", pale: "#f3ecee" }, other: { solid: "#9aa0a6", pale: "#f2f3f4" },
+  food: { solid: "#ff8a65", pale: "#fff0ea", ink: "#c4431f" }, stay: { solid: "#ffcc3d", pale: "#fff6d6", ink: "#8a6400" }, transport: { solid: "#5aa9e6", pale: "#eaf4fd", ink: "#1c6dab" },
+  activities: { solid: "#52b788", pale: "#e8f6ee", ink: "#22734d" }, shopping: { solid: "#b78cff", pale: "#f1eafe", ink: "#6c3fc4" }, tickets: { solid: "#f48fb1", pale: "#fdeaf1", ink: "#b8336a" },
+  groceries: { solid: "#9ccc65", pale: "#f0f7e6", ink: "#4a7a1c" }, fuel: { solid: "#a47f8a", pale: "#f3ecee", ink: "#72505a" }, other: { solid: "#9aa0a6", pale: "#f2f3f4", ink: "#545b62" },
 } as const;
 
 // Badge tints (Figma "badges"): each status colour at low strength behind its label.

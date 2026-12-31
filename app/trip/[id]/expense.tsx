@@ -17,7 +17,7 @@ import { METHOD_LABEL, shareBp } from "../../../src/domain/expense";
 import { formatMinor, moneyParts } from "../../../src/domain/money";
 import { formatPercent } from "../../../src/domain/split";
 import { formatDate } from "../../../src/domain/trip";
-import { categoryColors, color, font, radius, space, type, track } from "../../../src/theme/tokens";
+import { color, font, radius, space, type, track } from "../../../src/theme/tokens";
 
 // One expense: the total, who paid and who added it, and how it was split: each person's share, its percentage of the total, and (for
 // percentage and share splits) the value that was entered. The person who added it, or the trip owner, can edit it.
@@ -50,7 +50,7 @@ export default function ExpenseDetail() {
         <>
           <View accessible accessibilityLabel={`${x.title}, ${formatMinor(x.amountMinor, x.currency.exponent, x.currency.code)}, ${formatDate(x.date)}`} style={s.hero}>
             <View style={s.heroTop}>
-              <CategoryIcon category={x.category} size={48} fill={categoryColors[(x.category ?? "other") as keyof typeof categoryColors] ?.solid ?? categoryColors.other.solid} />
+              <CategoryIcon category={x.category} size={48} tinted />
               <Text maxFontSizeMultiplier={1.4} style={s.meta}>{formatDate(x.date)}</Text>
             </View>
             <Text accessibilityRole="header" maxFontSizeMultiplier={1.2} style={s.title}>{x.title}</Text>
