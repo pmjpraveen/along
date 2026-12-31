@@ -257,15 +257,16 @@ White card, `radius.small` (10), 16 vertical padding, `shadow.itemLight` (offset
 ### Alert
 **Role:** An important message about the current task, in the context of a screen. `Alert` in `src/components/Alert.tsx`, from the Figma "alerts" page.
 
-| Kind | Look |
-|------|------|
-| neutral, positive, negative, warning | Soft pill (radius 32), Neutral Wash fill, 16 padding and gap, a 32pt status icon, one line of 16/24 Obsidian text |
-| with button | Card (radius 10), icon at the top, 14/22 Charcoal text, then a small secondary-neutral button |
-| with link | Same card, ending in a small underlined tertiary link |
-| critical banner | Card (radius 10) filled Alarm Red, white icon (white disc, red mark), semibold 16/24 white title, 16/24 white text, a small white button with a red label. No dismiss: it stays until the problem is dealt with |
+Every alert is a solid banner: radius 10, 16 padding, a 22pt icon, a 14/22 semibold headline over a 14/22 message, then a close button or an action pill.
 
-- **Icons:** neutral (Charcoal "i"), positive (`#166c3b` check), negative (red cross), warning (yellow, Obsidian mark). They are the Figma vector paths, so shape as well as colour tells them apart.
-- **Dismiss:** a 24pt circular control at the top right of the card kinds, with a 48pt touch area.
+| Kind | Fill | Ink | Action pill | Icon |
+|------|------|-----|-------------|------|
+| negative, critical | red 600 | white | red 700 | a picture of what went wrong, else a filled "!" disc |
+| warning | yellow 300 | Obsidian | yellow 200 | filled triangle |
+| neutral | blue 600 | white | blue 700 | filled "i" disc |
+| positive | green 600 | white | green 700 | filled check disc |
+
+- **Closing:** a plain error floats over the screen (in the page for a load or a typed check), closes itself after 5 seconds with a line running out along the bottom, and has a close button. A critical banner has neither.
 - **Announcing:** negative, warning and critical are announced as alerts; neutral and positive are quiet notices.
 - **In use:** load and form errors are negative pills; a queued expense the server refused is a critical banner with Discard.
 

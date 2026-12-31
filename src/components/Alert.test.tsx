@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import { Alert } from "./Alert";
-import { color, radius } from "../theme/tokens";
+import { color, palette, radius } from "../theme/tokens";
 
 const flat = (el: { props: { style?: unknown } }) => StyleSheet.flatten(el.props.style as never) as Record<string, unknown>;
 
@@ -20,28 +20,21 @@ test("a warning and a critical banner are announced; neutral and positive are qu
   expect(screen.getByText("Payment recorded.")).toBeTruthy();
 });
 
-test("a simple alert is a white outlined box: card radius, 16 padding, 16/24 Obsidian text", async () => {
-  await render(<Alert>Balances update live.</Alert>);
-  const text = flat(screen.getByText("Balances update live."));
-  expect(text).toMatchObject({ fontSize: 16, lineHeight: 24, color: color.obsidian });
-  const box = flat(screen.getByText("Balances update live.").parent!.parent!.parent!);
-  expect(box).toMatchObject({ borderRadius: radius.card, padding: 16, backgroundColor: color.paper, borderWidth: 1, borderColor: color.outline });
-});
+test.each([["neutral", palette.blue[600], color.paper], ["positive", palette.green[600], color.paper], ["negative", color.alarmRed, color.paper], ["warning", color.warning, color.obsidian]] as const)(
+  "a %s banner is a solid block in its colour", async (variant, fill, ink) => {
+    await render(<Alert variant={variant} persist>Balances update live.</Alert>);
+    const text = screen.getByText("Balances update live.");
+    expect(flat(text)).toMatchObject({ fontSize: 14, lineHeight: 22, color: ink });
+    expect(flat(text.parent!.parent!)).toMatchObject({ backgroundColor: fill, borderRadius: radius.small, padding: 16 });
+  });
 
-test("with an action it becomes the card: 14/22 Charcoal text, and a small secondary-neutral button", async () => {
+test("an action is a pill in a darker shade of the banner's colour", async () => {
   const onAction = jest.fn();
   await render(<Alert actionLabel="Review dates" onAction={onAction}>Some items fall outside the trip dates.</Alert>);
-  expect(flat(screen.getByText("Some items fall outside the trip dates.").parent!.parent!.parent!)).toMatchObject({ borderRadius: radius.card });
-  expect(flat(screen.getByText("Some items fall outside the trip dates."))).toMatchObject({ fontSize: 14, lineHeight: 22, color: color.charcoal });
   const btn = screen.getByRole("button", { name: "Review dates" });
-  expect(flat(btn)).toMatchObject({ backgroundColor: color.paper, minHeight: 30 });
+  expect(flat(btn)).toMatchObject({ backgroundColor: palette.blue[700], minHeight: 32 });
   await fireEvent.press(btn);
   expect(onAction).toHaveBeenCalledTimes(1);
-});
-
-test("the action can be an underlined link instead of a button", async () => {
-  await render(<Alert actionKind="link" actionLabel="Learn more" onAction={jest.fn()}>Prices are in rupees.</Alert>);
-  expect(flat(screen.getByText("Learn more")).textDecorationLine).toBe("underline");
 });
 
 test("dismiss is a labelled control with a 48pt touch area that calls back", async () => {
@@ -54,17 +47,12 @@ test("dismiss is a labelled control with a 48pt touch area that calls back", asy
   expect(onDismiss).toHaveBeenCalledTimes(1);
 });
 
-test("the critical banner is red with a semibold white title, white text and a white small button", async () => {
+test("the critical banner is red with a bold title, the message and an action", async () => {
   const onAction = jest.fn();
   await render(<Alert variant="critical" title="Couldn't sync" actionLabel="Try again" onAction={onAction}>Your changes are saved on this phone.</Alert>);
-  expect(flat(screen.getByText("Couldn't sync"))).toMatchObject({ color: color.paper, fontSize: 16, lineHeight: 24 });
-  expect(flat(screen.getByText("Your changes are saved on this phone."))).toMatchObject({ color: color.paper, fontSize: 16 });
-  const box = flat(screen.getByText("Couldn't sync").parent!.parent!.parent!);
-  expect(box).toMatchObject({ backgroundColor: color.alarmRed, borderRadius: radius.small });
-  const btn = screen.getByRole("button", { name: "Try again" });
-  expect(flat(btn)).toMatchObject({ backgroundColor: color.paper });
-  expect(flat(screen.getByText("Try again")).color).toBe(color.alarmRed);
-  await fireEvent.press(btn);
+  expect(flat(screen.getByText("Couldn't sync"))).toMatchObject({ color: color.paper, fontSize: 14 });
+  expect(flat(screen.getByText("Couldn't sync").parent!.parent!)).toMatchObject({ backgroundColor: color.alarmRed });
+  await fireEvent.press(screen.getByRole("button", { name: "Try again" }));
   expect(onAction).toHaveBeenCalledTimes(1);
 });
 
