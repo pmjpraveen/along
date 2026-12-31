@@ -5,6 +5,8 @@ const mockCreate = jest.fn();
 const mockBack = jest.fn();
 const mockUpdate = jest.fn();
 const mockQueue = jest.fn();
+const mockScan = jest.fn();
+jest.mock("../scanBill", () => ({ scanBill: (...a: unknown[]) => mockScan(...a) }));
 jest.mock("../offline/sync", () => ({ queueExpense: (...a: unknown[]) => mockQueue(...a) }));
 let mockExpenseId: string | undefined;
 let mockAccess = true;
@@ -380,4 +382,15 @@ test("US-07 the date row opens a calendar so any date can be chosen", async () =
   await render(<AddExpense />);
   await fireEvent.press(await screen.findByRole("button", { name: /Change date/ }));
   expect(await screen.findByRole("tab", { name: "Day 1, 1 Dec" })).toBeTruthy();
+});
+
+test("US-OCR the photo picker opens only once the Scan bill sheet has closed, since iOS drops it otherwise", async () => {
+  mockScan.mockResolvedValue(null);
+  await render(<AddExpense />);
+  await fireEvent.press(await screen.findByRole("button", { name: "Scan bill" }));
+  const sheet = screen.getByRole("header", { name: "Scan bill" });
+  await fireEvent.press(screen.getByText("Choose image"));
+  expect(mockScan).not.toHaveBeenCalled();
+  await fireEvent(sheet, "dismiss");
+  await waitFor(() => expect(mockScan).toHaveBeenCalledWith(2, "library"));
 });

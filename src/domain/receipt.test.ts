@@ -45,6 +45,10 @@ describe("US-OCR reading a bill", () => {
     const r = bill(["Cafe Mango", "Masala dosa 120.00", "2 x Filter coffee 40.00 80.00", "Sub Total 200.00", "GST 10.00", "Total 210.00"]);
     expect(r.items).toEqual([{ name: "Masala dosa", amountMinor: 12000 }, { name: "Filter coffee", amountMinor: 8000 }]);
   });
+  it("US-OCR pairs each name with its own price when text recognition reads the two columns one after the other", () => {
+    const lines = ["Blue Lagoon Beach Shack", "Gokarna, Karnataka", "Date: 24/12/2026", "Fish thali", "Prawn fry", "620.00", "480.00", "Sub Total", "GST 5%", "1,100.00", "55.00", "Grand Total Rs 1,155.00", "Thank you"];
+    expect(parseBill(lines, 2).items).toEqual([{ name: "Fish thali", amountMinor: 62000 }, { name: "Prawn fry", amountMinor: 48000 }]);
+  });
   it("US-OCR never lists totals, tax or the date as items", () => {
     const names = (bill(["Shop", "Date 24/12/2026", "Chips 40.00", "Total 40.00"]).items ?? []).map((i) => i.name);
     expect(names).toEqual(["Chips"]);

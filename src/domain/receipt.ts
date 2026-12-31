@@ -79,6 +79,8 @@ const TAIL = new RegExp(String.raw`^(.*?\p{L}.*?)[\s:.-]*` + SIGN + String.raw`\
 const ONLY = new RegExp(String.raw`^` + SIGN + String.raw`\s*` + PRICE + String.raw`$`, "i");
 const cleanName = (n: string) => n.replace(/^\d+\s*[x×]?\s+/i, "").replace(/(\s+[x×]?\s*[\d.,]+)+$/i, "").replace(/\s+/g, " ").trim().slice(0, 80);
 
+const isName = (l: string) => !STOP.test(l) && !PAPER.test(l) && !TAIL.test(l) && /\p{L}{2}/u.test(l) && !/\d{3,}/.test(l);
+
 function findItems(lines: string[], exponent: number): BillItem[] {
   const items: BillItem[] = [];
   const add = (name: string, price: string) => {
@@ -92,8 +94,15 @@ function findItems(lines: string[], exponent: number): BillItem[] {
     if (PAPER.test(line)) continue;
     const tail = line.match(TAIL);
     if (tail) { if (exponent === 0 || /\./.test(tail[2]) || /[₹$€£]|\brs\b|\binr\b/i.test(line)) add(tail[1], tail[2]); continue; }
-    const price = lines[i + 1]?.match(ONLY);
-    if (price && (/\p{L}{2}/u.test(line)) && !/\d{3,}/.test(line)) { add(line, price[1]); i++; }
+    if (!isName(line)) continue;
+    // Text recognition may give a column of names and then a column of prices: the names nearest the prices are theirs, in order.
+    let end = i;
+    while (end + 1 < lines.length && isName(lines[end + 1])) end++;
+    const prices: string[] = [];
+    for (let j = end + 1, m; (m = lines[j]?.match(ONLY)); j++) prices.push(m[1]);
+    const n = Math.min(end - i + 1, prices.length);
+    for (let k = 0; k < n; k++) add(lines[end - n + 1 + k], prices[k]);
+    i = end + prices.length;
   }
   return items;
 }

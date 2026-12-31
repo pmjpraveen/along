@@ -127,6 +127,10 @@ export default function AddExpense() {
   const canScan = !!form && !expenseId && !typing;
   const [scanning, setScanning] = useState(false);
   const [pickingBill, setPickingBill] = useState(false);
+  // The camera or photo picker waits for the sheet to leave: iOS drops one presented over a closing sheet, and the button spins forever.
+  const billSource = useRef<"camera" | "library" | null>(null);
+  const pickBill = (source: "camera" | "library") => { billSource.current = source; setPickingBill(false); };
+  const scanPicked = () => { const source = billSource.current; billSource.current = null; if (source) scan(source); };
   const scan = async (source: "camera" | "library") => {
     if (!form || scanning) return;
     setScanning(true);
@@ -316,10 +320,10 @@ export default function AddExpense() {
         )}
         <Calendar value={date} onSelect={(iso) => { setDate(iso); setPickingDate(false); }} />
       </BottomSheet>
-      <BottomSheet visible={pickingBill} onClose={() => setPickingBill(false)} title="Scan bill">
+      <BottomSheet visible={pickingBill} onClose={() => setPickingBill(false)} onClosed={scanPicked} title="Scan bill">
         <SheetRows>
-          <ListItem title="Take photo" trailing="chevron" onPress={() => { setPickingBill(false); scan("camera"); }} />
-          <ListItem title="Choose image" trailing="chevron" onPress={() => { setPickingBill(false); scan("library"); }} />
+          <ListItem title="Take photo" trailing="chevron" onPress={() => pickBill("camera")} />
+          <ListItem title="Choose image" trailing="chevron" onPress={() => pickBill("library")} />
         </SheetRows>
       </BottomSheet>
     </KeyboardAvoidingView>

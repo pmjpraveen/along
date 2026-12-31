@@ -11,7 +11,9 @@ export async function scanBill(exponent: number, source: "camera" | "library" = 
   if (!ocr.isSupported) return { ok: false, message: "This phone can't read text from images." };
   if (source === "camera" && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return { ok: false, message: "Allow camera access in Settings to photograph a bill." };
   const options = { mediaTypes: ["images" as const], quality: 1 };
-  const res = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+  let res: ImagePicker.ImagePickerResult;
+  try { res = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options); }
+  catch { return { ok: false, message: source === "camera" ? "Couldn't open the camera. Choose an image instead." : "Couldn't open your photos. Try again." }; }
   if (res.canceled || !res.assets[0]) return null;
   try {
     const lines = await ocr.extractTextFromImage(res.assets[0].uri);
